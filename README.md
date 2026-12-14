@@ -1,0 +1,18 @@
+# Oyunlar
+
+Tarayıcıda oynanan Türkçe oyunlar. Kurulum ve üyelik gerekmez.
+
+**Oyna:** https://omerbarun06.github.io/oyunlar/
+
+| Oyun | Ne yapılır |
+|---|---|
+| Çatıda Son Direniş | Akın akın gelen zombilere karşı silahını geliştir |
+| Kule Savunma | 30 bölümlük seferde kuleler kur, yolu tut |
+| Son Hat | Düşen altınla birlik al, hattı koru |
+| Kuşat | Çizgi çekerek alanın %75'ini kapat |
+| Takım Savaşı | Botlarla takım takıma 3D nişancı; klavye ve fare ister |
+
+## İlerleme
+
+İlerleme oynadığın tarayıcıda saklanır, başka cihaza kendiliğinden geçmez. Tarayıcı verilerini silersen ilerleme de silinir.
+Oyun listesindeki **Kaydı dışa aktar** düğmesi ilerlemeni bir dosyaya indirir, **Geri yükle** o dosyadan geri getirir.

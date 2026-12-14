@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oyunlar</title>
+<style>
+  :root{ color-scheme:dark;
+    --bg:#0d1117; --panel:#161b22; --panel2:#1f262e; --line:#30363d; --text:#e6edf3; --muted:#8b949e;
+    --gold:#f2c641; --red:#f0605a; --green:#7bd651; --cyan:#58d6ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{background:radial-gradient(1200px 500px at 50% -10%,#1b2a3a 0%,var(--bg) 60%) fixed}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 16px 40px}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  header h1{margin:0;font-size:30px;letter-spacing:.5px}
+  header .sp{flex:1}
+  .who{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:10px}
+  .who b{color:var(--text)}
+  button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:#58a6ff}
+  .primary{background:#1d3a1f;border-color:#2f6b34} .primary:hover{border-color:var(--green)}
+  .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .game{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;
+    text-decoration:none;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .game:hover{transform:translateY(-3px);border-color:#58a6ff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .art{height:150px;display:flex;align-items:center;justify-content:center;font-size:74px;position:relative}
+  .art span{filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .body h2{margin:0;font-size:20px}
+  .body p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+  .prog{font-size:13px;color:var(--gold);min-height:18px}
+  .play{margin-top:auto;align-self:flex-start;background:#1d3a1f;border:1px solid #2f6b34;border-radius:8px;padding:8px 18px;font-weight:700}
+  .game:hover .play{border-color:var(--green)}
+  #msg{margin:0 0 14px;color:var(--green);font-size:14px} #msg:empty{display:none} #msg.hata{color:var(--red)}
+  .hide{display:none!important}
+  footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎮 Oyunlar</h1>
+    <div class="sp"></div>
+    <div class="who"><button id="bExp">⬇ Kaydı dışa aktar</button><button id="bImp">⬆ Geri yükle</button></div>
+    <input type="file" id="fImp" accept=".json,application/json" class="hide">
+  </header>
+
+  <p id="msg" role="status"></p>
+  <div class="games" id="games"></div>
+  <footer>İlerlemen bu tarayıcıda saklanır. Tarayıcı verilerini silersen kaybolur; ara sıra kaydını dışa aktar.</footer>
+</div>
+
+<script src="hesap.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const read = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+
+const GAMES = [
+  { url:'zombi-cati/', icon:'🧟', name:'Çatıda Son Direniş',
+    desc:'Bir çatıda mahsur kaldın. Akın akın gelen zombilere karşı silahını geliştir, hayatta kal.',
+    bg:'linear-gradient(135deg,#1e3a1a,#0f1d0d 60%,#3a1414)',
+    progress:u => { const d = read('zombiCati.save.' + u); return d ? `Aşama ${+d.stage || 1}` + (d.money ? ` · 💰 ${Math.floor(d.money).toLocaleString('tr')}` : '') : 'Henüz oynanmadı'; } },
+  { url:'kule-savunma/', icon:'🏰', name:'Kule Savunma',
+    desc:'Kül Ordusu\'na karşı 30 bölümlük sefer: kuleler kur, yıldız topla, bonus bölümleri aç.',
+    bg:'linear-gradient(135deg,#3d6a34,#7b4c34 55%,#5f7d8f)',
+    progress:u => { const d = read('kuleSavunma.save.' + u); if(!d) return 'Henüz oynanmadı';
+      const c = d.camp || {}, done = c.done || {}; let n = 0; while(done[n + 1]) n++;
+      let st = 0; for(const k in done) st += +done[k] || 0; for(const k in (c.bonus || {})) st += +c.bonus[k] || 0;
+      return n || st ? `Sefer: ${n}/30 bölüm · ${st} ★` : 'Sefer henüz başlamadı'; } },
+  { url:'son-hat/', icon:'🪖', name:'Son Hat',
+    desc:'Dev bir sürü hattına yürüyor. Düşen altınla piyade, roketçi ve tank al; hattı tut.',
+    bg:'linear-gradient(135deg,#e9d9a6,#c9a35a 55%,#8a1f24)',
+    progress:u => { const d = read('sonHat.save.' + u); return d ? `En iyi: ${+d.best || 0} dalga · ⭐ ${+d.stars || 0}` : 'Henüz oynanmadı'; } },
+  { url:'kusat/', icon:'🛸', name:'Kuşat',
+    desc:'Kenardan çık, çizgi çek, alanı kapat. Yaratıklar çizgine değmeden %75\'i ele geçir.',
+    bg:'linear-gradient(135deg,#1b1f4a,#0c5c73 55%,#5a4632)',
+    progress:() => { const b = +localStorage.getItem('kusat-best') || 0; return b ? `Rekor: ${b.toLocaleString('tr')}` : 'Henüz oynanmadı'; } },
+  { url:'takim-savasi/', icon:'🎯', name:'Takım Savaşı',
+    desc:'Buzla kaplı bir arenada botlarla takım takıma 3D çatışma. Klavye ve fare gerekir.',
+    bg:'linear-gradient(135deg,#9fc8e6,#3e6b9a 55%,#1c2f45)',
+    progress:() => 'Tek kişilik · botlara karşı' },
+];
+
+function render(){
+  const k = HESAP.ukey(HESAP.current());
+  $('games').innerHTML = GAMES.map(g => `
+    <a class="game" href="${g.url}">
+      <div class="art" style="background:${g.bg}"><span>${g.icon}</span></div>
+      <div class="body"><h2>${g.name}</h2><p>${g.desc}</p>
+        <div class="prog">${g.progress(k)}</div><span class="play">▶ Oyna</span></div>
+    </a>`).join('');
+}
+function mesaj(t, hata){ $('msg').textContent = t; $('msg').classList.toggle('hata', !!hata); }
+
+const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat'};
+$('bExp').onclick = () => {
+  const d = HESAP.disaAktar();
+  if(!Object.keys(d.saves).length && !d.kusat) return mesaj('Henüz kaydedilmiş ilerleme yok.', true);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'}));
+  a.download = `oyun-kaydi-${d.tarih.slice(0, 10)}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  mesaj('Kaydın indirildi: ' + a.download);
+};
+$('bImp').onclick = () => $('fImp').click();
+$('fImp').onchange = async () => {
+  const f = $('fImp').files[0]; $('fImp').value = '';
+  if(!f) return;
+  const d = HESAP.oku(await f.text());
+  if(!d) return mesaj('Bu dosya bir oyun kaydı değil. Hiçbir şey değişmedi.', true);
+  const var_ = Object.keys(HESAP.disaAktar().saves).filter(o => d.saves[o]).map(o => ADLAR[o]);
+  if(var_.length && !confirm(`Şu oyunlardaki ilerlemenin yerine dosyadaki geçecek: ${var_.join(', ')}.\n\nAçık oyun sekmelerini önce kapat. Devam edilsin mi?`))
+    return mesaj('Vazgeçildi. Hiçbir şey değişmedi.');
+  try{ HESAP.geriYukle(d); }catch(e){ return mesaj('Kayıt yazılamadı: tarayıcı depolamaya izin vermiyor.', true); }
+  render(); mesaj('İlerlemen geri yüklendi.');
+};
+addEventListener('pageshow', render);       // oyundan geri dönünce ilerlemeyi tazele
+addEventListener('storage', render);
+render();
+</script>
+</body>
+</html>

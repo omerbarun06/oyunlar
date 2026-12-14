@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Son Hat</title>
+<style>
+:root{--bg:#0e1210;--panel:#171d19;--line:#2b352e;--text:#e8efe6;--dim:#93a093;--gold:#f2c641;--green:#7bd651;--red:#e2574c;--blue:#58a6ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;padding:12px 14px;gap:10px;pointer-events:none}
+#hud > *{pointer-events:auto}
+.pill{background:rgba(18,24,20,.88);border:2px solid #000;border-radius:999px;padding:6px 16px 6px 8px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#f2b21c 60%,#b97a08);border:2px solid #7a4d00;flex:none}
+#mid{text-align:center;background:rgba(18,24,20,.88);border:2px solid #000;border-radius:14px;padding:6px 16px;min-width:170px}
+#mid b{font-size:17px}
+#bar{height:8px;background:#2a1414;border-radius:6px;margin-top:5px;overflow:hidden}
+#bar i{display:block;height:100%;background:var(--red);width:100%}
+#mid small{color:var(--dim);font-size:12px}
+.btns{display:flex;gap:8px}
+button{font:inherit;color:var(--text);background:#232c26;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+button:hover{background:#2c3830}
+button.primary{background:#2f6b25;border-color:#479a38}
+button.primary:hover{background:#387d2c}
+button:disabled{opacity:.45;cursor:default}
+.sq{min-width:46px;height:46px;padding:0 10px;border:2px solid #000;font-size:16px}
+#cards{position:fixed;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:12px;padding:0 10px}
+.card{position:relative;width:150px;border:3px solid #000;border-radius:14px;overflow:hidden;background:#7a1f24;cursor:pointer;padding:0;text-align:center;transition:transform .08s}
+.card:active{transform:scale(.96)}
+.card .nm{background:#f4f1e8;color:#111;font-weight:900;font-size:15px;padding:5px 4px;letter-spacing:.5px}
+.card .ic{font-size:38px;line-height:58px;height:58px}
+.card .ct{font-size:11px;color:#ffd9d9;height:15px}
+.card .pr{background:#f4f1e8;color:#111;font-weight:900;font-size:17px;padding:4px;display:flex;align-items:center;justify-content:center;gap:6px}
+.card .pr .coin{width:18px;height:18px;border-width:1px}
+.card .key{position:absolute;right:7px;top:33px;font-size:11px;color:#ffc9c9;font-weight:800;opacity:.8}
+.card .ic svg{height:44px;vertical-align:middle}
+.card.off{filter:grayscale(.75) brightness(.6);cursor:default}
+.card.off .pr{color:#b3261e}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,9,7,.78);padding:14px;overflow:auto}
+.overlay.on{display:flex}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;width:min(560px,100%);max-height:100%;overflow:auto}
+.panel h1{margin:0 0 4px;font-size:27px}
+.panel p{color:var(--dim);margin:4px 0 12px;line-height:1.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+input{font:inherit;width:100%;padding:11px 12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:#101511;color:var(--text)}
+#authErr{color:var(--red);min-height:20px;margin:0 0 6px}
+.ups{display:grid;gap:8px;margin:12px 0}
+.up{display:flex;align-items:center;gap:10px;background:#111713;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.up .i{font-size:24px;width:32px;text-align:center}
+.up .t{flex:1;min-width:0}
+.up .t b{display:block;font-size:14px}
+.up .t span{color:var(--dim);font-size:12px}
+.up button{white-space:nowrap;padding:7px 11px;font-size:13px}
+.star{color:var(--gold);font-weight:800}
+a{color:var(--blue);font-weight:600;text-decoration:none}
+.big{font-size:40px;font-weight:900;margin:6px 0}
+.hide{display:none!important}
+@media (max-width:560px){ .card{width:31%} .pill{font-size:18px} #mid{min-width:120px} .card .ic{font-size:30px;height:46px;line-height:46px} }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="hide">
+  <div class="pill"><span class="coin"></span><span id="money">0</span></div>
+  <div id="mid"><b id="waveT">Dalga 1</b><div id="bar"><i id="barI"></i></div><small id="left"></small></div>
+  <div class="btns"><button class="sq" id="bSpeed" title="Hız (1 / 2 / 3)">x1</button><button class="sq" id="bPause" title="Duraklat (Boşluk / P)">❚❚</button></div>
+</div>
+<div id="cards" class="hide"></div>
+
+<div class="overlay" id="oAuth"><div class="panel">
+  <h1>🪖 Son Hat</h1>
+  <p>Oynamak için giriş yap ya da yeni üyelik oluştur. Tek hesapla bütün oyunları oynarsın.</p>
+  <form id="authForm" autocomplete="off">
+    <input id="aName" placeholder="Kullanıcı adı" maxlength="16" autocomplete="username">
+    <input id="aPass" type="password" placeholder="Şifre" maxlength="40" autocomplete="current-password">
+    <p id="authErr"></p>
+    <div class="row"><button class="primary" type="submit">Giriş Yap</button><button type="button" id="bReg">Kayıt Ol</button></div>
+  </form>
+  <p style="margin-top:14px"><a href="../">← Oyun listesi</a></p>
+</div></div>
+
+<div class="overlay" id="oMenu"><div class="panel">
+  <div class="row sp"><h1>🪖 Son Hat</h1><span>👤 <b id="uName"></b> · <a href="#" id="bLogout">Çıkış</a></span></div>
+  <p>Sürü durmadan üstüne yürüyor. Düşen altınla asker, roketçi ve tank al; hat aşılırsa tur biter. Her tur kazandığın yıldızlarla kalıcı güçlen.</p>
+  <div class="row sp"><span>En iyi: <b id="best">–</b></span><span class="star">⭐ <span id="stars">0</span></span></div>
+  <div class="ups" id="ups"></div>
+  <div class="row sp"><button class="primary" id="bStart" style="font-size:17px;padding:12px 26px">▶ Başla</button><a href="../">← Oyun listesi</a></div>
+</div></div>
+
+<div class="overlay" id="oPause"><div class="panel" style="text-align:center;width:min(360px,100%)">
+  <h1>Duraklatıldı</h1>
+  <p>Boşluk ya da P ile devam et.</p>
+  <div class="row" style="justify-content:center"><button class="primary" id="bResume">Devam</button><button id="bQuit">Turu bitir</button></div>
+</div></div>
+
+<div class="overlay" id="oOver"><div class="panel" style="text-align:center;width:min(400px,100%)">
+  <h1>Hat aşıldı</h1>
+  <div class="big" id="ovWave"></div>
+  <p id="ovText"></p>
+  <button class="primary" id="bBack" style="font-size:16px;padding:11px 24px">Devam</button>
+</div></div>
+
+<script src="../hesap.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), cx = cv.getContext('2d');
+const fmt = n => Math.floor(n).toLocaleString('tr-TR');
+
+/* ================== AYARLAR ================== */
+const H = 900, MINW = 700;          // mantıksal dünya: yükseklik sabit, genişlik ekrana göre
+const DEFX = 190, LOSEX = DEFX + 40, STARTD = 640; // savunma hattı, yenilgi çizgisi, sürünün başlangıç uzaklığı
+const LANES = 14, LY0 = 170, LSP = 40, CSP = 34, WEDGE = 17;
+const CFG = {
+  hp0: 20, hpG: 1.75,              // dalga başına can çarpanı
+  rw0: 3, rwG: 1.32,               // dalga başına ödül çarpanı
+  cols: w => Math.min(8 + 2 * w, 36),
+  speed: w => Math.min(12 + w, 24),
+  bruteP: .06, bruteHp: 5, bruteRw: 4,
+};
+const TYPES = [
+  {id:'ak',   name:'PİYADE',  icon:'🪖', key:'Q', price:50,   g:1.11, cap:24, dmg:10,  rate:3,   bs:900},
+  {id:'rpg',  name:'ROKETÇİ', icon:'🚀', key:'W', price:500,  g:1.13, cap:12, dmg:70,  rate:.7,  bs:520, splash:72},
+  {id:'tank', name:'TANK',    icon:'<svg viewBox="0 0 64 40"><rect x="4" y="22" width="56" height="14" rx="7" fill="#2a3329" stroke="#000" stroke-width="2"/><rect x="12" y="10" width="34" height="14" rx="4" fill="#56684f" stroke="#000" stroke-width="2"/><rect x="44" y="13" width="18" height="5" fill="#56684f" stroke="#000" stroke-width="2"/><circle cx="16" cy="29" r="4" fill="#111"/><circle cx="32" cy="29" r="4" fill="#111"/><circle cx="48" cy="29" r="4" fill="#111"/></svg>', key:'E', price:1000, g:1.15, cap:6,  dmg:330, rate:.45, bs:640, splash:118},
+];
+const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
+const UPS = [ // kalıcı geliştirmeler (yıldızla)
+  {id:'gold0', icon:'💰', name:'Başlangıç altını', max:10, desc:l => `Tura +${l * 150} altınla başla`},
+  {id:'dmg',   icon:'💥', name:'Hasar',            max:20, desc:l => `Tüm birlikler +%${l * 10} hasar`},
+  {id:'rate',  icon:'⚡', name:'Atış hızı',        max:10, desc:l => `Tüm birlikler +%${l * 6} hız`},
+  {id:'gain',  icon:'🪙', name:'Ganimet',          max:10, desc:l => `Öldürme başına +%${l * 10} altın`},
+  {id:'squad', icon:'🪖', name:'Hazır manga',      max:5,  desc:l => `Tura ${1 + l} piyadeyle başla`},
+];
+const upCost = l => 1 + Math.floor(l * 1.5);
+
+/* ================== KAYIT / HESAP ================== */
+let USER = null, STORE = {stars:0, up:{}, best:0};
+const saveKey = () => 'sonHat.save.' + HESAP.ukey(USER);
+function loadStore(){ let d = null; try{ d = JSON.parse(localStorage.getItem(saveKey())); }catch(e){} d = d || {}; return {stars: d.stars || 0, up: d.up || {}, best: d.best || 0}; }
+function save(){ if(window.__nosave || !USER) return; try{ localStorage.setItem(saveKey(), JSON.stringify(STORE)); }catch(e){} }
+const ul = id => STORE.up[id] || 0;
+
+/* ================== DURUM ================== */
+let G = null;       // süren tur
+let phase = 'auth'; // auth | menu | play | pause | over
+let speed = 1, W = 1600, scale = 1, offY = 0;
+
+function newRun(){
+  G = {money: 150 * ul('gold0'), wave: 0, t: 0, hx: 0, grid: [], front: [], alive: 0, total: 0, gap: 1.2,
+       units: [], count: {ak:0, rpg:0, tank:0}, bought: {ak:0, rpg:0, tank:0}, lvl: {ak:0, rpg:0, tank:0},
+       shots: [], fx: [], kills: 0, shake: 0, dmgMul: 1 + .1 * ul('dmg'), rateMul: 1 + .06 * ul('rate'), gainMul: 1 + .1 * ul('gain')};
+  for(let i = 0; i < 1 + ul('squad'); i++) addUnit('ak');
+  renderCards(); setPhase('play');
+}
+const wedge = l => Math.abs(l - (LANES - 1) / 2) * WEDGE;
+const ex = (c, l) => G.hx + c * CSP + wedge(l);
+const ey = l => LY0 + l * LSP;
+
+function spawnWave(){
+  G.wave++;
+  const w = G.wave, cols = CFG.cols(w), hp = CFG.hp0 * Math.pow(CFG.hpG, w - 1), rw = CFG.rw0 * Math.pow(CFG.rwG, w - 1);
+  G.grid = []; G.front = []; G.alive = 0;
+  for(let l = 0; l < LANES; l++){
+    const row = [];
+    for(let c = 0; c < cols; c++){
+      const brute = c > 1 && Math.random() < CFG.bruteP;
+      const m = brute ? CFG.bruteHp : 1;
+      row.push({hp: hp * m, max: hp * m, rw: rw * (brute ? CFG.bruteRw : 1), brute, ox: (Math.random() - .5) * 9, oy: (Math.random() - .5) * 9, ph: Math.random() * 6.28, hit: 0});
+      G.alive++;
+    }
+    G.grid.push(row); G.front.push(0);
+  }
+  G.total = G.alive; G.hx = DEFX + STARTD; G.spd = CFG.speed(w);
+  if(w > 1){ const bonus = Math.round(40 * Math.pow(CFG.rwG, w - 1)); G.money += bonus; text(DEFX + 240, 130, `Dalga ${w} · +${fmt(bonus)}`, '#f2c641', 30); }
+  else text(DEFX + 240, 130, 'Dalga 1', '#fff', 30);
+}
+
+/* ================== BİRLİKLER ================== */
+function slotPos(type, i){
+  if(type === 'ak'){ const col = i % 2, r = [5,6,4,7,3,8,2,9,1,10,0,11][Math.floor(i / 2)]; /* ortadan dışa doğru dizilir */ return [DEFX - col * 46, 178 + r * 46 + col * 23]; }
+  if(type === 'rpg') return [DEFX - 100, 190 + i * 46];
+  return [DEFX - 158, 215 + i * 92];
+}
+function addUnit(type){
+  const i = G.count[type]++, [x, y] = slotPos(type, i);
+  G.units.push({type, x, y, cd: Math.random() * .4, ang: 0, flash: 0});
+}
+function price(t){ return Math.round(t.price * Math.pow(t.g, G.bought[t.id]) / 5) * 5; }
+function buy(id){
+  if(phase !== 'play') return;
+  const t = TYPE[id], p = price(t);
+  if(G.money < p) return;
+  G.money -= p; G.bought[id]++;
+  if(G.count[id] < t.cap){ addUnit(id); const [x, y] = slotPos(id, G.count[id] - 1); burst(x, y, '#9fd0ff', 10); }
+  else { G.lvl[id]++; text(DEFX - 60, 140, `${t.name} +%25 hasar`, '#9fd0ff', 22); }
+  renderCards();
+}
+function renderCards(){
+  $('cards').innerHTML = TYPES.map(t => {
+    const full = G.count[t.id] >= t.cap;
+    return `<button class="card" data-id="${t.id}"><span class="key">${t.key}</span><div class="nm">${t.name}</div><div class="ic">${t.icon}</div>
+      <div class="ct">${full ? `tam kadro · güç ${G.lvl[t.id] + 1}` : `${G.count[t.id]} / ${t.cap}`}</div>
+      <div class="pr"><span class="coin"></span><span>${fmt(price(t))}</span></div></button>`;
+  }).join('');
+  cardState();
+}
+function cardState(){ for(const b of $('cards').children) b.classList.toggle('off', G.money < price(TYPE[b.dataset.id])); }
+
+// birliğin hedefi: kendi hizasına yakın şeritlerdeki en öndeki düşman
+function pickTarget(u){
+  const lu = Math.round((u.y - LY0) / LSP);
+  let best = null, bx = 1e9;
+  for(let l = 0; l < LANES; l++){
+    const c = G.front[l]; if(c >= G.grid[l].length) continue;
+    const x = ex(c, l) + Math.abs(l - lu) * 26; // uzak şeritlere ceza: herkes önündekine ateş etsin
+    if(x < bx){ bx = x; best = [c, l]; }
+  }
+  return best;
+}
+function fire(u, t, tg){
+  const tx = ex(tg[0], tg[1]), ty = ey(tg[1]);
+  u.ang = Math.atan2(ty - u.y, tx - u.x); u.flash = .07;
+  const mx = u.x + Math.cos(u.ang) * (t.id === 'tank' ? 44 : 22), my = u.y + Math.sin(u.ang) * (t.id === 'tank' ? 44 : 22);
+  const sp = t.id === 'ak' ? (Math.random() - .5) * .04 : 0;
+  G.shots.push({x: mx, y: my, vx: Math.cos(u.ang + sp) * t.bs, vy: Math.sin(u.ang + sp) * t.bs, type: t.id,
+    dmg: t.dmg * G.dmgMul * (1 + .25 * G.lvl[t.id]), splash: t.splash || 0, life: 2.2});
+  if(t.id === 'tank') G.shake = Math.max(G.shake, 3);
+}
+
+/* ================== HASAR ================== */
+function cellAt(x, y){ // (x,y) noktasındaki canlı düşman
+  const l = Math.round((y - LY0) / LSP);
+  if(l < 0 || l >= LANES) return null;
+  const row = G.grid[l], f = (x - G.hx - wedge(l)) / CSP;
+  for(const c of [Math.round(f), Math.floor(f), Math.ceil(f)]){
+    const e = row[c];
+    if(e && e.hp > 0 && Math.abs(x - ex(c, l) - e.ox) < (e.brute ? 19 : 15) && Math.abs(y - ey(l) - e.oy) < 21) return [c, l];
+  }
+  return null;
+}
+function hurt(c, l, d){
+  const e = G.grid[l][c]; if(!e || e.hp <= 0) return;
+  e.hp -= d; e.hit = .1;
+  if(e.hp > 0) return;
+  G.alive--; G.kills++;
+  const x = ex(c, l) + e.ox, y = ey(l) + e.oy, rw = Math.max(1, Math.round(e.rw * G.gainMul));
+  G.money += rw;
+  burst(x, y, '#a3161c', e.brute ? 9 : 4);
+  if(G.fx.length < 260) G.fx.push({k:'coin', x, y, x0: x, y0: y, t: 0, d: .55 + Math.random() * .25, vx: (Math.random() - .5) * 60});
+  while(G.front[l] < G.grid[l].length && G.grid[l][G.front[l]].hp <= 0) G.front[l]++;
+}
+function explode(x, y, r, d){
+  const l0 = Math.max(0, Math.floor((y - r - LY0) / LSP)), l1 = Math.min(LANES - 1, Math.ceil((y + r - LY0) / LSP));
+  for(let l = l0; l <= l1; l++){
+    const row = G.grid[l], f = (x - G.hx - wedge(l)) / CSP, n = Math.ceil(r / CSP) + 1;
+    for(let c = Math.max(0, Math.floor(f) - n); c <= Math.min(row.length - 1, Math.ceil(f) + n); c++){
+      const e = row[c]; if(e.hp <= 0) continue;
+      const dx = ex(c, l) - x, dy = ey(l) - y, q = Math.hypot(dx, dy);
+      if(q < r) hurt(c, l, d * (1 - .45 * q / r));
+    }
+  }
+  G.fx.push({k:'boom', x, y, r, t: 0, d: .32});
+  G.shake = Math.max(G.shake, r > 100 ? 6 : 3);
+}
+function burst(x, y, col, n){ for(let i = 0; i < n && G.fx.length < 400; i++){ const a = Math.random() * 6.28, s = 40 + Math.random() * 130; G.fx.push({k:'p', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, d: .3 + Math.random() * .25, col}); } }
+function text(x, y, s, col, size){ G.fx.push({k:'t', x, y, s, col, size: size || 20, t: 0, d: 1.6}); }
+
+/* ================== GÜNCELLEME ================== */
+function update(dt){
+  if(phase !== 'play') return;
+  G.t += dt;
+  if(G.alive <= 0){ // dalga temizlendi: kısa nefes, sonra yenisi
+    G.gap -= dt; if(G.gap <= 0){ spawnWave(); G.gap = 1.6; }
+  } else G.hx -= G.spd * dt;
+
+  for(const u of G.units){
+    u.cd -= dt; u.flash -= dt;
+    if(u.cd > 0 || G.alive <= 0) continue;
+    const t = TYPE[u.type], tg = pickTarget(u);
+    if(!tg) continue;
+    if(ex(tg[0], tg[1]) > Math.max(W, MINW) + 60) continue; // ekrana girmeden ateş etme
+    fire(u, t, tg); u.cd = 1 / (t.rate * G.rateMul);
+  }
+  for(let i = G.shots.length - 1; i >= 0; i--){
+    const s = G.shots[i];
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    const h = G.alive > 0 ? cellAt(s.x, s.y) : null;
+    if(h){
+      if(s.splash) explode(s.x, s.y, s.splash, s.dmg); else hurt(h[0], h[1], s.dmg);
+      G.shots.splice(i, 1);
+    } else if(s.life <= 0 || s.x > W + 200 || s.y < -50 || s.y > H + 50) G.shots.splice(i, 1);
+  }
+  for(let i = G.fx.length - 1; i >= 0; i--){
+    const f = G.fx[i]; f.t += dt;
+    if(f.k === 'p'){ f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .92; f.vy *= .92; }
+    if(f.t >= f.d) G.fx.splice(i, 1);
+  }
+  G.shake = Math.max(0, G.shake - 30 * dt);
+  for(const row of G.grid) for(const e of row) if(e.hit > 0) e.hit -= dt;
+
+  if(G.alive > 0){ // en öndeki düşman hatta ulaştı mı
+    let mn = 1e9;
+    for(let l = 0; l < LANES; l++){ const c = G.front[l]; if(c < G.grid[l].length) mn = Math.min(mn, ex(c, l)); }
+    if(mn <= LOSEX) gameOver();
+  }
+}
+function gameOver(){
+  const cleared = G.wave - 1, earned = cleared + Math.floor(cleared / 5) * 2;
+  STORE.stars += earned; STORE.best = Math.max(STORE.best, cleared); save();
+  $('ovWave').textContent = `${cleared} dalga temizlendi`;
+  $('ovText').innerHTML = `${fmt(G.kills)} düşman · kazanılan <span class="star">⭐ ${earned}</span>` + (earned ? '' : '<br>İlk dalgayı geçince yıldız kazanmaya başlarsın.');
+  setPhase('over');
+}
+
+/* ================== ÇİZİM ================== */
+function resize(){
+  const dpr = Math.min(2, devicePixelRatio || 1), iw = innerWidth, ih = innerHeight;
+  cv.width = iw * dpr; cv.height = ih * dpr;
+  scale = Math.min(ih / H, iw / MINW); W = iw / scale; offY = (ih - H * scale) / 2;
+  cx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, offY * dpr);
+}
+addEventListener('resize', resize);
+const DECO = Array.from({length: 26}, (_, i) => ({x: (i * 173.3) % 1900, y: 60 + (i * 97.7) % 780, r: 3 + i % 4, k: i % 3}));
+function enemyColor(w, brute, hit){
+  if(hit > 0) return '#fff';
+  const t = Math.min(1, (w - 1) / 14); // dalga ilerledikçe açık kırmızıdan koyuya
+  const r = Math.round(232 - 122 * t), g = Math.round(104 - 92 * t), b = Math.round(96 - 80 * t);
+  return brute ? `rgb(${r * .62 | 0},${g * .5 | 0},${b * .5 | 0})` : `rgb(${r},${g},${b})`;
+}
+function draw(){
+  const top = -offY / scale, vh = innerHeight / scale;
+  cx.fillStyle = '#e9d9a6'; cx.fillRect(0, top, W, vh);
+  if(!G) return;
+  cx.save();
+  if(G.shake > 0) cx.translate((Math.random() - .5) * G.shake, (Math.random() - .5) * G.shake);
+  // zemin süsleri
+  for(const d of DECO){ if(d.x > W) continue; cx.fillStyle = d.k ? 'rgba(160,130,70,.28)' : 'rgba(120,110,100,.35)'; cx.beginPath(); cx.ellipse(d.x, d.y, d.r * (d.k ? 5 : 1.6), d.r * (d.k ? .7 : 1), 0, 0, 6.28); cx.fill(); }
+  // savunma hattı: kum torbaları
+  cx.fillStyle = 'rgba(90,60,20,.18)'; cx.fillRect(LOSEX - 3, LY0 - 40, 6, LANES * LSP + 40);
+  for(let y = LY0 - 34; y < LY0 + LANES * LSP; y += 30){ cx.fillStyle = '#b89a5a'; cx.strokeStyle = '#6d5626'; cx.lineWidth = 2; rr(LOSEX - 10, y, 20, 26, 8); cx.fill(); cx.stroke(); }
+
+  // sürü
+  const w = G.wave;
+  for(let l = 0; l < LANES; l++){
+    const row = G.grid[l], y0 = ey(l);
+    if(!row) continue; // ilk dalga gelmeden önce sürü yok
+    for(let c = row.length - 1; c >= G.front[l]; c--){
+      const e = row[c]; if(e.hp <= 0) continue;
+      const x = ex(c, l) + e.ox; if(x > W + 30) continue;
+      const y = y0 + e.oy + Math.sin(G.t * 7 + e.ph) * 1.6, r = e.brute ? 18 : 13;
+      cx.fillStyle = 'rgba(0,0,0,.16)'; cx.beginPath(); cx.ellipse(x + 2, y + r * .8, r, r * .45, 0, 0, 6.28); cx.fill();
+      cx.fillStyle = enemyColor(w, e.brute, e.hit); cx.strokeStyle = '#3a0508'; cx.lineWidth = 2;
+      cx.beginPath(); cx.arc(x, y, r, 0, 6.28); cx.fill(); cx.stroke();
+      cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x - r * .45, y - r * .2, r * .22, 0, 6.28); cx.arc(x - r * .45, y + r * .32, r * .22, 0, 6.28); cx.fill();
+      if(e.hp < e.max){ cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(x - r, y - r - 7, r * 2, 4); cx.fillStyle = '#7bd651'; cx.fillRect(x - r, y - r - 7, r * 2 * e.hp / e.max, 4); }
+    }
+  }
+  // birlikler
+  for(const u of G.units){
+    cx.save(); cx.translate(u.x, u.y);
+    cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(2, u.type === 'tank' ? 26 : 13, u.type === 'tank' ? 40 : 15, u.type === 'tank' ? 10 : 6, 0, 0, 6.28); cx.fill();
+    cx.lineWidth = 2; cx.strokeStyle = '#10202c';
+    if(u.type === 'tank'){
+      cx.fillStyle = '#3d4a3a'; rr(-36, -30, 72, 60, 8); cx.fill(); cx.stroke();
+      cx.fillStyle = '#2a3329'; cx.fillRect(-36, -30, 72, 9); cx.fillRect(-36, 21, 72, 9);
+      cx.rotate(u.ang); cx.fillStyle = '#56684f'; cx.fillRect(8, -6, 44, 12); cx.strokeRect(8, -6, 44, 12);
+      cx.beginPath(); cx.arc(0, 0, 19, 0, 6.28); cx.fill(); cx.stroke();
+      if(u.flash > 0){ cx.fillStyle = '#ffd24a'; cx.beginPath(); cx.arc(60, 0, 15, 0, 6.28); cx.fill(); }
+    } else {
+      cx.rotate(u.ang);
+      const rp = u.type === 'rpg';
+      cx.fillStyle = rp ? '#4a5a3a' : '#2b2f33'; cx.fillRect(rp ? -6 : 4, rp ? 5 : 3, rp ? 34 : 24, rp ? 8 : 5); cx.strokeRect(rp ? -6 : 4, rp ? 5 : 3, rp ? 34 : 24, rp ? 8 : 5);
+      cx.fillStyle = rp ? '#3f7d3a' : '#3b78c2'; cx.beginPath(); cx.arc(0, 0, 13, 0, 6.28); cx.fill(); cx.stroke();
+      cx.fillStyle = rp ? '#2c5a29' : '#2a5a96'; cx.beginPath(); cx.arc(-2, 0, 8, 0, 6.28); cx.fill();
+      if(u.flash > 0){ cx.fillStyle = '#ffd24a'; cx.beginPath(); cx.arc(rp ? 34 : 33, rp ? 9 : 5.5, rp ? 9 : 6, 0, 6.28); cx.fill(); }
+    }
+    cx.restore();
+  }
+  // mermiler
+  for(const s of G.shots){
+    const a = Math.atan2(s.vy, s.vx);
+    cx.save(); cx.translate(s.x, s.y); cx.rotate(a);
+    if(s.type === 'ak'){ cx.fillStyle = '#fff3b0'; cx.fillRect(-12, -1.5, 14, 3); }
+    else if(s.type === 'rpg'){ cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(-26, -2, 20, 4); cx.fillStyle = '#4a5a3a'; cx.fillRect(-8, -3.5, 16, 7); cx.fillStyle = '#c23a2e'; cx.beginPath(); cx.moveTo(8, -4); cx.lineTo(16, 0); cx.lineTo(8, 4); cx.fill(); }
+    else { cx.fillStyle = '#2b2b2b'; cx.beginPath(); cx.ellipse(0, 0, 11, 6, 0, 0, 6.28); cx.fill(); }
+    cx.restore();
+  }
+  // efektler
+  const cxT = 62, cyT = top + 34; // altın sayacının dünya konumu
+  for(const f of G.fx){
+    const k = f.t / f.d;
+    if(f.k === 'p'){ cx.globalAlpha = 1 - k; cx.fillStyle = f.col; cx.fillRect(f.x - 2.5, f.y - 2.5, 5, 5); }
+    else if(f.k === 'boom'){ cx.globalAlpha = 1 - k; cx.fillStyle = '#ffb347'; cx.beginPath(); cx.arc(f.x, f.y, f.r * (.35 + .65 * k), 0, 6.28); cx.fill(); cx.fillStyle = '#fff2c4'; cx.beginPath(); cx.arc(f.x, f.y, f.r * .45 * (1 - k), 0, 6.28); cx.fill(); }
+    else if(f.k === 'coin'){ // önce zıplar, sonra sayaca uçar
+      const e = k < .35 ? 0 : (k - .35) / .65, q = e * e;
+      const x = f.x0 + f.vx * Math.min(k, .35) + (cxT - f.x0) * q, y = f.y0 - Math.sin(Math.min(k / .35, 1) * 3.14) * 22 + (cyT - f.y0) * q;
+      cx.fillStyle = '#f2b21c'; cx.strokeStyle = '#7a4d00'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, 8, 0, 6.28); cx.fill(); cx.stroke();
+      cx.fillStyle = '#ffe58a'; cx.beginPath(); cx.arc(x - 2, y - 2, 3, 0, 6.28); cx.fill();
+    }
+    else if(f.k === 't'){ cx.globalAlpha = Math.min(1, (1 - k) * 2.5); cx.font = `900 ${f.size}px system-ui,sans-serif`; cx.textAlign = 'center'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.strokeText(f.s, f.x, f.y - k * 26); cx.fillStyle = f.col; cx.fillText(f.s, f.x, f.y - k * 26); }
+    cx.globalAlpha = 1;
+  }
+  cx.restore();
+}
+function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+/* ================== ARAYÜZ ================== */
+function setPhase(p){
+  phase = p;
+  for(const [id, ph] of [['oAuth','auth'], ['oMenu','menu'], ['oPause','pause'], ['oOver','over']]) $(id).classList.toggle('on', p === ph);
+  const inGame = p === 'play' || p === 'pause' || p === 'over';
+  $('hud').classList.toggle('hide', !inGame); $('cards').classList.toggle('hide', !inGame);
+  if(p === 'menu') renderMenu();
+  if(p === 'auth') setTimeout(() => $('aName').focus(), 50);
+}
+function renderMenu(){
+  $('uName').textContent = USER || '';
+  $('stars').textContent = fmt(STORE.stars);
+  $('best').textContent = STORE.best ? `${STORE.best} dalga` : '–';
+  $('ups').innerHTML = UPS.map(u => {
+    const l = ul(u.id), c = upCost(l), mx = l >= u.max;
+    return `<div class="up"><div class="i">${u.icon}</div><div class="t"><b>${u.name} <span style="color:var(--dim);font-weight:400">${l} / ${u.max}</span></b><span>${mx ? u.desc(l) : `${l ? u.desc(l) + ' → ' : ''}${u.desc(l + 1)}`}</span></div>
+      <button data-up="${u.id}" ${mx || STORE.stars < c ? 'disabled' : ''}>${mx ? 'TAM' : `⭐ ${c}`}</button></div>`;
+  }).join('');
+}
+function hud(){
+  if(!G) return;
+  $('money').textContent = fmt(G.money);
+  $('waveT').textContent = 'Dalga ' + Math.max(1, G.wave);
+  $('barI').style.width = (G.total ? 100 * G.alive / G.total : 0) + '%';
+  $('left').textContent = G.alive > 0 ? `${fmt(G.alive)} düşman kaldı` : 'yeni dalga geliyor…';
+  cardState();
+}
+function togglePause(){ if(phase === 'play') setPhase('pause'); else if(phase === 'pause') setPhase('play'); }
+function setSpeed(n){ speed = n; $('bSpeed').textContent = 'x' + n; }
+
+$('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if(b) buy(b.dataset.id); });
+$('ups').addEventListener('click', e => {
+  const b = e.target.closest('button[data-up]'); if(!b) return;
+  const u = UPS.find(x => x.id === b.dataset.up), l = ul(u.id), c = upCost(l);
+  if(l >= u.max || STORE.stars < c) return;
+  STORE.stars -= c; STORE.up[u.id] = l + 1; save(); renderMenu();
+});
+$('bStart').onclick = newRun;
+$('bPause').onclick = togglePause; $('bResume').onclick = togglePause;
+$('bSpeed').onclick = () => setSpeed(speed % 3 + 1);
+$('bQuit').onclick = () => { if(phase === 'pause'){ phase = 'play'; gameOver(); } };
+$('bBack').onclick = () => { G = null; setPhase('menu'); };
+addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if(k === ' ' || k === 'p' || k === 'escape'){ if(k === ' '){ e.preventDefault(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); } togglePause(); }
+  else if(k === '1' || k === '2' || k === '3') setSpeed(+k);
+  else if(k === 'q') buy('ak'); else if(k === 'w') buy('rpg'); else if(k === 'e') buy('tank');
+});
+document.addEventListener('visibilitychange', () => { if(document.hidden && phase === 'play') setPhase('pause'); });
+
+// hesap
+function enter(name){ USER = name; STORE = loadStore(); G = null; setPhase('menu'); }
+async function authSubmit(fn){
+  $('authErr').textContent = '';
+  const err = await fn($('aName').value, $('aPass').value);
+  if(err){ $('authErr').textContent = err; return; }
+  $('aPass').value = ''; enter(HESAP.current());
+}
+$('authForm').addEventListener('submit', e => { e.preventDefault(); authSubmit(HESAP.login); });
+$('bReg').onclick = () => authSubmit(HESAP.register);
+$('bLogout').onclick = e => { e.preventDefault(); HESAP.logout(); USER = null; G = null; setPhase('auth'); };
+addEventListener('storage', e => { // panelden eklenen ya da başka sekmede kazanılan yıldızlar; tur sürerken de alınır ki tur sonu kaydı onları ezmesin
+  if(!USER || e.key !== saveKey() || !e.newValue) return;
+  const old = STORE.stars; STORE = loadStore();
+  const diff = STORE.stars - old;
+  if(phase === 'menu') renderMenu();
+  else if(diff && G && phase === 'play') text(DEFX + 240, 180, `${diff > 0 ? '+' : ''}${fmt(diff)} ⭐`, '#f2c641', 30);
+});
+
+/* ================== DÖNGÜ ================== */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  for(let i = 0; i < speed; i++) update(dt);
+  draw(); if(phase === 'play') hud();
+  requestAnimationFrame(frame);
+}
+resize(); setPhase('auth');
+HESAP.ready.then(() => { const u = HESAP.current(); if(u) enter(u); });
+requestAnimationFrame(frame);
+
+window.__game = {get G(){ return G; }, get STORE(){ return STORE; }, CFG, TYPES, update, buy, price, newRun, phase: () => phase};
+</script>
+</body>
+</html>
