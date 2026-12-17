@@ -88,6 +88,10 @@ const GAMES = [
     progress:u => { const d = read('kordugum.save.' + u); if(!d) return 'Henüz oynanmadı';
       let n = 0; for(const c of String(d.takili || '')) for(let v = parseInt(c, 16) || 0; v; v >>= 1) n += v & 1;
       return `${d.santral > 1 ? d.santral + '. santral · ' : ''}${n}/720 kablo takılı`; } },
+  { url:'colun-dibi/', icon:'🏜️', name:'Çölün Dibi',
+    desc:'Bir trilyon kum tanesini kaşıktan dev makinelere uzanarak kaldır, dipte ne olduğunu bul. Klavye ve fare gerekir.',
+    bg:'linear-gradient(135deg,#f0c47a,#cf7a4e 55%,#178f92)',
+    progress:u => { const d = read('colunDibi.save.' + u); return d ? (d.asama === 5 ? 'Göl geri geldi · %100' : `%${((1 - d.kalan / 1e12) * 100).toLocaleString('tr', {maximumFractionDigits:2})} temiz · ${(d.buluntu || []).length} eşya`) : 'Henüz oynanmadı'; } },
 ];
 
 function render(){
@@ -101,7 +105,7 @@ function render(){
 }
 function mesaj(t, hata){ $('msg').textContent = t; $('msg').classList.toggle('hata', !!hata); }
 
-const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm'};
+const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', colunDibi:'Çölün Dibi'};
 $('bExp').onclick = () => {
   const d = HESAP.disaAktar();
   if(!Object.keys(d.saves).length && !d.kusat) return mesaj('Henüz kaydedilmiş ilerleme yok.', true);
