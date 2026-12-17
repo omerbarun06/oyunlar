@@ -2,7 +2,7 @@
 // Oyunlar, sunuculu sürümdeki HESAP ile aynı işlevleri bekler; bu dosya onun yerine geçer.
 const HESAP = (() => {
   const AD = 'Misafir', K = 'misafir';
-  const OYUN = {zombiCati: 'zombiCati.save.', kuleSavunma: 'kuleSavunma.save.', sonHat: 'sonHat.save.'};
+  const OYUN = {zombiCati: 'zombiCati.save.', kuleSavunma: 'kuleSavunma.save.', sonHat: 'sonHat.save.', kordugum: 'kordugum.save.'};
   const KUSAT = 'kusat-best', TUR = 'oyunlar-kayit';
   const ukey = n => String(n || '').trim().toLocaleLowerCase('tr');
   const parse = s => { try{ return JSON.parse(s); }catch(e){ return null; } };

@@ -11,6 +11,7 @@ Tarayıcıda oynanan Türkçe oyunlar. Kurulum ve üyelik gerekmez.
 | Son Hat | Düşen altınla birlik al, hattı koru |
 | Kuşat | Çizgi çekerek alanın %75'ini kapat |
 | Takım Savaşı | Botlarla takım takıma 3D nişancı; klavye ve fare ister |
+| Kördüğüm | Dev kablo yığınını çöz, yerine tak, şehri yeniden bağla; klavye ve fare ister |
 
 ## İlerleme
 

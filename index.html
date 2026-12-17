@@ -82,6 +82,12 @@ const GAMES = [
     desc:'Buzla kaplı bir arenada botlarla takım takıma 3D çatışma. Klavye ve fare gerekir.',
     bg:'linear-gradient(135deg,#9fc8e6,#3e6b9a 55%,#1c2f45)',
     progress:() => 'Tek kişilik · botlara karşı' },
+  { url:'kordugum/', icon:'🔌', name:'Kördüğüm',
+    desc:'Şehrin bütün kabloları tek bir yığında. Çöz, yerine tak, ışıkları bölge bölge geri getir. Klavye ve fare gerekir.',
+    bg:'linear-gradient(135deg,#0f3d3a,#1f4f7a 55%,#5b2f7d)',
+    progress:u => { const d = read('kordugum.save.' + u); if(!d) return 'Henüz oynanmadı';
+      let n = 0; for(const c of String(d.takili || '')) for(let v = parseInt(c, 16) || 0; v; v >>= 1) n += v & 1;
+      return `${d.santral > 1 ? d.santral + '. santral · ' : ''}${n}/720 kablo takılı`; } },
 ];
 
 function render(){
@@ -95,7 +101,7 @@ function render(){
 }
 function mesaj(t, hata){ $('msg').textContent = t; $('msg').classList.toggle('hata', !!hata); }
 
-const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat'};
+const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm'};
 $('bExp').onclick = () => {
   const d = HESAP.disaAktar();
   if(!Object.keys(d.saves).length && !d.kusat) return mesaj('Henüz kaydedilmiş ilerleme yok.', true);
