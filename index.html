@@ -35,6 +35,7 @@
   .game:hover .play{border-color:var(--green)}
   #msg{margin:0 0 14px;color:var(--green);font-size:14px} #msg:empty{display:none} #msg.hata{color:var(--red)}
   .hide{display:none!important}
+  #bulut{font-size:14px;color:var(--muted)} #bulut b{color:var(--text)} #bulut .ok{color:var(--green)} #bulut .hata{color:var(--red)}
   footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
@@ -43,13 +44,13 @@
   <header>
     <h1>🎮 Oyunlar</h1>
     <div class="sp"></div>
-    <div class="who"><button id="bExp">⬇ Kaydı dışa aktar</button><button id="bImp">⬆ Geri yükle</button></div>
+    <div class="who"><span id="bulut"></span><button id="bGiris" class="hide">Google ile giriş</button><button id="bCikis" class="hide">Çıkış</button><button id="bExp">⬇ Kaydı dışa aktar</button><button id="bImp">⬆ Geri yükle</button></div>
     <input type="file" id="fImp" accept=".json,application/json" class="hide">
   </header>
 
   <p id="msg" role="status"></p>
   <div class="games" id="games"></div>
-  <footer>İlerlemen bu tarayıcıda saklanır. Tarayıcı verilerini silersen kaybolur; ara sıra kaydını dışa aktar.</footer>
+  <footer id="alt">İlerlemen bu tarayıcıda saklanır. Tarayıcı verilerini silersen kaybolur; ara sıra kaydını dışa aktar.</footer>
 </div>
 
 <script src="hesap.js"></script>
@@ -127,6 +128,19 @@ $('fImp').onchange = async () => {
   try{ HESAP.geriYukle(d); }catch(e){ return mesaj('Kayıt yazılamadı: tarayıcı depolamaya izin vermiyor.', true); }
   render(); mesaj('İlerlemen geri yüklendi.');
 };
+// bulut kaydı: giriş ve çıkış yalnızca burada
+HESAP.bulut.dinle(b => {
+  const var_ = b.durum !== 'yok';
+  $('bGiris').classList.toggle('hide', !var_ || !!b.uid); $('bCikis').classList.toggle('hide', !b.uid);
+  const d = {esit:'<span class="ok">kayıtlar bulutta</span>', esitleniyor:'eşitleniyor…', hata:`<span class="hata">${b.hata}</span>`}[b.durum] || '';
+  $('bulut').innerHTML = b.uid ? `👤 <b></b> · ${d}` : b.durum === 'hata' ? d : '';
+  if(b.uid) $('bulut').querySelector('b').textContent = b.ad;
+  $('alt').textContent = b.uid ? 'Kayıtların hesabına da yazılıyor: başka cihazda aynı hesapla girip kaldığın yerden devam edebilirsin.'
+    : var_ ? 'İlerlemen bu tarayıcıda saklanır. Başka cihazda devam etmek için Google ile giriş yap.' : 'İlerlemen bu tarayıcıda saklanır. Tarayıcı verilerini silersen kaybolur; ara sıra kaydını dışa aktar.';
+  render();
+});
+$('bGiris').onclick = async () => { $('bGiris').disabled = true; const e = await HESAP.bulut.girisGoogle(); $('bGiris').disabled = false; if(e) mesaj(e, true); else { mesaj('Giriş yapıldı. Kayıtların eşitlendi.'); render(); } };
+$('bCikis').onclick = async () => { if(!confirm('Hesaptan çıkılsın mı? Bu cihazdaki kayıtlar kalır, ama artık buluta yazılmaz.')) return; await HESAP.bulut.cikis(); mesaj('Çıkış yapıldı. Kayıtlar bu cihazda duruyor.'); };
 addEventListener('pageshow', render);       // oyundan geri dönünce ilerlemeyi tazele
 addEventListener('storage', render);
 render();
