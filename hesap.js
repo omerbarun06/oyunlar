@@ -4,7 +4,9 @@
 // Oyunlar, sunuculu sürümdeki HESAP ile aynı işlevleri bekler; bu dosya onun yerine geçer.
 
 // Firebase web uygulamasının herkese açık ayarları (gizli değildir; erişimi Firestore kuralları korur)
-const FIREBASE = null;
+const FIREBASE = {
+  apiKey: 'AIzaSyCCkWdykkELnWchV-aRzUo39-XaqI32qdI', authDomain: 'oyunlar-2f48e.firebaseapp.com', projectId: 'oyunlar-2f48e',
+  storageBucket: 'oyunlar-2f48e.firebasestorage.app', messagingSenderId: '393239396324', appId: '1:393239396324:web:1bd41c02ad79ceae2811f1'};
 
 const HESAP = (() => {
   const AD = 'Misafir', K = 'misafir';
