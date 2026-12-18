@@ -62,6 +62,10 @@ const HESAP = (() => {
   const ham = o => o === 'kusat' ? (+oku_(KUSAT) ? String(+oku_(KUSAT)) : null) : oku_(anahtar(o));
   const ADLAR = [...Object.keys(OYUN), ...Object.keys(EK)];
   const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi'};
+  // yönetici ödülü verilebilen para birimleri: oyun -> [kayıttaki alan, görünen ad]
+  const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın']};
+  const alanAl = (o, y) => y.split('.').reduce((a, k) => a && a[k], o);
+  const alanYaz = (o, y, v) => { const k = y.split('.'), s = k.pop(); let a = o; for(const x of k){ if(!nesne(a[x])) a[x] = {}; a = a[x]; } a[s] = v; };
   let son = {};                                   // en son görülen yerel metinler
   function damgala(){                             // değişen kayıtların zamanını günceller; değişen var mı döndürür
     const z = zaman(); let d = false;
@@ -69,7 +73,7 @@ const HESAP = (() => {
     if(d) yaz_(ZAMAN, JSON.stringify(z)); return d;
   }
 
-  let fb = null, db = null, auth = null, bulutVeri = null, gonderT = null;
+  let yon = null, fb = null, db = null, auth = null, bulutVeri = null, gonderT = null;
   const yukle = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   async function baslat(){
     if(fb) return fb;
@@ -110,8 +114,25 @@ const HESAP = (() => {
       for(const o of ADLAR) z[o + ':bulut'] = 1;
       if(Object.keys(yedek).length) yaz_(YEDEK, JSON.stringify({tarih: new Date().toISOString(), ...(parse(oku_(YEDEK)) || {}), ...yedek}));
       yaz_(ZAMAN, JSON.stringify(z)); son = {}; for(const o of ADLAR) son[o] = ham(o);
-      bulutVeri = b; await gonder(true);
+      bulutVeri = b; await odulAl(d); await gonder(true);
     }catch(e){ bulut.durum = 'hata'; bulut.hata = e && e.code === 'permission-denied' ? 'Bulut erişimi reddedildi.' : 'Bulutla bağlantı kurulamadı.'; bildir(); }
+  }
+  // yöneticinin verdiği ödülleri bir kez uygular. Önce buluta "alındı" yazılır, sonra kayda eklenir:
+  // böylece aynı ödül iki kez eklenmez. Oyunun kaydı bu cihazda yoksa ödül bekler.
+  async function odulAl(d){
+    const alinan = new Set(Array.isArray(d.alinan) ? d.alinan : []), yeni = [];
+    for(const r of Array.isArray(d.oduller) ? d.oduller : []){
+      if(!nesne(r) || !r.id || alinan.has(r.id) || !PARA[r.oyun] || !Number.isFinite(+r.miktar)) continue;
+      if(nesne(parse(ham(r.oyun)))) yeni.push(r);
+    }
+    const veri = {ad: bulut.ad, eposta: bulut.eposta};
+    if(yeni.length) veri.alinan = firebase.firestore.FieldValue.arrayUnion(...yeni.map(r => r.id));
+    await belge().set(veri, {merge: true});
+    for(const r of yeni){
+      const k = parse(ham(r.oyun)), y = PARA[r.oyun][0];
+      alanYaz(k, y, Math.max(0, (+alanAl(k, y) || 0) + +r.miktar)); yaz_(anahtar(r.oyun), JSON.stringify(k));
+    }
+    if(yeni.length){ damgala(); bulut.odul = yeni.map(r => ({...r, oyunAd: GORUNEN[r.oyun] || r.oyun, birim: PARA[r.oyun][1]})); bildir(); }
   }
   // yereldeki, buluttakinden yeni kayıtları gönderir
   async function gonder(hemen){
@@ -135,7 +156,7 @@ const HESAP = (() => {
     try{
       await baslat();
       const u = await new Promise(r => { const k = auth.onAuthStateChanged(x => { k(); r(x); }); });
-      if(u){ bulut.uid = u.uid; bulut.ad = u.displayName || u.email || 'Hesap'; await esitle(false); } else { yaz_(BAGLI, '0'); bulut.durum = 'kapali'; bildir(); }
+      if(u){ bulut.uid = u.uid; bulut.ad = u.displayName || u.email || 'Hesap'; bulut.eposta = u.email || ''; await esitle(false); } else { yaz_(BAGLI, '0'); bulut.durum = 'kapali'; bildir(); }
     }catch(e){ bulut.durum = 'hata'; bulut.hata = 'Bulut yüklenemedi; oyunlar bu cihazdaki kayıtla açılıyor.'; bildir(); }
     clearTimeout(bekle); hazirla(); izle();
   }
@@ -153,7 +174,7 @@ const HESAP = (() => {
     if(!FIREBASE) return 'Bulut kaydı henüz kurulmadı.';
     try{
       await baslat(); const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt: 'select_account'});
-      const r = await auth.signInWithPopup(p); yaz_(BAGLI, '1'); bulut.uid = r.user.uid; bulut.ad = r.user.displayName || r.user.email || 'Hesap';
+      const r = await auth.signInWithPopup(p); yaz_(BAGLI, '1'); bulut.uid = r.user.uid; bulut.ad = r.user.displayName || r.user.email || 'Hesap'; bulut.eposta = r.user.email || '';
       izle();
       await esitle(true); return '';
     }catch(e){
@@ -163,10 +184,13 @@ const HESAP = (() => {
       return 'Giriş yapılamadı' + (e && e.code ? ' (' + e.code + ')' : '') + '.';
     }
   }
-  async function cikis(){ if(!auth) return; await gonder(true); await auth.signOut(); yaz_(BAGLI, '0'); bulut.uid = null; bulut.ad = ''; bulut.durum = 'kapali'; bildir(); }
+  async function cikis(){ if(!auth) return; await gonder(true); await auth.signOut(); yaz_(BAGLI, '0'); bulut.uid = null; bulut.ad = ''; yon = null; bulut.durum = 'kapali'; bildir(); }
 
   const yok = async () => 'Bu sürümde üyelik yok.';
   return {ukey, register: yok, login: yok, current: () => AD, logout(){}, ready, esitle: () => gonder(true),
     disaAktar, oku, geriYukle,
-    bulut: {durum: () => bulut, dinle: f => { dinleyen.add(f); f(bulut); }, girisGoogle, cikis}};
+    bulut: {durum: () => bulut, dinle: f => { dinleyen.add(f); f(bulut); }, girisGoogle, cikis,
+      baglanti: async () => { await baslat(); return {db, auth}; }, PARA, GORUNEN,
+      // yönetici kim olduğu sitede yazmaz: yalnızca Firestore kuralları bilir; listeyi okuyabilen yöneticidir
+      yoneticiMi: () => yon || (yon = !bulut.uid ? Promise.resolve(false) : db.collection('oyuncular').limit(1).get().then(() => true, () => false))}};
 })();

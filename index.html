@@ -44,7 +44,7 @@
   <header>
     <h1>🎮 Oyunlar</h1>
     <div class="sp"></div>
-    <div class="who"><span id="bulut"></span><button id="bGiris" class="hide">Google ile giriş</button><button id="bCikis" class="hide">Çıkış</button><button id="bExp">⬇ Kaydı dışa aktar</button><button id="bImp">⬆ Geri yükle</button></div>
+    <div class="who"><span id="bulut"></span><button id="bGiris" class="hide">Google ile giriş</button><button id="bCikis" class="hide">Çıkış</button><a id="yonet" class="hide" href="yonetim/" style="color:var(--gold);font-weight:600;text-decoration:none">Yönetim</a><button id="bExp">⬇ Kaydı dışa aktar</button><button id="bImp">⬆ Geri yükle</button></div>
     <input type="file" id="fImp" accept=".json,application/json" class="hide">
   </header>
 
@@ -135,6 +135,8 @@ HESAP.bulut.dinle(b => {
   const d = {esit:'<span class="ok">kayıtlar bulutta</span>', esitleniyor:'eşitleniyor…', hata:`<span class="hata">${b.hata}</span>`}[b.durum] || '';
   $('bulut').innerHTML = b.uid ? `👤 <b></b> · ${d}` : b.durum === 'hata' ? d : '';
   if(b.uid) $('bulut').querySelector('b').textContent = b.ad;
+  if(b.odul){ mesaj('🎁 Ödül geldi: ' + b.odul.map(r => `${r.oyunAd} ${+r.miktar > 0 ? '+' : ''}${(+r.miktar).toLocaleString('tr')} ${r.birim}` + (r.not ? ` (${r.not})` : '')).join(', ')); b.odul = null; }
+  if(!b.uid) $('yonet').classList.add('hide'); else HESAP.bulut.yoneticiMi().then(y => $('yonet').classList.toggle('hide', !y));
   $('alt').textContent = b.uid ? 'Kayıtların hesabına da yazılıyor: başka cihazda aynı hesapla girip kaldığın yerden devam edebilirsin.'
     : var_ ? 'İlerlemen bu tarayıcıda saklanır. Başka cihazda devam etmek için Google ile giriş yap.' : 'İlerlemen bu tarayıcıda saklanır. Tarayıcı verilerini silersen kaybolur; ara sıra kaydını dışa aktar.';
   render();
