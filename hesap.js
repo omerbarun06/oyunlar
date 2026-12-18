@@ -8,6 +8,8 @@ const FIREBASE = {
   apiKey: 'AIzaSyCCkWdykkELnWchV-aRzUo39-XaqI32qdI', authDomain: 'oyunlar-2f48e.firebaseapp.com', projectId: 'oyunlar-2f48e',
   storageBucket: 'oyunlar-2f48e.firebasestorage.app', messagingSenderId: '393239396324', appId: '1:393239396324:web:1bd41c02ad79ceae2811f1'};
 
+// internetsiz oynamak için önbellek (sw.js) bu dosyayla aynı klasörden kurulur
+try{ if('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))){ const u = new URL('sw.js', document.currentScript.src); navigator.serviceWorker.register(u, {scope: new URL('./', u).pathname}).catch(() => {}); } }catch(e){}
 const HESAP = (() => {
   const AD = 'Misafir', K = 'misafir';
   const OYUN = {zombiCati: 'zombiCati.save.', kuleSavunma: 'kuleSavunma.save.', sonHat: 'sonHat.save.', kordugum: 'kordugum.save.',

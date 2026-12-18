@@ -50,7 +50,7 @@
   #shop .panel{width:min(1120px,100%);padding:20px 22px}
   #shop header{display:flex;align-items:center;gap:18px;margin-bottom:14px} #shop header .sp{flex:1}
   #sMoney{font-size:24px;font-weight:800;color:var(--sig);font-variant-numeric:tabular-nums}
-  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px} @media(max-width:820px){.cols{grid-template-columns:1fr}}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px} .cols.c4{grid-template-columns:repeat(4,1fr)} @media(max-width:820px){.cols,.cols.c4{grid-template-columns:1fr}}
   .cols h3{margin:0 0 8px;font-size:16px;color:var(--muted);font-weight:600}
   .up{display:block;width:100%;text-align:left;padding:10px 13px;margin-bottom:8px;font-weight:500}
   .up .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
@@ -129,6 +129,10 @@ const UP = [
   {id:'cene',  g:2, ad:'Çözücü Çene',     max:1,  c:300000, k:1,    d:'Örümcekler düğümlü kabloları da çözer.', req:['or',2]},
   {id:'sirt',  g:2, ad:'Geniş Sırt',      max:2,  c:500000, k:9,    d:'Örümcekler aynı dolaba bir kablo daha taşır.', req:['or',2]},
   {id:'usta',  g:2, ad:'Bakım Örümceği',  max:1,  c:900000, k:1,    d:'Arızalı dolapları örümcekler onarır.', req:['or',3]},
+  {id:'fan',   g:3, ad:'Güçlü Fan',       max:5,  c:200000, k:3,   d:'Soğutucular %20 daha çok ısı atar.'},
+  {id:'macun', g:3, ad:'Termal Macun',    max:4,  c:150000, k:3,   d:'Dolaplar %15 daha yavaş ısınır.'},
+  {id:'filtre',g:3, ad:'Toz Filtresi',    max:3,  c:300000, k:4,   d:'Soğutucular %40 daha geç tozlanır.'},
+  {id:'temiz', g:3, ad:'Temizlikçi Örümcek', max:1, c:2000000, k:1, d:'Örümcekler tozlanan soğutucuları temizler.', req:['or',1]},
 ];
 const UPI = Object.fromEntries(UP.map(u => [u.id, u]));
 const HEDEF = [[1,'İlk sinyal'],[5,'Kısa mesajlar geçiyor'],[10,'Sesli aramalar açıldı'],[20,'Haritalar yükleniyor'],[35,'Görüntülü görüşme mümkün'],[50,'Şehrin yarısı çevrimiçi'],[70,'Gece yayını başladı'],[85,'Son mahalleler'],[100,'Bütün şehir çevrimiçi']];
@@ -145,7 +149,7 @@ const angd = (a,b) => { let d = (a-b) % TAU; if(d > Math.PI) d -= TAU; if(d < -M
 /* ================== KAYIT ================== */
 let USER = null, S = null, saveOff = false;
 const saveKey = () => 'kordugum.save.' + HESAP.ukey(USER);
-function yeni(){ return {v:1, sinyal:0, toplam:0, santral:1, takili:'', up:{}, adet:0, sure:0, bitti:0, ses:.7, hassas:1, t:Date.now()}; }
+function yeni(){ return {v:1, sinyal:0, toplam:0, santral:1, takili:'', fan:'', tamir:'', up:{}, adet:0, sure:0, bitti:0, ses:.7, hassas:1, t:Date.now()}; }
 const say = (v,d) => Number.isFinite(+v) && +v >= 0 ? +v : d;
 function load(){
   const s = yeni(); let ham = null;
@@ -156,6 +160,8 @@ function load(){
   for(const k of ['sinyal','toplam','adet','sure','bitti','hassas','ses','t']) s[k] = say(d[k], s[k]);
   s.santral = Math.max(1, Math.floor(say(d.santral, 1)));
   s.takili = typeof d.takili === 'string' && /^[0-9a-f]*$/.test(d.takili) ? d.takili : '';
+  s.fan = typeof d.fan === 'string' && /^[01]*$/.test(d.fan) ? d.fan : '';
+  s.tamir = typeof d.tamir === 'string' && /^[01]*$/.test(d.tamir) ? d.tamir : '';
   for(const u of UP) s.up[u.id] = clamp(Math.floor(say(d.up && d.up[u.id], 0)), 0, u.max);
   return s;
 }
@@ -163,10 +169,11 @@ function bitsToHex(a){ let o = ''; for(let i = 0; i < N; i += 4) o += (a[i] | a[
 function hexToBits(h){ const a = new Uint8Array(N); for(let i = 0; i < h.length && i*4 < N; i++){ const v = parseInt(h[i], 16); for(let b = 0; b < 4; b++) a[i*4+b] = v>>b & 1; } return a; }
 function save(){
   if(window.__nosave || !USER || !S || saveOff) return;
-  S.takili = bitsToHex(done); S.t = Date.now();
+  S.takili = bitsToHex(done); S.fan = FAN.map(f => f.on ? 1 : 0).join(''); S.tamir = RAF.map(r => r.bozuk && !r.hasar ? 1 : 0).join(''); S.t = Date.now();
   try{ localStorage.setItem(saveKey(), JSON.stringify(S)); }catch(e){}
 }
 const lv = id => S.up[id] || 0;
+const lvl2 = () => S.santral >= 2;                        // 2. seviyeden itibaren dolaplar ısınır
 const cost = u => Math.round(u.c*Math.pow(u.k, lv(u.id)));
 
 /* ================== SAHNE ================== */
@@ -221,6 +228,18 @@ const coreCv = document.createElement('canvas'); coreCv.width = 1536; coreCv.hei
 const coreTex = new THREE.CanvasTexture(coreCv); coreTex.encoding = THREE.sRGBEncoding;
 { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.12, 2.12, 1.6, 48, 1, true), new THREE.MeshBasicMaterial({map:coreTex})); m.position.y = 5.82; scene.add(m); }
 
+/* --- hasarlı dolap şeridi (2. seviye) --- */
+const tapeMat = new THREE.MeshBasicMaterial({map:ctex(512, 150, (c,w,h) => { for(let x = -h; x < w+h; x += 52){ c.fillStyle = (x/52|0)%2 ? '#111' : '#ffb300'; c.beginPath(); c.moveTo(x,0); c.lineTo(x+52,0); c.lineTo(x+52-h,h); c.lineTo(x-h,h); c.fill(); }
+  c.fillStyle = '#111'; c.fillRect(110, 34, 292, 82); c.fillStyle = '#ffcf4a'; c.font = '900 62px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HASARLI', w/2, h/2+3); }), side:THREE.DoubleSide});
+const tapeGeo = new THREE.PlaneGeometry(1.95, .42), kivGeo = new THREE.SphereGeometry(.05, 8, 6), kivMat = new THREE.MeshBasicMaterial({color:0xfff0a0});
+/* --- soğutucu modeli (2. seviye) --- */
+const FAN = [], DEPO = [];
+const fanHouse = new THREE.BoxGeometry(.64, .2, .64).translate(0, .1, 0), fanHole = new THREE.CircleGeometry(.27, 28), fanBlade = new THREE.BoxGeometry(.5, .014, .1);
+const fanHouseMat = new THREE.MeshPhongMaterial({color:lin(0x8b98a6), shininess:70}), fanHoleMat = new THREE.MeshBasicMaterial({color:0x05080c});
+const barGeo = new THREE.BoxGeometry(.06, 1, .04).translate(0, .5, 0), barBgGeo = new THREE.BoxGeometry(.1, 2.55, .03), hazeGeo = new THREE.BoxGeometry(1.98, 2.96, .98);
+function fanModel(kanat){ const g = new THREE.Group(); g.add(new THREE.Mesh(fanHouse, fanHouseMat)); const h = new THREE.Mesh(fanHole, fanHoleMat); h.rotation.x = -Math.PI/2; h.position.y = .202; g.add(h);
+  if(kanat){ g.m = new THREE.MeshPhongMaterial({color:lin(0xc9d3dc), shininess:40}); g.bl = new THREE.Group(); g.bl.position.y = .19; for(let i = 0; i < 3; i++){ const b = new THREE.Mesh(fanBlade, g.m); b.position.x = .12; const p = new THREE.Group(); p.rotation.y = i*TAU/3; b.rotation.x = .35; p.add(b); g.bl.add(p); } g.add(g.bl); }
+  return g; }
 /* --- bölgeler ve dolaplar --- */
 const RAF = [], REG = [];
 const ledGeo = new THREE.CircleGeometry(.032, 10), leds = new THREE.InstancedMesh(ledGeo, new THREE.MeshBasicMaterial(), N); scene.add(leds); leds.frustumCulled = false;
@@ -250,12 +269,36 @@ for(let b = 0; b < BOLGE.length; b++){
     face.material.emissiveMap = face.material.map; face.position.set(0, 1.4, .405); g.add(face);
     const lampM = new THREE.MeshBasicMaterial({color:0x333c46}), lamp = new THREE.Mesh(new THREE.BoxGeometry(1.5, .07, .07), lampM); lamp.position.set(0, 2.85, .34); g.add(lamp);
     scene.add(g); g.updateMatrixWorld(true);
-    const ri = RAF.length; RAF.push({b, k, a, g, lampM, n:0, pay:0, ariza:false, pos:g.position.clone()});
+    const ri = RAF.length;
+    const bar = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({color:0x45ffb0})); bar.position.set(.865, .18, .43); const barBg = new THREE.Mesh(barBgGeo, rackMat); barBg.position.set(.865, 1.43, .415); g.add(bar, barBg);
+    const haze = new THREE.Mesh(hazeGeo, new THREE.MeshBasicMaterial({color:0xff3a1a, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false})); haze.position.y = 1.4; haze.visible = false; g.add(haze);
+    for(const sx of [-.45, .45]){ const f = fanModel(true); f.position.set(sx, 2.8, -.04); f.visible = false; g.add(f); FAN.push({g:f, bl:f.bl, m:f.m, ri, on:false, toz:0, bot:false, pos:V(sx, 3, -.04)}); }
+    const tape = new THREE.Group(); for(const z of [.13, -.13]){ const t = new THREE.Mesh(tapeGeo, tapeMat); t.rotation.z = z; t.position.z = .43 + (z > 0 ? .004 : 0); tape.add(t); } tape.position.y = 1.45; tape.visible = false; g.add(tape);
+    const kiv = new THREE.Mesh(kivGeo, kivMat); kiv.position.set(.55, 2.55, .44); kiv.visible = false; g.add(kiv);
+    RAF.push({b, k, a, g, lampM, face, tape, kiv, hasar:false, bozuk:false, bar, barBg, haze, isi:0, sicak:false, n:0, pay:0, ariza:false, pos:g.position.clone()});
     for(let p = 0; p < PORT; p++){ const i = ri*PORT+p, w = V(portX(p), portY(p), .42).applyMatrix4(g.matrixWorld); w.toArray(portPos, i*3);
       const m = new THREE.Matrix4().makeTranslation(portX(p)+.1, portY(p)+.085, .412).premultiply(g.matrixWorld); leds.setMatrixAt(i, m); leds.setColorAt(i, new THREE.Color(0x1c242d)); }
   }
 }
 const P = i => V(portPos[i*3], portPos[i*3+1], portPos[i*3+2]);
+/* --- soğutucu depoları: bölgelerin arasında, duvar dibinde --- */
+{ const tab = ctex(512, 128, (c,w,h) => { c.fillStyle = '#0b2a3a'; c.fillRect(0,0,w,h); c.fillStyle = '#58d6ff'; c.fillRect(0,0,w,8); c.fillStyle = '#e9f6ff'; c.font = '800 58px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SOĞUTUCU', w/2, h/2+4); });
+  const pal = new THREE.Mesh(new THREE.BoxGeometry(1.3, .14, 1.3), new THREE.MeshLambertMaterial({color:lin(0x8a6a44)}));
+  for(let i = 0; i < 6; i++){ const a = (i+.5)*TAU/6, g = new THREE.Group(); g.position.set(Math.cos(a)*16.7, 0, Math.sin(a)*16.7); g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
+    const p = pal.clone(); p.position.y = .07; g.add(p); for(let k = 0; k < 3; k++){ const f = fanModel(false); f.position.y = .14 + k*.21; f.rotation.y = k*.25; g.add(f); }
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .35), new THREE.MeshBasicMaterial({map:tab})); t.position.set(0, 1.35, .3); g.add(t);
+    const st = new THREE.Mesh(new THREE.BoxGeometry(.06, 1.3, .06), rackMat); st.position.set(0, .7, .25); g.add(st);
+    g.visible = false; scene.add(g); DEPO.push({g, pos:g.position.clone().setY(.6)}); } }
+/* --- bağlantı panelleri: kablonun ikinci ucu buraya takılır (2. seviye) --- */
+const PANEL = REG.map((R, b) => { const a = R.al - .37, g = new THREE.Group(); g.position.set(Math.cos(a)*16.9, 0, Math.sin(a)*16.9); g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.3, .3), rackMat); box.position.y = 1.35; g.add(box);
+  const cv = document.createElement('canvas'); cv.width = 400; cv.height = 600; const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.1), new THREE.MeshBasicMaterial({map:tex})); f.position.set(0, 1.35, .155); g.add(f);
+  g.visible = false; scene.add(g); g.updateMatrixWorld(true); return {g, cv, tex, b, pos:g.localToWorld(V(0, 1.35, .3))}; });
+function drawPanel(b){ const P_ = PANEL[b], c = P_.cv.getContext('2d'), B = BOLGE[b], n = regN[b]; c.fillStyle = '#0b1118'; c.fillRect(0,0,400,600); c.fillStyle = css(B.renk); c.fillRect(0,0,400,14);
+  c.font = '800 96px system-ui,sans-serif'; c.textBaseline = 'middle'; c.fillText(B.h, 24, 80); c.fillStyle = '#dfe9f1'; c.font = '700 34px system-ui,sans-serif'; c.fillText('BAĞLANTI', 112, 62); c.fillText('PANELİ', 112, 102);
+  for(let i = 0; i < BP; i++){ const x = 26 + (i%10)*35, y = 158 + Math.floor(i/10)*30; c.fillStyle = '#04070b'; c.fillRect(x, y, 28, 22); if(i < n){ c.fillStyle = css(B.renk); c.fillRect(x+6, y+5, 16, 12); } }
+  c.fillStyle = '#9fb0bf'; c.font = '700 30px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(n + ' / ' + BP, 200, 560); c.textAlign = 'left'; P_.tex.needsUpdate = true; }
 
 /* ================== KABLO GEOMETRİSİ ================== */
 const _t = V(), _n = V(), _b = V(), _p = V();
@@ -383,11 +426,11 @@ class Rope{
     const g = this.geo = new THREE.BufferGeometry(); this.p = new Float32Array(RS*6*3); this.n = new Float32Array(RS*6*3);
     g.setAttribute('position', new THREE.BufferAttribute(this.p,3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n,3)); g.setIndex(new THREE.BufferAttribute(tubeIndex(1,RS,6),1));
     this.mesh = new THREE.Mesh(g, new THREE.MeshPhongMaterial({shininess:55, specular:0x3a3a3a})); this.mesh.frustumCulled = false; this.mesh.visible = false; scene.add(this.mesh); }
-  start(i){ this.i = i; this.r = TUR[kind[i]].r; this.mesh.material.color.copy(col[i]); this.mesh.visible = true;
+  start(i){ this.anc = null; this.i = i; this.r = TUR[kind[i]].r; this.mesh.material.color.copy(col[i]); this.mesh.visible = true;
     for(let k = 0; k < RN; k++){ const s = (i*HN + Math.round(k/(RN-1)*(HN-1)))*3; this.x[k*3] = hc[s]; this.x[k*3+1] = hc[s+1]*uH.value; this.x[k*3+2] = hc[s+2]; } this.o.set(this.x); }
   step(h, dt){ const x = this.x, o = this.o, g = 9*dt*dt, e = (RN-1)*3;
     for(let k = 1; k < RN-1; k++) for(let q = 0; q < 3; q++){ const j = k*3+q, v = (x[j]-o[j])*.9; o[j] = x[j]; x[j] += v - (q === 1 ? g : 0); }
-    x[0] = h.x; x[1] = h.y; x[2] = h.z;
+    x[0] = h.x; x[1] = h.y; x[2] = h.z; if(this.anc){ x[e] = this.anc.x; x[e+1] = this.anc.y; x[e+2] = this.anc.z; }
     const L = (Math.hypot(h.x-x[e], h.z-x[e+2])*1.06 + 1.6)/(RN-1);
     for(let it = 0; it < 7; it++) for(let k = 0; k < RN-1; k++){ const a = k*3, b = a+3, dx = x[b]-x[a], dy = x[b+1]-x[a+1], dz = x[b+2]-x[a+2], l = Math.hypot(dx,dy,dz)||1e-6, f = (l-L)/l, wa = k === 0 ? 0 : k === RN-2 ? 1 : .5, wb = k === RN-2 ? 0 : k === 0 ? 1 : .5;
       x[a] += dx*f*wa; x[a+1] += dy*f*wa; x[a+2] += dz*f*wa; x[b] -= dx*f*wb; x[b+1] -= dy*f*wb; x[b+2] -= dz*f*wb; }
@@ -421,17 +464,22 @@ const ses = { al(){ noise(.22,'bandpass',500,1700,.22); tone(180,.07,.1,'triangl
 
 /* ================== OYUN DURUMU ================== */
 const pl = {x:0, z:13, yaw:0, pitch:-.12, bob:0, step:0};
+let elFan = false, isiUyari = false, temizP = 0, tamirP = 0;
 let held = [], bots = [], phase = 'menu', target = null, pressing = false, tik = false, shake = 0, knotP = 0, fixP = 0, combo = 0, comboT = 0, faultT = 60, gelir = 0, kalan = N, hTarget = 1, saveT = 0, tutor = 0;
 const regN = new Uint8Array(6), regDone = () => regN.reduce((a,n) => a + (n === BP), 0);
 const bantC = () => Math.pow(1.25, lv('bant'))*Math.pow(1.3, regDone())*Math.pow(3, S.santral-1);
 const cap = () => 1 + lv('aski');
-function recalc(){ let g = 0; for(const r of RAF) if(!r.ariza) g += r.pay*(r.n === PORT ? 1.2 : 1); gelir = g*bantC(); }
+function recalc(){ let g = 0; for(const r of RAF) if(!r.ariza && !r.sicak) g += r.pay*(r.n === PORT ? 1.2 : 1); gelir = g*bantC(); }
 // yığının bel hizasını geçen kısmına girilmez; yığın eridikçe merkeze yaklaşılır
 const heapLimit = () => Math.max(2.9, DR*Math.sqrt(Math.max(0, 1 - .6/(DH*uH.value))));
 
 function rebuild(){ // sahneyi kayıttan kurar
   held.forEach(h => h.rope.stop()); held = []; bots.forEach(b => b.drop()); tB.fill(1e9); tLo = 0; tHi = tV; gone.fill(0); busy.fill(0); hHide.fill(0);
-  buildHeap(); done.set(hexToBits(S.takili)); regN.fill(0); RAF.forEach(r => { r.n = 0; r.pay = 0; r.ariza = false; }); kalan = N;
+  buildHeap(); done.set(hexToBits(S.takili)); regN.fill(0); RAF.forEach(r => { r.n = 0; r.pay = 0; r.ariza = false; r.isi = 0; r.sicak = false; r.haze.visible = false; }); kalan = N;
+  elFan = false; FAN.forEach((f,j) => { f.on = lvl2() && S.fan[j] === '1'; f.toz = 0; f.bot = false; f.g.visible = f.on; });
+  DEPO.forEach(d => { d.g.visible = lvl2(); }); PANEL.forEach(p => { p.g.visible = lvl2(); });
+  { const rnd = mulberry(331*S.santral + 7); RAF.forEach(r => { r.bozuk = false; }); if(lvl2()) for(let b = 0; b < 6; b++){ const a = Math.floor(rnd()*DOLAP); let c = Math.floor(rnd()*(DOLAP-1)); if(c >= a) c++; RAF[b*DOLAP+a].bozuk = RAF[b*DOLAP+c].bozuk = true; }
+    RAF.forEach((r, ri) => { r.hasar = r.bozuk && S.tamir[ri] !== '1'; hasarGoster(r); }); } RAF.forEach(r => { r.bar.visible = r.barBg.visible = lvl2(); }); isiUyari = FAN.some(f => f.on);
   for(let i = 0; i < N; i++){ if(done[i]){ gone[i] = 1; hHide.fill(1, i*HN*HRD, (i+1)*HN*HRD); book(i); layTidy(i, -10-Math.random()*9); } }
   uH.value = hTarget = heapH(); heapFill = Math.pow(kalan/N, .7); for(let i = 0; i < N; i++) if(!done[i]) placePlug(i);
   plugDirty = hideDirty = true; for(let i = 0; i < N; i++) led(i); RAF.forEach(lamp); for(let b = 0; b < 6; b++) drawCity(b); drawCore(); recalc(); syncBots();
@@ -439,8 +487,8 @@ function rebuild(){ // sahneyi kayıttan kurar
 const heapH = () => .10 + .90*Math.pow(kalan/N, .55);
 function book(i){ const r = RAF[Math.floor(i/PORT)]; r.n++; r.pay += TUR[kind[i]].pay; regN[r.b]++; kalan--; }
 const _c = new THREE.Color();
-function led(i){ const r = RAF[Math.floor(i/PORT)]; leds.setColorAt(i, _c.set(done[i] ? (r.ariza ? 0xff9a1f : 0x45ffb0) : 0x26303a).convertSRGBToLinear()); leds.instanceColor.needsUpdate = true; }
-function lamp(r){ r.lampM.color.set(r.ariza ? 0xffa01f : r.n === PORT ? BOLGE[r.b].renk : 0x333c46).convertSRGBToLinear(); }
+function led(i){ const r = RAF[Math.floor(i/PORT)]; leds.setColorAt(i, _c.set(done[i] ? (r.sicak ? 0xff3b2f : r.ariza ? 0xff9a1f : 0x45ffb0) : 0x26303a).convertSRGBToLinear()); leds.instanceColor.needsUpdate = true; }
+function lamp(r){ r.lampM.color.set(r.hasar ? 0x5a1010 : r.sicak ? 0xff2a1a : r.ariza ? 0xffa01f : r.n === PORT ? BOLGE[r.b].renk : 0x333c46).convertSRGBToLinear(); }
 function drawCity(b){
   const {cv, tex, yol, sark} = REG[b], g = cv.getContext('2d'), B = BOLGE[b], n = regN[b], f = n/BP, rnd = mulberry(b*97+5), W = 1024, H = 340;
   const sky = g.createLinearGradient(0,0,0,H); sky.addColorStop(0, '#070d18'); sky.addColorStop(1, f === 1 ? '#24466b' : '#101e31'); g.fillStyle = sky; g.fillRect(0,0,W,H);
@@ -450,7 +498,7 @@ function drawCity(b){
   g.fillStyle = css(B.renk); g.font = '800 84px system-ui,sans-serif'; g.textBaseline = 'middle'; g.fillText(B.h, 28, 62); g.fillStyle = '#eef4f9'; g.font = '700 50px system-ui,sans-serif'; g.fillText(B.ad, 108, 62);
   g.textAlign = 'right'; g.font = '700 44px system-ui,sans-serif'; g.fillText(f === 1 ? 'çevrimiçi' : n + ' / ' + BP, W-28, 62); g.textAlign = 'left';
   g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(28, 112, W-56, 9); g.fillStyle = css(B.renk); g.fillRect(28, 112, (W-56)*f, 9);
-  tex.needsUpdate = true; yol.material.opacity = .07 + .2*f; sark.visible = f < 1;
+  tex.needsUpdate = true; yol.material.opacity = .07 + .2*f; sark.visible = f < 1; if(lvl2()) drawPanel(b);
 }
 const yuzde = () => (N-kalan)/N*100;
 function drawCore(){ const g = coreCv.getContext('2d'), p = yuzde(); g.fillStyle = '#07111a'; g.fillRect(0,0,1536,192); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 120px system-ui,sans-serif'; g.fillStyle = '#6ff0c8';
@@ -473,7 +521,7 @@ function connect(i, byBot){
   return odul;
 }
 function kazan(v){ S.sinyal += v; S.toplam += v; }
-function bitir(){ S.bitti = Math.max(S.bitti, S.santral); ses.bolge(); toast('Bütün şehir çevrimiçi', '720 kablonun hepsi yerinde. Duraklatınca sonraki santrale geçebilirsin.', 12); save(); }
+function bitir(){ S.bitti = Math.max(S.bitti, S.santral); ses.bolge(); toast('Bütün şehir çevrimiçi', S.santral === 1 ? '720 kablonun hepsi yerinde. Duraklatınca 2. seviyeye geçebilirsin.' : '720 kablonun hepsi yerinde. Duraklatınca sonraki salona geçebilirsin.', 12); save(); }
 
 /* ================== ÖRÜMCEKLER ================== */
 class Bot{
@@ -483,22 +531,24 @@ class Bot{
     this.legs = []; for(let i = 0; i < 6; i++){ const s = i%2 ? 1 : -1, l = new THREE.Group(); l.position.set(s*.2, .42, (Math.floor(i/2)-1)*.2);
       const up = new THREE.Mesh(new THREE.BoxGeometry(.34,.045,.045), k); up.position.x = s*.15; up.rotation.z = s*.5; const dn = new THREE.Mesh(new THREE.BoxGeometry(.045,.5,.045), k); dn.position.set(s*.33,-.16,0); dn.rotation.z = s*.18; l.add(up, dn); g.add(l); this.legs.push(l); }
     const a = n*1.3; this.x = Math.cos(a)*11.5; this.z = Math.sin(a)*11.5; this.yaw = 0; this.ph = n; this.load = []; this.st = 'ara'; this.w = 0; this.tgt = null; scene.add(g); }
-  drop(){ this.load.forEach(giveBack); this.load = []; if(this.want != null) busy[this.want] = 0; this.want = null; this.st = 'ara'; }
+  drop(){ this.load.forEach(giveBack); this.load = []; if(this.want != null) busy[this.want] = 0; this.want = null; if(this.st === 'temiz' && FAN[this.tgt]) FAN[this.tgt].bot = false; this.st = 'ara'; }
   go(tx, tz, dt){ // yığının çevresinden dolaşarak yürü
     const a = Math.atan2(this.z,this.x), r = Math.hypot(this.x,this.z), ta = Math.atan2(tz,tx), da = angd(ta,a); let gx = tx, gz = tz;
     if(Math.abs(da) > .5){ const ring = 12.4, na = a + Math.sign(da)*.3; gx = Math.cos(na)*ring; gz = Math.sin(na)*ring; }
     const dx = gx-this.x, dz = gz-this.z, d = Math.hypot(dx,dz), v = 1.5*(1+.25*lv('motor'))*dt; if(Math.hypot(tx-this.x, tz-this.z) < .12+v) return true;
     this.x += dx/d*Math.min(v,d); this.z += dz/d*Math.min(v,d); this.yaw += angd(Math.atan2(dx,dz), this.yaw)*Math.min(1,dt*7); this.ph += v*5; return false; }
   pick(near, rack){ let best = -1, bd = 1e9; const ok = lv('cene') > 0, a = Math.atan2(this.z,this.x);
-    for(let i = 0; i < N; i++){ if(gone[i] || busy[i] || (knot[i] && !ok) || (rack != null && Math.floor(i/PORT) !== rack)) continue; const d = Math.abs(angd(plugA[i],a))*9 + Math.abs(plugR[i]-9)*.6; if(d < bd){ bd = d; best = i; } } return best; }
+    for(let i = 0; i < N; i++){ if(gone[i] || busy[i] || (knot[i] && !ok) || (rack != null && Math.floor(i/PORT) !== rack) || RAF[Math.floor(i/PORT)].hasar) continue; const d = Math.abs(angd(plugA[i],a))*9 + Math.abs(plugR[i]-9)*.6; if(d < bd){ bd = d; best = i; } } return best; }
   upd(dt){ this.w -= dt;
     if(this.st === 'ara'){ if(this.w <= 0){
         if(lv('usta')){ const r = RAF.findIndex(r => r.ariza && !r.bot); if(r >= 0){ RAF[r].bot = true; this.tgt = r; this.st = 'onar'; } }
+        if(this.st === 'ara' && lvl2() && lv('temiz')){ const j = FAN.findIndex(f => f.on && f.toz > .5 && !f.bot); if(j >= 0){ FAN[j].bot = true; this.tgt = j; this.st = 'temiz'; } }
         if(this.st === 'ara'){ const i = this.pick(); if(i < 0) this.w = 2; else { this.want = i; busy[i] = 1; this.st = 'al'; this.w = 0; this.hz = 0; } } } }
     else if(this.st === 'al'){ const i = this.want, R = Math.max(heapLimit()+1.2, plugR[i]+.3); if(this.go(Math.cos(plugA[i])*R, Math.sin(plugA[i])*R, dt)){ if(!this.hz){ this.hz = 1; this.w = knot[i] ? 2.2 : .5; } else if(this.w <= 0){ this.hz = 0; this.want = null; this.load.push(take(i));
           const n = this.load.length < 1+lv('sirt') ? this.pick(0, Math.floor(this.load[0].i/PORT)) : -1; if(n >= 0){ this.want = n; busy[n] = 1; } else this.st = 'tak'; } } }
     else if(this.st === 'tak'){ const r = RAF[Math.floor(this.load[0].i/PORT)], R = RR-1.25; if(this.go(Math.cos(r.a)*R, Math.sin(r.a)*R, dt)){ this.yaw += angd(Math.atan2(Math.cos(r.a),Math.sin(r.a)), this.yaw)*Math.min(1,dt*9); if(!this.hz){ this.hz = 1; this.w = .7; } else if(this.w <= 0){ this.hz = 0; const h = this.load.shift(); h.rope.stop(); connect(h.i, true); if(!this.load.length) this.st = 'ara'; } } }
     else if(this.st === 'onar'){ const r = RAF[this.tgt], R = RR-1.25; if(!r.ariza){ r.bot = false; this.st = 'ara'; } else if(this.go(Math.cos(r.a)*R, Math.sin(r.a)*R, dt)){ if(!this.hz){ this.hz = 1; this.w = 1.5; } else if(this.w <= 0){ this.hz = 0; onar(this.tgt, true); this.st = 'ara'; } } }
+    else if(this.st === 'temiz'){ const f = FAN[this.tgt], r = RAF[f.ri], R = RR-1.25; if(!f.on){ f.bot = false; this.st = 'ara'; } else if(this.go(Math.cos(r.a)*R, Math.sin(r.a)*R, dt)){ if(!this.hz){ this.hz = 1; this.w = 1.2; } else if(this.w <= 0){ this.hz = 0; temizle(this.tgt, true); this.st = 'ara'; } } }
     this.g.position.set(this.x, Math.abs(Math.sin(this.ph*2))*.02, this.z); this.g.rotation.y = this.yaw; this.legs.forEach((l,i) => { const s = Math.sin(this.ph*2 + (i%2 ? 0 : Math.PI) + Math.floor(i/2)*2); l.rotation.y = s*.3; });
     this.eye.material.color.setHex(this.load.length ? BOLGE[Math.floor(this.load[0].i/BP)].renk : 0x6ff0c8);
     this.load.forEach((h,k) => h.rope.step(_p.set(this.x + Math.sin(this.yaw)*.1, .68+k*.09, this.z + Math.cos(this.yaw)*.1), dt)); }
@@ -511,22 +561,47 @@ function arizaTick(dt){ faultT -= dt; if(faultT > 0) return; faultT = (75 + Math
   const r = a[Math.floor(Math.random()*a.length)]; r.ariza = true; r.bot = false; lamp(r); for(let p = 0; p < PORT; p++) led(RAF.indexOf(r)*PORT+p); recalc(); ses.ariza(); }
 function onar(ri, byBot){ const r = RAF[ri]; r.ariza = false; r.bot = false; lamp(r); for(let p = 0; p < PORT; p++) led(ri*PORT+p); recalc(); const o = Math.max(30, gelir*12); kazan(o); if(!byBot){ ses.onar(); pop('+' + fmt(o)); } }
 
+/* ================== ISI VE SOĞUTUCULAR (2. seviye) ================== */
+const fanN = () => FAN.reduce((a,f) => a + f.on, 0), bosSlot = ri => FAN.findIndex(f => f.ri === ri && !f.on);
+const fanFiyat = () => Math.round(5000*Math.pow(3, S.santral-2)*Math.pow(1.07, fanN()));
+const _ic = new THREE.Color(), SOGUK = new THREE.Color(0x45ffb0), SICAK = new THREE.Color(0xff3b2f), TOZ = new THREE.Color(0x6b5a44), TEMIZ = new THREE.Color(0xc9d3dc);
+function isiTick(dt){
+  if(!lvl2()) return; const mac = Math.pow(.85, lv('macun')), guc = 1 + .2*lv('fan'), tz = Math.pow(.6, lv('filtre'));
+  RAF.forEach((r, ri) => { let sog = .002;
+    for(const f of FAN) if(f.ri === ri && f.on){ f.toz = Math.min(1, f.toz + dt/240*tz); sog += .0075*guc*(1 - .8*f.toz); }
+    const yuk = r.sicak || r.ariza ? 0 : r.n/PORT; r.isi = clamp(r.isi + (.012*yuk*mac - sog - (r.sicak ? .008 : 0))*dt, 0, 1);
+    if(!r.sicak && r.isi >= 1){ r.sicak = true; lamp(r); for(let p = 0; p < PORT; p++) led(ri*PORT+p); recalc(); ses.ariza(); toast(BOLGE[r.b].h + (r.k+1) + ' aşırı ısındı', 'Soğuyana kadar gelir vermez. Üstüne soğutucu tak.', 4); }
+    else if(r.sicak && r.isi < .45){ r.sicak = false; lamp(r); for(let p = 0; p < PORT; p++) led(ri*PORT+p); recalc(); }
+    if(!isiUyari && r.isi > .5){ isiUyari = true; toast('Dolaplar ısınıyor', 'Duvar dibindeki depodan soğutucu al, dolabın üstüne tak.', 7); }
+    r.bar.scale.y = Math.max(.001, r.isi*2.5); r.bar.material.color.copy(SOGUK).lerp(SICAK, clamp((r.isi-.3)/.6, 0, 1));
+    const o = r.sicak ? .2 + .12*Math.sin(uT.value*8) : clamp((r.isi-.7)/.3, 0, 1)*.16; r.haze.visible = o > .005; r.haze.material.opacity = o; });
+  for(const f of FAN) if(f.on){ f.bl.rotation.y += dt*16*(1 - .75*f.toz); f.m.color.copy(TEMIZ).lerp(TOZ, f.toz); }
+}
+const tamirFiyat = () => Math.round(20000*Math.pow(3, S.santral-2));
+function hasarGoster(r){ r.tape.visible = r.hasar; r.kiv.visible = false; r.face.material.emissiveIntensity = r.hasar ? .07 : .42; lamp(r); }
+function tamirEt(ri){ const r = RAF[ri], c = tamirFiyat(); if(S.sinyal < c){ ses.yok(); return; } S.sinyal -= c; r.hasar = false; hasarGoster(r); ses.dolap(); toast(BOLGE[r.b].h + (r.k+1) + ' tamir edildi', 'Artık kablolarını takabilirsin.', 3); saveT = Math.min(saveT, 1.5); }
+function ilkUc(h){ const r = RAF[Math.floor(h.i/PORT)]; h.uc = 1; h.rope.anc = P(h.i); ses.tak(0, .6); heldChanged(); pop('1. uç takıldı'); }
+function fanTak(ri){ const j = bosSlot(ri), c = fanFiyat(); if(j < 0) return; if(S.sinyal < c){ ses.yok(); return; }
+  S.sinyal -= c; FAN[j].on = true; FAN[j].toz = 0; FAN[j].g.visible = true; elFan = false; heldChanged(); ses.satin(); pop('Soğutucu takıldı'); saveT = Math.min(saveT, 1.5); }
+function temizle(j, byBot){ const f = FAN[j]; f.toz = 0; f.bot = false; if(!byBot){ const o = Math.max(20, gelir*3); kazan(o); ses.onar(); pop('+' + fmt(o)); } }
+
 /* ================== ELDEKİLER VE İŞARETLER ================== */
 const hand = new THREE.Group(); cam.add(hand); hand.position.set(.34, -.3, -.62);
 const vPlugs = []; for(let i = 0; i < 8; i++){ const g = new THREE.Group(), m = new THREE.MeshPhongMaterial({shininess:60, specular:0x444444}); g.add(new THREE.Mesh(plugGeo, m), new THREE.Mesh(tipGeo, tipMat)); g.m = m; g.visible = false; hand.add(g); vPlugs.push(g); }
 const glove = new THREE.Group(); { const m = new THREE.MeshPhongMaterial({color:lin(0x33424f), shininess:20}), m2 = new THREE.MeshPhongMaterial({color:lin(0xe0a23e)}); const s = (x,y,z,a,b,c,mm = m) => { const e = new THREE.Mesh(new THREE.SphereGeometry(1,14,10), mm); e.position.set(x,y,z); e.scale.set(a,b,c); glove.add(e); };
   s(.01,-.09,.06,.085,.07,.10); for(let i = 0; i < 4; i++) s(-.055,-.055-i*.004,-.015+i*.036,.045,.026,.021); s(.06,-.035,-.01,.026,.028,.06); s(.035,-.15,.17,.065,.065,.09,m2); s(.055,-.21,.3,.07,.075,.16); } hand.add(glove);
+const hFan = fanModel(true); hFan.scale.setScalar(.42); hFan.position.set(-.06, -.17, -.02); hFan.rotation.x = .5; hFan.visible = false; hand.add(hFan);
 hand.traverse(o => { o.frustumCulled = false; });
 const marks = [], beams = [];
 for(let i = 0; i < 8; i++){ const r = new THREE.Mesh(new THREE.RingGeometry(.085, .125, 24), new THREE.MeshBasicMaterial({transparent:true, depthTest:false, side:THREE.DoubleSide})); r.visible = false; r.renderOrder = 3; scene.add(r); marks.push(r);
   const b = new THREE.Mesh(new THREE.CylinderGeometry(.5, .75, 4.6, 20, 1, true), new THREE.MeshBasicMaterial({transparent:true, opacity:.28, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false})); b.visible = false; scene.add(b); beams.push(b); }
 const hi = new THREE.Mesh(new THREE.BoxGeometry(.2,.18,.42), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.4, depthTest:false})); hi.visible = false; hi.renderOrder = 4; scene.add(hi);
 function heldChanged(){
-  $('held').innerHTML = held.map(h => { const B = BOLGE[Math.floor(h.i/BP)]; return `<div style="--c:${css(B.renk)}"><small>${B.ad} · ${TUR[kind[h.i]].ad}</small><b>${etiket(h.i)}</b></div>`; }).join('');
+  $('held').innerHTML = held.map(h => { const B = BOLGE[Math.floor(h.i/BP)]; return `<div style="--c:${css(B.renk)}"><small>${h.uc ? 'öbür ucu: ' + B.ad + ' paneli' : B.ad + ' · ' + TUR[kind[h.i]].ad}</small><b>${etiket(h.i)}</b></div>`; }).join('');
   vPlugs.forEach((g,k) => { g.visible = k < held.length; if(g.visible){ g.m.color.copy(col[held[k].i]); const t = held.length > 1 ? k/(held.length-1)-.5 : 0; g.position.set(t*.2-.01, .02-Math.abs(t)*.05+(k%2)*.025, -.07); g.rotation.set(1.05, -t*.9, 0, 'YXZ'); g.rotation.x = .95; g.rotation.y = Math.PI-t*.8; } });
-  glove.visible = held.length > 0;
+  glove.visible = held.length > 0 || elFan; hFan.visible = elFan;
   const rk = [...new Set(held.map(h => Math.floor(h.i/PORT)))]; beams.forEach((b,k) => { b.visible = lv('isik') > 0 && k < rk.length; if(b.visible){ const r = RAF[rk[k]]; b.position.set(r.pos.x, 5.1, r.pos.z); b.material.color.setHex(BOLGE[r.b].renk); } });
-  marks.forEach((m,k) => { m.visible = k < held.length; if(m.visible){ const i = held[k].i, r = RAF[Math.floor(i/PORT)]; m.position.copy(P(i)); m.rotation.y = r.g.rotation.y; m.material.color.setHex(BOLGE[r.b].renk); } });
+  marks.forEach((m,k) => { m.visible = k < held.length; if(m.visible){ const i = held[k].i, r = RAF[Math.floor(i/PORT)], pn = PANEL[r.b]; if(held[k].uc){ m.position.copy(pn.pos).setY(1.35+.25*k); m.rotation.y = pn.g.rotation.y; } else { m.position.copy(P(i)); m.rotation.y = r.g.rotation.y; } m.material.color.setHex(BOLGE[r.b].renk); } });
 }
 
 /* ================== HEDEFLEME VE ELLE İŞ ================== */
@@ -534,9 +609,19 @@ const _d = V(), _v = V();
 const rayDist = p => { _v.copy(p).sub(cam.position); const t = _v.dot(_d); return t <= 0 ? [1e9,1e9] : [Math.sqrt(Math.max(0,_v.lengthSq()-t*t)), _v.length()]; };
 function aim(){
   cam.getWorldDirection(_d); let best = null, bs = 1e9;
-  for(const h of held){ const [m,d] = rayDist(P(h.i)); if(d < 3.6 && m < .42 && m < bs){ bs = m; best = {t:'tak', i:h.i}; } }
+  for(const h of held){ if(h.uc || (lvl2() && RAF[Math.floor(h.i/PORT)].hasar)) continue; const [m,d] = rayDist(P(h.i)); if(d < 3.6 && m < .42 && m < bs){ bs = m; best = {t:'tak', i:h.i}; } }
+  if(best) return best;
+  for(const h of held){ if(!h.uc) continue; const b = Math.floor(h.i/BP), [m,d] = rayDist(PANEL[b].pos); if(d < 4.4 && m < .95) return {t:'panel', i:h.i}; }
+  if(lvl2()) for(let r = 0; r < RAF.length; r++) if(RAF[r].hasar){ const [m,d] = rayDist(_p.copy(RAF[r].pos).setY(1.5)); if(d < 4 && m < .95) return {t:'tamir', r}; }
   if(best) return best;
   for(let r = 0; r < RAF.length; r++) if(RAF[r].ariza){ const [m,d] = rayDist(_p.copy(RAF[r].pos).setY(1.5)); if(d < 4 && m < .95) return {t:'onar', r}; }
+  if(lvl2()){
+    if(elFan) for(let r = 0; r < RAF.length; r++){ if(bosSlot(r) < 0) continue; const [m,d] = rayDist(_p.copy(RAF[r].pos).setY(2.3)); if(d < 4.4 && m < 1.1 && m < bs){ bs = m; best = {t:'fan', r}; } }
+    if(best) return best;
+    for(let j = 0; j < FAN.length; j++){ const f = FAN[j]; if(!f.on || f.toz < .35 || f.bot) continue; f.g.getWorldPosition(_p); _p.y += .15; const [m,d] = rayDist(_p); if(d < 4.6 && m < .5 && m < bs){ bs = m; best = {t:'temiz', j}; } }
+    if(best) return best;
+    if(!elFan) for(const D of DEPO){ const [m,d] = rayDist(D.pos); if(d < 4 && m < .9) return {t:'depo'}; }
+  }
   for(let i = 0; i < N; i++){ if(gone[i] || busy[i]) continue; plugWorld(i, _p); const [m,d] = rayDist(_p); if(d > 4.5) continue; const s = m/d + d*.004; if(m/d < .085 && s < bs){ bs = s; best = {t:'al', i}; } }
   return best;
 }
@@ -546,25 +631,36 @@ function grab(i){
   let ek = lv('demet'); if(ek){ const c = []; for(let j = b*BP; j < (b+1)*BP; j++) if(!gone[j] && !busy[j] && !knot[j]){ const d = plugWorld(j, _p).distanceTo(o); if(d < 6) c.push([d,j]); } c.sort((a,b) => a[0]-b[0]); for(const [,j] of c){ if(!ek-- || held.length >= cap()) break; held.push(take(j)); } }
   heldChanged();
 }
-function dropLast(){ const h = held.pop(); if(!h) return; giveBack(h); ses.birak(); heldChanged(); }
+function dropLast(){ if(!held.length && elFan){ elFan = false; ses.birak(); heldChanged(); return; } const h = held.pop(); if(!h) return; giveBack(h); ses.birak(); heldChanged(); }
 let repT = 0;
 function act(dt){
   target = aim(); const T = target; repT -= dt; let ringP = 0;
   if((pressing || tik) && T){   // tik: bir kareden kısa süren tıklama da sayılır
-    if(T.t === 'tak' && repT <= 0){ const k = held.findIndex(h => h.i === T.i), h = held.splice(k,1)[0]; h.rope.stop(); heldChanged(); pop('+' + fmt(connect(h.i))); repT = .2; }
+    if(T.t === 'tak' && repT <= 0){ const k = held.findIndex(h => h.i === T.i); if(lvl2()) ilkUc(held[k]); else { const h = held.splice(k,1)[0]; h.rope.stop(); heldChanged(); pop('+' + fmt(connect(h.i))); } repT = .2; }
+    else if(T.t === 'panel' && repT <= 0){ const k = held.findIndex(h => h.i === T.i), h = held.splice(k,1)[0]; h.rope.stop(); heldChanged(); pop('+' + fmt(connect(h.i))); repT = .2; }
+    else if(T.t === 'tamir'){ if(S.sinyal < tamirFiyat()){ if(repT <= 0){ ses.yok(); repT = .6; } } else { tamirP += dt/2.5; ringP = tamirP; if(Math.floor((tamirP-dt/2.5)*8) !== Math.floor(tamirP*8)) ses.cozul(); if(tamirP >= 1){ tamirP = 0; tamirEt(T.r); pressing = false; } } }
     else if(T.t === 'al' && knot[T.i]){ if(held.length < cap()){ if(knotP === 0 || act.k !== T.i){ knotP = 0; act.k = T.i; } const e = knotP; knotP += dt*(1 + Math.min(2, shake*.05))/1.5*Math.pow(1.4, lv('yag')); if(Math.floor(e*6) !== Math.floor(knotP*6)) ses.cozul(); ringP = knotP;
         if(knotP >= 1){ knot[T.i] = 0; knotP = 0; ses.coz(); grab(T.i); pressing = false; } } else if(repT <= 0){ ses.yok(); repT = .5; } }
     else if(T.t === 'al' && repT <= 0 && !act.once){ grab(T.i); repT = .3; act.once = true; }
     else if(T.t === 'onar'){ fixP += dt; ringP = fixP/1; if(fixP >= 1){ fixP = 0; onar(T.r); pressing = false; } }
+    else if(T.t === 'temiz'){ temizP += dt/.8; ringP = temizP; if(Math.floor((temizP-dt/.8)*5) !== Math.floor(temizP*5)) ses.cozul(); if(temizP >= 1){ temizP = 0; temizle(T.j); pressing = false; } }
+    else if(T.t === 'fan' && repT <= 0){ fanTak(T.r); repT = .3; }
+    else if(T.t === 'depo' && repT <= 0 && !act.once){ act.once = true; repT = .3; if(fanN() >= FAN.length) ses.yok(); else { elFan = true; ses.al(); heldChanged(); } }
   }
-  tik = false; if(!pressing){ knotP = 0; act.once = false; } if(!pressing || !T || T.t !== 'onar') fixP = 0;
+  tik = false; if(!pressing){ knotP = 0; act.once = false; } if(!pressing || !T || T.t !== 'onar') fixP = 0; if(!pressing || !T || T.t !== 'temiz') temizP = 0; if(!pressing || !T || T.t !== 'tamir') tamirP = 0;
   shake *= Math.pow(.02, dt);
   $('ring').classList.toggle('hide', !ringP); if(ringP) $('ring').lastElementChild.style.strokeDashoffset = 163.4*(1-Math.min(1,ringP));
   // ipucu
   let s = ''; hi.visible = false;
   if(T){ if(T.t === 'al'){ const B = BOLGE[Math.floor(T.i/BP)], dolu = held.length >= cap(); s = `<span style="color:${css(B.renk)}">${etiket(T.i)}</span> ${B.ad}<small>${dolu ? 'Elin dolu: önce tak ya da sağ tıkla bırak' : knot[T.i] ? 'Düğümlü: basılı tut, fareyi salla' : TUR[kind[T.i]].ad + (kind[T.i] ? ' kablo, ' + TUR[kind[T.i]].pay.toLocaleString('tr') + ' kat gelir' : ' kablo')}</small>`;
       plugWorld(T.i, hi.position); const o = T.i*HN*3; hi.rotation.y = Math.atan2(hc[o]-hc[o+6], hc[o+2]-hc[o+8]); hi.visible = true; }
-    else if(T.t === 'tak') s = `${etiket(T.i)} portuna tak`; else s = 'Sigorta attı<small>Onarmak için basılı tut</small>'; }
+    else if(T.t === 'tak') s = lvl2() ? `${etiket(T.i)} portuna tak<small>1. uç · sonra öbür ucu ${BOLGE[Math.floor(T.i/BP)].ad} paneline</small>` : `${etiket(T.i)} portuna tak`;
+    else if(T.t === 'panel') s = `${BOLGE[Math.floor(T.i/BP)].ad} paneline tak<small>2. uç · ${etiket(T.i)} hattı açılır</small>`;
+    else if(T.t === 'tamir'){ const r = RAF[T.r], c = tamirFiyat(); s = `${BOLGE[r.b].h}${r.k+1} hasarlı<small>${S.sinyal >= c ? 'Tamir için basılı tut · ' + fmt(c) + ' sinyal' : 'Tamir için ' + fmt(c) + ' sinyal gerekir'}</small>`; }
+    else if(T.t === 'fan'){ const r = RAF[T.r], c = fanFiyat(); s = `${BOLGE[r.b].h}${r.k+1} dolabına soğutucu tak<small>${S.sinyal >= c ? fmt(c) + ' sinyal' : 'Yetersiz sinyal: ' + fmt(c) + ' gerekir'}</small>`; }
+    else if(T.t === 'temiz') s = 'Soğutucu tozlandı<small>Temizlemek için basılı tut</small>';
+    else if(T.t === 'depo') s = fanN() >= FAN.length ? 'Bütün dolaplarda soğutucu var' : `Soğutucu deposu<small>Sol tıkla al · takınca ${fmt(fanFiyat())} sinyal ödenir</small>`;
+    else s = 'Sigorta attı<small>Onarmak için basılı tut</small>'; }
   if(s !== act.s) $('tip').innerHTML = act.s = s; $('cross').classList.toggle('on', !!T);
 }
 let popT = 0; function pop(t){ popT = 1.1; const r = $('rhythm'); r.style.opacity = 1; r.firstElementChild.textContent = t + (combo > 0 && t[0] === '+' ? '   ritim ' + (combo+1) : ''); }
@@ -590,23 +686,28 @@ document.addEventListener('visibilitychange', () => { if(document.hidden){ if(ph
 addEventListener('pagehide', save);
 
 /* ================== EKRANLAR ================== */
+const baslik = () => lvl2() ? 'Kördüğüm · Seviye ' + S.santral : 'Kördüğüm';
 function setPhase(p){
   const once = phase; phase = p; pressing = tik = false; for(const k in keys) keys[k] = false;
   $('menu').classList.toggle('hide', p !== 'menu'); $('shop').classList.toggle('hide', p !== 'shop'); $('hud').classList.toggle('hide', p !== 'play');
   if(p === 'play'){ audioOn(); wantLock(); $('away').classList.add('hide'); }
   else if(document.pointerLockElement) document.exitPointerLock();
-  if(p === 'menu'){ const bas = S && !S.adet && !S.sure; $('mT').textContent = once === 'play' || once === 'shop' ? 'Duraklatıldı' : 'Kördüğüm'; $('mStory').classList.toggle('hide', !bas); $('bPlay').textContent = bas ? 'Başla' : 'Devam et'; $('bNext').classList.toggle('hide', kalan > 0); save(); }
+  if(p === 'menu'){ const bas = S && !S.adet && !S.sure; $('mT').textContent = once === 'play' || once === 'shop' ? 'Duraklatıldı · ' + baslik() : baslik(); $('mStory').classList.toggle('hide', !bas); $('bPlay').textContent = bas ? 'Başla' : 'Devam et'; $('bNext').classList.toggle('hide', kalan > 0); $('bNext').textContent = S.santral === 1 ? '2. seviyeye geç: Sunucu Salonu' : 'Sonraki salona geç'; if(once === 'menu' || !once) $('mT').textContent = baslik(); save(); }
   if(p === 'shop') renderShop(); if(AC && hum) hum.gain.setTargetAtTime(p === 'menu' ? 0 : .05, AC.currentTime, .2);
 }
-const GRP = ['Sen', 'Hat', 'Otomasyon'];
+const GRP = ['Sen', 'Hat', 'Otomasyon', 'Soğutma'];
 $('cols').innerHTML = GRP.map((g,i) => `<div><h3>${g}</h3>${UP.filter(u => u.g === i).map(u => `<button class="up" data-u="${u.id}"><div class="t"><span>${u.ad}</span><em></em></div><div class="d"></div><div class="l">${'<i></i>'.repeat(u.max)}</div></button>`).join('')}</div>`).join('');
-const kilit = u => u.req && lv(u.req[0]) < u.req[1], alinir = u => lv(u.id) < u.max && !kilit(u) && S.sinyal >= cost(u);
-function renderShop(){ $('sMoney').textContent = fmt(S.sinyal) + ' sinyal';
+const gizli = u => u.g === 3 && !lvl2(), kilit = u => u.req && lv(u.req[0]) < u.req[1], alinir = u => !gizli(u) && lv(u.id) < u.max && !kilit(u) && S.sinyal >= cost(u);
+function renderShop(){ $('sMoney').textContent = fmt(S.sinyal) + ' sinyal'; $('cols').classList.toggle('c4', lvl2()); $('cols').children[3].classList.toggle('hide', !lvl2());
   for(const el of document.querySelectorAll('.up')){ const u = UPI[el.dataset.u], l = lv(u.id), k = kilit(u), can = alinir(u); el.classList.toggle('can', can); el.classList.toggle('no', !can); el.setAttribute('aria-disabled', !can);
     el.querySelector('em').textContent = l >= u.max ? 'Tamam' : k ? 'Kilitli' : fmt(cost(u)); el.querySelector('.d').textContent = k && l < u.max ? `Önce ${UPI[u.req[0]].ad} ${u.req[1]}. seviye gerekir.` : u.d; el.querySelectorAll('.l i').forEach((x,i) => x.classList.toggle('f', i < l)); } }
 $('cols').onclick = e => { const el = e.target.closest('.up'); if(!el) return; const u = UPI[el.dataset.u]; if(!alinir(u)){ ses.yok(); return; } S.sinyal -= cost(u); S.up[u.id] = lv(u.id)+1; ses.satin(); recalc(); syncBots(); heldChanged(); renderShop(); save(); };
 $('bShopX').onclick = () => setPhase('play'); $('bPlay').onclick = () => { if(S) setPhase('play'); };
-$('bNext').onclick = () => { if(kalan > 0 || !confirm('Yeni bir santrale geçilecek: 720 karışık kablo seni bekliyor. Sinyalin ve geliştirmelerin kalır, gelir 3 katına çıkar; bu santralin takılı kabloları sıfırlanır. Geçilsin mi?')) return; S.santral++; S.takili = ''; rebuild(); heldChanged(); save(); setPhase('menu'); };
+$('bNext').onclick = () => { if(kalan > 0) return;
+  const m = S.santral === 1 ? '2. seviye: Sunucu Salonu. 720 yeni kablo var ve dolaplar artık yük altında ısınıyor; soğutucu takman gerekecek.' : 'Yeni bir sunucu salonuna geçilecek: 720 karışık kablo seni bekliyor.';
+  if(!confirm(m + ' Sinyalin ve geliştirmelerin kalır, gelir 3 katına çıkar; bu salonun takılı kabloları ve soğutucuları sıfırlanır. Geçilsin mi?')) return;
+  S.santral++; S.takili = ''; S.fan = ''; S.tamir = ''; rebuild(); heldChanged(); save(); setPhase('menu');
+  $('mStory').textContent = 'Sunucu salonu da fırtınadan nasibini almış. Kabloları yerine taktıkça dolaplar ısınacak: duvar dibindeki depolardan soğutucu al, dolapların üstüne tak. Tozlanan soğutucuyu basılı tutarak temizle; aşırı ısınan dolap soğuyana kadar gelir vermez. Bu salonda kabloların iki ucu var: biri dolaba, öbürü bölgenin bağlantı paneline. Hasarlı dolapları kullanmadan önce tamir etmen gerek.'; $('mStory').classList.remove('hide'); };
 $('rVol').oninput = e => { S.ses = +e.target.value; if(master) master.gain.value = S.ses; }; $('rSens').oninput = e => { S.hassas = +e.target.value; };
 $('rVol').onchange = $('rSens').onchange = save;
 
@@ -618,9 +719,11 @@ function hud(dt){
   if(toastT > 0 && (toastT -= dt) <= 0) $('toast').style.opacity = 0;
   if((hudT -= dt) > 0) return; hudT = .1;
   $('wallet').children[0].textContent = fmt(dispM); $('wallet').children[1].textContent = fmt(gelir) + ' sinyal / sn';
-  const ar = RAF.filter(r => r.ariza); $('warn').textContent = ar.length ? ar.map(r => BOLGE[r.b].h+(r.k+1)).join(', ') + ' arızalı, gelir durdu' : '';
+  const ar = RAF.filter(r => r.ariza), sc = RAF.filter(r => r.sicak), tozlu = FAN.filter(f => f.on && f.toz > .6).length;
+  const hs = RAF.filter(r => r.hasar).length;
+  $('warn').textContent = [hs ? hs + ' dolap hasarlı' : '', ar.length ? ar.map(r => BOLGE[r.b].h+(r.k+1)).join(', ') + ' arızalı' : '', sc.length ? sc.map(r => BOLGE[r.b].h+(r.k+1)).join(', ') + ' aşırı ısındı' : '', tozlu ? tozlu + ' soğutucu tozlu' : ''].filter(Boolean).join(' · ');
   const p = yuzde(), k = HEDEF.findIndex(h => p < h[0]-1e-6), lo = k > 0 ? HEDEF[k-1][0] : 0; $('goal').querySelector('i').style.width = k < 0 ? '100%' : (p-lo)/(HEDEF[k][0]-lo)*100 + '%';
-  let t; if(S.adet === 0) t = !held.length ? 'Yığına yaklaş, bir fişe bak ve sol tıkla' : `${BOLGE[Math.floor(held[0].i/BP)].ad} tabelasını bul, ${etiket(held[0].i)} portuna tak`;
+  const yu = held.find(h => h.uc); let t; if(yu) t = `Kablonun öbür ucunu ${BOLGE[Math.floor(yu.i/BP)].ad} paneline tak`; else if(elFan) t = 'Soğutucuyu ısınan bir dolabın üstüne tak (sağ tık: geri bırak)'; else if(S.adet === 0) t = !held.length ? 'Yığına yaklaş, bir fişe bak ve sol tıkla' : `${BOLGE[Math.floor(held[0].i/BP)].ad} tabelasını bul, ${etiket(held[0].i)} portuna tak`;
   else if(k < 0) t = 'Bütün şehir çevrimiçi'; else { const n = Math.ceil(HEDEF[k][0]/100*N - 1e-6) - (N-kalan); t = `${HEDEF[k][1]}: ${n} kablo kaldı`; }
   $('goal').lastElementChild.textContent = t;
   const c = UP.filter(alinir).length; $('keys').innerHTML = `<kbd>Tab</kbd><span class="${c ? 'new' : ''}">Atölye${c ? ': ' + c + ' geliştirme alınabilir' : ''}</span>`;
@@ -639,12 +742,12 @@ let last = 0, shDirty = true, shT = -1e4, frames = 0, fpsT = 0;
 function loop(now){
   requestAnimationFrame(loop); const raw = (now-last)/1000; last = now; const dt = Math.min(.05, raw); if(!S) return;
   if(phase !== 'menu'){ // atölyede zaman akar, menüde durur
-    uT.value += dt; kazan(gelir*dt); S.sure += dt; arizaTick(dt); for(const b of bots) b.upd(dt);
+    uT.value += dt; kazan(gelir*dt); S.sure += dt; arizaTick(dt); isiTick(dt); for(const b of bots) b.upd(dt);
     if(phase === 'play'){ move(dt); act(dt); } else if((renderShop.t = (renderShop.t||0)-dt) < 0){ renderShop.t = .25; renderShop(); }
     for(let k = 0; k < held.length; k++) held[k].rope.step(hand.localToWorld(_p.set(vPlugs[k].position.x*.8+.01, -.1, .06)), dt);
     hud(dt); if((saveT -= dt) <= 0){ saveT = 10; save(); }
     const pu = .5+.5*Math.sin(uT.value*6); marks.forEach(m => { if(m.visible){ m.material.opacity = .55+.45*pu; m.scale.setScalar(1+.22*pu); } }); beams.forEach(b => { if(b.visible) b.material.opacity = (.2+.12*pu)*clamp((Math.hypot(b.position.x-pl.x, b.position.z-pl.z)-3)/4, 0, 1); });  // yaklaşınca söner
-    RAF.forEach(r => { if(r.ariza) r.lampM.color.set(pu > .5 ? 0xffa01f : 0x402000); });
+    RAF.forEach(r => { if(r.ariza) r.lampM.color.set(pu > .5 ? 0xffa01f : 0x402000); if(r.hasar){ r.kiv.visible = Math.random() < .06; if(r.kiv.visible) r.kiv.position.set(.3 + Math.random()*.5, 2.2 + Math.random()*.5, .44); } });
   } else if(!S.adet && !S.sure){ const a = now*.00006; cam.position.set(Math.cos(a)*15.5, 4.4, Math.sin(a)*15.5); cam.lookAt(0, 2.4, 0); hand.visible = false; }
   if(phase !== 'menu') hand.visible = true;
   if(Math.abs(uH.value-hTarget) > .0004){ uH.value += (hTarget-uH.value)*Math.min(1,dt*2.5); heapFill = Math.pow(kalan/N,.7); for(let i = 0; i < N; i++) if(!gone[i]) placePlug(i); plugDirty = true; }
@@ -661,7 +764,7 @@ HESAP.ready.then(() => {
   USER = HESAP.current() || 'misafir'; S = load(); const ilk = !S.adet && !S.sure; rebuild(); pl.yaw = 0; heldChanged();
   const gecen = clamp((Date.now()-S.t)/1000, 0, 2*3600), uzak = gecen > 120 ? gelir*gecen*.1 : 0;   // sen yokken: 2 saate kadar gelirin onda biri
   if(uzak >= 1){ kazan(uzak); $('away').textContent = `Sen yokken hatlar çalıştı: +${fmt(uzak)} sinyal`; $('away').classList.remove('hide'); }
-  dispM = S.sinyal; $('rVol').value = S.ses; $('rSens').value = S.hassas; if(!ilk){ move(0); } setPhase('menu'); $('mT').textContent = 'Kördüğüm'; if(uzak >= 1) save();
+  dispM = S.sinyal; $('rVol').value = S.ses; $('rSens').value = S.hassas; if(!ilk){ move(0); } setPhase('menu'); $('mT').textContent = baslik(); if(uzak >= 1) save();
   requestAnimationFrame(loop);
 });
 </script>
