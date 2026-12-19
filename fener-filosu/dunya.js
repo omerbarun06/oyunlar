@@ -55,7 +55,7 @@ function haritaGir(hNo, nereden){
   let no = 0; for(const t in h.yar) for(let i = 0; i < h.yar[t]; i++){ const y = yaratikYer(no, 0); dusmanKur(t, y.x, y.z, {no: no++, gen: 0}); }
   { const y = yaratikYer(no, 0); dusmanKur(h.lord, y.x, y.z, {lord: 1, no, gen: 0}); }
   for(let i = 0; i < h.kut; i++) kutuKoy();
-  for(let i = 0; i < 6; i++){ const b = botKur(h.sv + rnd(0, 3)), y = bosYer(); b.x = y.x; b.z = y.z; }
+  for(let i = 0; i < 1; i++){ const b = botKur(h.sv + rnd(0, 3)), y = bosYer(); b.x = y.x; b.z = y.z; }
   filoKur(); gorevOlay('git', hNo); haber(h.ad, h.us ? 'Ana üs burada. Üs çevresi güvenli bölgedir.' : Object.keys(h.yar).map(t => TUR[t].ad).join(' ve ') + ' bölgesi'); AG.gir(); kaydet();
 }
 const filoEn = () => SV() >= 9 ? 3 : SV() >= 5 ? 2 : SV() >= 2 ? 1 : 0;
@@ -90,7 +90,7 @@ function vur(h, d, kim, m = {}){
 }
 // başka bir oyuncunun verdiği hasar; bitir: o oyuncu yaratığı yok etti
 function uzakVur(e, d, p, bitir){
-  if(e.olu) return; d = bitir ? e.can + e.kalkan : Math.min(d, e.can + e.kalkan); e.pay.set(p, (e.pay.get(p) || 0) + d); e.vurT = 0; const kd = bitir ? e.kalkan : Math.min(e.kalkan, d * .8); e.kalkan -= kd; e.can -= d - kd; if(bitir || e.can <= 0){ e.can = 0; e.olu = 1; dusmanOldu(e); }
+  if(e.olu) return; d = bitir ? e.can + e.kalkan : Math.min(d, e.can + e.kalkan); e.pay.set(p, (e.pay.get(p) || 0) + d); e.vurT = 0; if(G.etk && e.ek) G.etk.has.set(p, (G.etk.has.get(p) || 0) + d); const kd = bitir ? e.kalkan : Math.min(e.kalkan, d * .8); e.kalkan -= kd; e.can -= d - kd; if(bitir || e.can <= 0){ e.can = 0; e.olu = 1; dusmanOldu(e); }
 }
 function dusmanOldu(e){
   const b = e.r / 2.4, u = uz(e, G.ben); M.patla(e.x, e.z, b, e.t === 'golge' ? C(.8, .3, 1.2) : undefined); M.molozEkle(e.x, e.z, 5 + b * 5 | 0, C(.5, .44, .4), 14); if(u < 60) SES.patla(b); M.sahne.remove(e.g); if(u < 45) sarsinti = Math.min(1.2, sarsinti + b * .12);
@@ -229,26 +229,53 @@ function dusmanAdim(e, dt){
 }
 
 /* ---------- korsan baskını: dört dalga, karakol, kaçan komutan ---------- */
+// Ekipte baskın herkes için ortaktır: yeri ve saati ekip numarasıyla sunucu saatinden bulunur. Baskının
+// hangi aşamada olduğu konum kaydıyla yayılır (AG); geride kalan ya da sonra gelen öndekine yetişir.
+let etkBitti = null, etkDuyuru = null;
 function etkinlikSaat(dt){
-  if(G.etk) return; etkT -= dt;
+  if(G.etk) return; const o = EKIP.baskin();
+  if(o){
+    if(etkBitti === o.id || o.t < -300){ etkYer = null; return; } etkYer = o.yer; etkT = o.t;
+    if(etkDuyuru !== o.id){ etkDuyuru = o.id; telsiz('Keşif', `Ekip baskını: ${HARITA[o.yer].ad}.`); haber('Ekip baskını', `${HARITA[o.yer].ad}${o.t > 0 ? `, ${Math.ceil(o.t)} saniye sonra` : ', başladı'}`); SES.uyari(); }
+    if(o.t <= 0 && o.yer === S.harita) etkinlikKur(o.id); return;
+  }
+  etkT -= dt;
   if(etkYer == null && etkT < 60){ const a = HARITA.map((h, i) => i).filter(i => i > 0 && HARITA[i].sv <= SV()); etkYer = a[a.length - 1 - (a.length > 2 ? Math.random() * 2 | 0 : 0)]; telsiz('Keşif', `Korsan izi: ${HARITA[etkYer].ad}. Baskın bir dakika içinde.`); haber('Korsanlar yaklaşıyor', `${HARITA[etkYer].ad}, bir dakika sonra`); SES.uyari(); }
   if(etkT <= 0 && etkYer === S.harita) etkinlikKur(); else if(etkT < -420){ etkYer = null; etkT = 200; telsiz('Keşif', 'Korsanlar geri çekildi.'); }
 }
-function etkinlikKur(){
-  const p = G.ben, gc = Math.max(p.i.hasar * 2, TUR[Object.keys(H().yar)[0]].can / 6); G.etk = {x: 0, z: 0, evre: 'bekle', dalga: 0, t: 9, has: new Map(), gc, dy: p.enCan + p.enKalkan, botC: gc * .34, sure: 0};
-  for(let i = 0; i < 4; i++){ const b = botKur(H().sv + 3), g = sec(G.gec); b.x = g.x + rnd(-9, 9); b.z = g.z + rnd(-9, 9); b.konuk = 1; }
-  for(const b of G.pilot) G.etk.has.set(b, 0); haber('Korsan baskını', 'Haritanın ortasına git. Dört dalga, ardından karakol ve komutan.'); SES.uyari();
+const etkGuc = () => Math.max(G.ben.i.hasar * 2, TUR[Object.keys(H().yar)[0]].can / 6);
+function etkinlikKur(ortak){
+  const p = G.ben, gc = etkGuc(); G.etk = {x: 0, z: 0, evre: 'bekle', dalga: 0, t: 9, has: new Map(), guc: gc, gc: gc * .42, dy: p.enCan + p.enKalkan, botC: gc * .34, sure: 0, ort: ortak != null, id: ortak != null ? ortak : 1000 + Math.random() * 8999 | 0, yn: 0};
+  for(let i = 0; i < 1; i++){ const b = botKur(H().sv + 3), g = sec(G.gec); b.x = g.x + rnd(-9, 9); b.z = g.z + rnd(-9, 9); b.konuk = 1; }
+  for(const b of G.pilot) G.etk.has.set(b, 0); haber(ortak != null ? 'Ekip baskını' : 'Korsan baskını', 'Haritanın ortasına git. Dört dalga, ardından karakol ve komutan.'); SES.uyari();
 }
-function korsanSal(n, c = 7, yakin){ const E = G.etk; for(let i = 0; i < n; i++){ const a = rnd(0, 6.28), R = yakin ? 24 : rnd(30, 52); dusmanKur('korsan', E.x + Math.sin(a) * R, E.z + Math.cos(a) * R, {can: E.gc * c, has: E.dy * .009, ek: 1}); } }
+// ilk: ilk korsanın numarası. Yer numaradan bulunur, böylece ekipte herkeste aynıdır
+function korsanSal(n, ilk, c = 7, yakin){ const E = G.etk, r = k => { const s = Math.sin(k * 12.9898 + E.id * 78.233) * 43758.5453; return s - Math.floor(s); }; for(let i = 0; i < n; i++){ const no = ilk + i, a = r(no) * 6.28, R = yakin ? 24 : 30 + r(no + .5) * 22; dusmanKur('korsan', E.x + Math.sin(a) * R, E.z + Math.cos(a) * R, {can: E.gc * c, has: E.dy * .0055, ek: 1, no, gen: E.id}); } }
+// baskını verilen aşamaya getirir: 1-4 dalga, 5 karakol, 6 ara, 7 komutan
+const etkAsama = () => { const E = G.etk; return {bekle: 0, dalga: E.dalga, karakol: 5, ara: 6, komutan: 7}[E.evre]; };
+function etkinlikAsama(n){
+  const E = G.etk; for(const e of G.dusman) if(e.ek && !e.olu){ e.olu = 1; M.sahne.remove(e.g); if(G.ben.hedef === e) kilitle(null); } E.k = null;
+  if(n < 5){ const a = 4 + n * 2; E.evre = 'dalga'; E.dalga = n; korsanSal(a, 1000 + n * 30); haber(n + '. dalga', a + ' korsan'); SES.uyari(); }
+  else if(n === 5){ E.evre = 'karakol'; E.k = dusmanKur('karakol', E.x, E.z, {can: E.gc * 230, has: E.dy * .014, ek: 1, no: 1300, gen: E.id}); haber('Korsan karakolu ortaya çıktı', 'Önce kalkanını düşür, sonra gövdesini dağıt.'); SES.bogur(); M.sok(E.x, E.z, 2.4); }
+  else if(n === 6){ E.evre = 'ara'; E.t = 6; }
+  else { E.evre = 'komutan'; E.k = dusmanKur('komutan', E.x, E.z - 20, {can: E.gc * 300, has: E.dy * .01, ek: 1, hT: 8, no: 1301, gen: E.id}); haber('Kızıl Komutan sıkıştı', 'Kırmızı küreler kamikazedir, uzak dur ya da vur.'); SES.bogur(); M.sok(E.x, E.z, 2.4); }
+}
+// ekip arkadaşından gelen baskın durumu
+function etkinlikEs(p, d){
+  const [n, id, gc] = d, o = EKIP.baskin(); p.bas = {n, id, t: G.t}; if(!EKIP.ekipte(p.id) || etkBitti === id) return;
+  if(!G.etk){ if(n < 8 && o && o.id === id && !G.ben.olu && !G.gidis) etkinlikKur(id); else return; } const E = G.etk; if(!E.ort || E.id !== id) return;
+  if(n === 8) return etkinlikBit(false); if(gc > 0 && n > 0 && (n > etkAsama() || p.id < AG.kim()) && Math.abs(gc / E.gc - 1) > .01){ const k = gc / E.gc; E.gc = gc; for(const e of G.dusman) if(e.ek){ for(const q of ['can', 'enCan', 'kalkan', 'enKalkan']) e[q] *= k; } } if(n > etkAsama()) etkinlikAsama(n);
+}
+const etkUye = () => [...G.uzak.values()].filter(p => EKIP.ekipte(p.id) && p.bas && G.etk && p.bas.id === G.etk.id && G.t - p.bas.t < 20);
 function etkinlikAdim(dt){
   const E = G.etk; if(!E) return; E.t -= dt; E.sure += dt; const kal = G.dusman.some(e => e.ek && !e.olu);
-  if(E.evre === 'bekle' && E.t <= 0){ E.evre = 'dalga'; E.dalga = 1; korsanSal(6); haber('1. dalga', '6 korsan'); }
-  else if(E.evre === 'dalga' && !kal){ if(E.dalga < 4){ const n = 4 + ++E.dalga * 2; korsanSal(n); haber(E.dalga + '. dalga', n + ' korsan'); SES.uyari(); } else { E.evre = 'karakol'; E.k = dusmanKur('karakol', E.x, E.z, {can: E.gc * 230, has: E.dy * .02, ek: 1}); haber('Korsan karakolu ortaya çıktı', 'Önce kalkanını düşür, sonra gövdesini dağıt.'); SES.bogur(); M.sok(E.x, E.z, 2.4); } }
-  else if(E.evre === 'ara' && E.t <= 0){ E.evre = 'komutan'; E.k = dusmanKur('komutan', E.x, E.z - 20, {can: E.gc * 300, has: E.dy * .014, ek: 1, hT: 8}); haber('Kızıl Komutan sıkıştı', 'Kırmızı küreler kamikazedir, uzak dur ya da vur.'); SES.bogur(); M.sok(E.x, E.z, 2.4); }
+  if(E.evre === 'bekle' && E.t <= 0){ const u = E.ort ? etkUye() : []; if(E.t < -5 || u.every(p => p.id > AG.kim())){ E.gc = .42 * E.guc * (1 + .65 * u.length); etkinlikAsama(1); } }
+  else if(E.evre === 'dalga' && !kal){ etkinlikAsama(E.dalga + 1); }
+  else if(E.evre === 'ara' && E.t <= 0)etkinlikAsama(7);
 }
 function karakolAdim(e, dt){
   const E = G.etk; e.ates -= dt; if(e.ates <= 0){ e.ates = 1; const a = G.pilot.filter(p => vurulur(p) && uz(p, e) < 62); if(a.length) volta(e, Math.random() < .4 && a.includes(G.ben) ? G.ben : sec(a), e.has, e.T.renk, 5, {v: 70, boy: -1.1}); }
-  e.hT = (e.hT == null ? 12 : e.hT) - dt; if(e.hT <= 0){ e.hT = 18; korsanSal(3, 3, 1); } if(e.kalkan > 0 && !(e.kbT > G.t)){ e.kbT = G.t + .5; M.efekt(4, e.x, 0, e.z, 25, C(.35, 1, 2.2), .8, 1.1, {p: rnd(0, 6)}); }
+  e.hT = (e.hT == null ? 12 : e.hT) - dt; if(e.hT <= 0){ e.hT = 18; korsanSal(3, 1200 + E.yn % 90, 3, 1); E.yn += 3; } if(e.kalkan > 0 && !(e.kbT > G.t)){ e.kbT = G.t + .5; M.efekt(4, e.x, 0, e.z, 25, C(.35, 1, 2.2), .8, 1.1, {p: rnd(0, 6)}); }
 }
 function komutanAdim(e, dt){
   const E = G.etk;
@@ -260,10 +287,11 @@ function komutanAdim(e, dt){
 }
 function etkinlikOldu(e){ const E = G.etk; if(!E) return; if(e.t === 'karakol'){ E.evre = 'ara'; E.t = 6; M.patla(e.x, e.z, 7); M.sok(e.x, e.z, 2.4); SES.patla(5); haber('Karakol dağıldı', 'Komutan enkazdan çıkıyor.'); } if(e.t === 'komutan'){ M.patla(e.x, e.z, 6); M.sok(e.x, e.z, 2.4); SES.patla(5); etkinlikBit(true); } }
 const etkSira = () => { const a = [...G.etk.has].sort((x, y) => y[1] - x[1]), t = a.reduce((s, x) => s + x[1], 0) || 1; return a.map(([p, h]) => ({p, h, y: h / t * 100})); };
-const etkOdul = y => ({mu: 30 + Math.round(y * 2), kr: Math.round((12000 + y * 500) * (S.harita + 1)), ke: 120 + 40 * S.harita, xp: Math.round((3000 + y * 150) * (S.harita + 1)), sn: 25});
+// y: oyuncunun, ekipteyse ekibin toplam hasar payı
+const etkOdul = y0 => { const y = y0 * .5; return ({mu: 30 + Math.round(y * 2), kr: Math.round((12000 + y * 500) * (S.harita + 1)), ke: 120 + 40 * S.harita, xp: Math.round((3000 + y * 150) * (S.harita + 1)), sn: 25}); };
 function etkinlikBit(ok){
   for(const e of G.dusman) if(e.ek && !e.olu){ e.olu = 1; M.patla(e.x, e.z, 1.2); M.sahne.remove(e.g); if(G.ben.hedef === e) kilitle(null); }
-  const s = etkSira(), b = s.find(x => x.p.ben), o = etkOdul(b.y); if(!ok) for(const k in o) o[k] = Math.round(o[k] / 2); G.etk = null; etkYer = null; etkT = 330; for(const p of G.pilot) if(p.konuk) p.gitti = 1;
+  const E = G.etk, s = etkSira(), b = s.find(x => x.p.ben), o = etkOdul(s.reduce((t, x) => t + (x.p.ben || x.p.dost || (x.p.uzak && E.ort) ? x.y : 0), 0)); G.etkSon = null; if(E.ort){ etkBitti = E.id; G.etkSon = {id: E.id, t: G.t, ok}; } if(!ok) for(const k in o) o[k] = Math.round(o[k] / 2); G.etk = null; etkYer = null; etkT = 330; for(const p of G.pilot) if(p.konuk) p.gitti = 1;
   if(b.h > 0){ odul(o, ok ? 'Baskın ödülü' : 'Baskın ödülü (yarım)'); S.ist.etk++; gorevOlay('etk'); G.sonuc = {t: 2.2, ok, s, o}; } if(ok) SES.zafer(); kaydet();
 }
 

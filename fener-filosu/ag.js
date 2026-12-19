@@ -19,7 +19,7 @@ const AG = (() => {
     return {ad: temiz(v.ad) || 'Pilot', sv: tam(v.sv, 1, 30), gemi: tam(v.g, 0, GEMILER.length - 1), boya: tam(v.b, 0, BOYALAR.length - 1), dron: tam(v.d, 0, 8), t: say_(v.t, 0, 1e15),
       x: say_(n[0], -EN / 2, EN / 2), z: say_(n[1], -BOY / 2, BOY / 2), vx: say_(n[2], -90, 90), vz: say_(n[3], -90, 90), a: say_(n[4], -10, 10), can: say_(n[5], 0, 100) / 100, kalkan: say_(n[6], 0, 100) / 100,
       h: k ? {x: say_(n[7], -EN, EN), z: say_(n[8], -BOY, BOY)} : null, c: tam(n[9] || 0, 0, 4),
-      y: typeof v.y === 'string' ? sayilar(v.y.split(','), 5) : null, o: typeof v.o === 'string' ? v.o.split(';').slice(0, 5).map(s => sayilar(s.split(':'), 2)).filter(Boolean) : []};
+      y: typeof v.y === 'string' ? sayilar(v.y.split(','), 5) : null, o: typeof v.o === 'string' ? v.o.split('|')[0].split(';').slice(0, 5).map(s => sayilar(s.split(':'), 2)).filter(Boolean) : [], bas: typeof v.o === 'string' && v.o.includes('|') ? sayilar(v.o.split('|')[1].split(','), 3) : null};
   }
   const CEPLER = ['x1', 'x2', 'x3', 'x4', 'em'];
   // bu oyuncunun ve kendi yapay pilotlarının yaratığa verdiği hasar
@@ -27,7 +27,7 @@ const AG = (() => {
   function paket(){
     const p = G.ben, f = (v, b = 1) => +v.toFixed(b), dur = !!menuAc || !!penAc, y = [f(p.x), f(p.z), dur ? 0 : f(p.vx), dur ? 0 : f(p.vz), f(p.a, 2), Math.round(p.can / p.enCan * 100), Math.round(p.kalkan / (p.enKalkan || 1) * 100)];
     if(!dur && !p.olu && p.icerde && p.hedef) y.push(f(p.hedef.x), f(p.hedef.z), CEPLER.indexOf(S.sec));
-    const e = p.hedef, yr = !dur && !p.olu && e && e.no != null ? yerel(e) : 0, ek = {}; if(yr > 0 || (yr === 0 && p.icerde && e && e.no != null)) ek.y = [e.no, e.gen, Math.round(yr), f(e.x), f(e.z)].join(','); if(G.oldu.length) ek.o = G.oldu.map(o => o.join(':')).join(';');
+    const e = p.hedef, yr = !dur && !p.olu && e && e.no != null ? yerel(e) : 0, ek = {}; if(yr > 0 || (yr === 0 && p.icerde && e && e.no != null)) ek.y = [e.no, e.gen, Math.round(yr), f(e.x), f(e.z)].join(','); const E = G.etk, b = E && E.ort ? [etkAsama(), E.id, Math.round(E.gc)] : G.etkSon && !G.etkSon.ok && G.t - G.etkSon.t < 10 ? [8, G.etkSon.id, 0] : null; if(G.oldu.length || b) ek.o = G.oldu.slice(-4).map(o => o.join(':')).join(';') + (b ? '|' + b.join(',') : '');
     return {...ek, ad: temiz(S.pad) || 'Pilot', sv: SV(), g: S.gemi, b: S.boya[S.gemi] || 0, d: S.dron, p: y.join(',')};
   }
 
@@ -36,17 +36,18 @@ const AG = (() => {
     if(p && (p.gemi !== d.gemi || p.boya !== d.boya || p.dronlar.length !== d.dron)){ d.eski = p; pilotSil(p); G.uzak.delete(id); p = null; }
     if(!p){
       if(G.uzak.size >= EN_COK) return; p = pilotKur({uzak: 1, id, ad: d.ad, gemi: d.gemi, boya: d.boya, dron: d.dron, x: d.x, z: d.z, a: d.a}); p.enCan = p.enKalkan = 1; G.uzak.set(id, p);
-      if(d.eski){ for(const e of G.dusman){ if(e.pay.has(d.eski)){ e.pay.set(p, e.pay.get(d.eski)); e.pay.delete(d.eski); } if(e.kin === d.eski) e.kin = p; } } else telsiz('Telsiz', `${d.ad} bu haritada.`);
+      if(d.eski){ const b = G.etk && G.etk.has; if(b && b.has(d.eski)){ b.set(p, b.get(d.eski)); b.delete(d.eski); } for(const e of G.dusman){ if(e.pay.has(d.eski)){ e.pay.set(p, e.pay.get(d.eski)); e.pay.delete(d.eski); } if(e.kin === d.eski) e.kin = p; } } else telsiz('Telsiz', `${d.ad} bu haritada.`);
     }
     p.ad = d.ad; p.sv = d.sv; p.ag = {x: d.x, z: d.z, vx: d.vx, vz: d.vz, a: d.a, h: d.h, c: d.c, y: 0}; p.t = d.t; p.can = d.can; p.kalkan = d.kalkan;
     const olu = d.can <= 0 ? 1 : 0; if(olu !== p.olu){ p.olu = olu; if(olu) M.patla(p.x, p.z, 2.4); p.g.visible = !olu; p.dronlar.forEach(q => q.visible = !olu); p.iz.forEach(i => { i.m.visible = !olu; i.sifirla(); }); if(!olu){ p.x = d.x; p.z = d.z; } }
+    if(d.bas && d.bas[0] >= 0 && d.bas[0] <= 8) etkinlikEs(p, d.bas.map(x => Math.min(1e9, Math.abs(x))));
     for(const [no, gen] of d.o){ const e = canavar(no, gen); if(e) uzakVur(e, 0, p, 1); }
     p.vurdu = null; if(d.y){ const [no, gen, has, x, z] = d.y, e = canavar(no, gen); if(e){ p.vurdu = e; const y = yerel(e), fz = has - (e.pay.get(p) || 0); if(has >= y){ e.agX = kis(x, -EN / 2, EN / 2); e.agZ = kis(z, -BOY / 2, BOY / 2); e.agT = G.t; if(!e.kin || e.kin.uzak) e.kin = p; } if(fz > 0) uzakVur(e, fz, p); } }
     if(menuAc === 'ekip' && d.ad !== p.gAd){ p.gAd = d.ad; menuCiz(); }
   }
   // numarası ve doğuş sırası verilen yaratık; karşı taraf daha ilerideyse buradaki ona yetişir
   function canavar(no, gen){
-    let e = G.dusman.find(q => q.no === no && !q.olu); if(e && e.gen >= gen) return e.gen === gen ? e : null; if(gen < 0 || gen > 1e6) return null;
+    let e = G.dusman.find(q => q.no === no && !q.olu); if(no >= 1000) return e && e.gen === gen ? e : null; if(e && e.gen >= gen) return e.gen === gen ? e : null; if(gen < 0 || gen > 1e6) return null;
     const b = G.dogan.find(q => q.no === no), k = e || b; if(!k || (b && b.gen > gen)) return null; if(e){ if(G.ben.hedef === e) kilitle(null); e.olu = 1; M.sahne.remove(e.g); } else G.dogan = G.dogan.filter(q => q !== b);
     const y = yaratikYer(no, gen); return dusmanKur(k.t, y.x, y.z, {lord: e ? e.lord : b.l, no, gen});
   }
@@ -106,6 +107,8 @@ const EKIP = (() => {
   E.ekipte = id => !!(vt && S.ekip && id !== uid && E.uye[id]);
   E.liste = () => Object.entries(E.uye).map(([id, u]) => ({id, ...u})).sort((a, b) => (b.id === S.ekip) - (a.id === S.ekip) || (a.ad < b.ad ? -1 : 1));
   E.yakin = r => { let n = 0; for(const [id, p] of G.uzak) if(E.ekipte(id) && !p.olu && uz(p, G.ben) < r) n++; return n; };
+  // ekibin ortak baskını: 8 dakikada bir, ilk dakikası duyuru. Harita ekipteki en düşük seviyeye göre seçilir
+  E.baskin = () => { const L = Object.values(E.uye); if(!vt || !S.ekip || L.length < 2 || L.filter(u => AG.simdi() - u.t < 60000).length < 2) return null; const n = AG.simdi() / 1000, k = Math.floor(n / 480), sv = Math.min(...L.map(u => u.sv)), a = HARITA.map((h, i) => i).filter(i => i > 0 && HARITA[i].sv <= sv); if(!a.length) return null; return {id: k % 1000, yer: a[a.length - 1 - (a.length > 2 ? k % 2 : 0)], t: 60 - (n - k * 480)}; };
   const kendim = () => ({ad: temiz(S.pad) || 'Pilot', sv: SV(), h: S.harita, c: Math.round(G.ben.can / G.ben.enCan * 100), m: E.sonM || ''});
   function yaz(zorla){ if(!ref || !G || document.hidden) return Promise.resolve(); const v = kendim(), s = JSON.stringify(v), n = Date.now(); if(!zorla && (s === sonY ? n - sonT < 20000 : n - sonT < 2500)) return Promise.resolve(); sonY = s; sonT = n; return ref.child(uid).set({...v, t: TS}); }
   function kop(){ if(ref) ref.off(); ref = null; E.uye = {}; girdi = false; sonY = ''; }
