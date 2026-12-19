@@ -59,6 +59,7 @@
   .fiyat{font:700 22px var(--bas);margin-top:12px;display:flex;align-items:center;gap:8px} .fiyat svg{width:18px;height:18px} .adet{display:flex;gap:6px;margin-top:12px}
   #yh{position:relative;aspect-ratio:16/9;min-height:300px;width:100%;background:radial-gradient(circle at 62% 45%,rgba(106,75,176,.28),transparent 46%),radial-gradient(circle at 22% 60%,rgba(31,106,114,.32),transparent 42%),rgba(7,12,21,.8)} #yh svg{position:absolute;inset:0;width:100%;height:100%} #yh button{position:absolute;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;border:2px solid var(--cz);background:rgba(8,14,25,.92);font:600 13px/1.15 var(--bas);padding:5px} #yh button small{display:block;font:500 10px var(--mono);color:var(--sonuk);margin-top:3px} #yh .bur{border-color:var(--kehribar);box-shadow:0 0 22px rgba(255,184,77,.35)} #yh .kil{opacity:.5} #yh .sec{border-color:var(--su)} #yh .etk{border-color:var(--kizil)}
   .grv{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--cz2)} .grv.bt{opacity:.45} .grv.sm b{color:var(--kehribar)} .kuc{max-width:760px}
+  #davetP{position:fixed;z-index:30;left:50%;top:calc(14px + var(--yu));transform:translateX(-50%);padding:12px 18px;text-align:center;max-width:92vw} #davetP .sira{justify-content:center;margin-top:10px} .sat.uy{display:flex;flex-wrap:wrap} .uy>span:first-child{flex:1} .ayr input[type=text]{font:600 15px var(--bas);width:190px;padding:9px 11px;color:var(--yazi);background:rgba(0,0,0,.4);border:1px solid var(--cz)}
   .ayr{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--cz2)} input[type=range]{accent-color:var(--kehribar);width:190px} .tus{display:grid;grid-template-columns:auto 1fr;gap:4px 18px} .tus b{color:var(--kehribar);font-weight:500}
   .per{position:fixed;inset:0;background:rgba(4,7,13,.74);display:grid;place-items:center;padding:16px;z-index:8;overflow:auto} .pen{width:min(500px,100%);padding:24px 28px;--k:16px;background-color:rgba(9,15,26,.97)} .pen h2{font-size:30px;margin-bottom:7px} .pen>p{color:#b9c7d5;margin-bottom:10px}
 
@@ -92,6 +93,7 @@
 
 <div id="menu" class="gizli"><div id="mUst"></div><nav id="mSol"></nav><div id="mIc"></div></div>
 <div id="uyari" role="status"></div>
+<div id="davetP" class="pnl gizli" role="alert"></div>
 <div id="pencere" class="per gizli"><div class="pen pnl" id="penIc"></div></div>
 <div id="yukle"><h1>Fener Filosu</h1><p id="yukYazi">Işıklar hazırlanıyor</p><i></i></div>
 
@@ -100,8 +102,9 @@
 <script src="motor.js?v=2"></script>
 <script src="veri.js?v=3"></script>
 <script src="ses.js?v=2"></script>
-<script src="dunya.js?v=2"></script>
-<script src="menu.js?v=3"></script>
-<script src="oyun.js?v=2"></script>
+<script src="dunya.js?v=3"></script>
+<script src="menu.js?v=4"></script>
+<script src="ag.js?v=1"></script>
+<script src="oyun.js?v=3"></script>
 </body>
 </html>

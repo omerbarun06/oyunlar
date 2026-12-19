@@ -50,15 +50,20 @@ const PILOTAD = ['Poyraz', 'Gece Kuşu', 'Demirkan', 'Yakamoz', 'Tuna', 'Kartal6
 
 /* ---------- kayıt ---------- */
 const donKur = () => ({laz: [], jen: [], mod: [], dro: []}), ILKD = () => ({laz: ['l1', 'l1'], jen: ['k1'], mod: [], dro: []});
-const ILK = () => ({v: 2, kredi: 5000, kehribar: 50, muhur: 0, san: 0, xp: 0, gemi: 0, gemiler: [0], boya: {}, boyalar: [0], inv: {l1: 2, k1: 1}, don: {0: [ILKD(), ILKD()]}, cf: 0, dron: 0, cep: {x2: 150, x3: 0, x4: 0, em: 0, r1: 10, r2: 0, r3: 0}, sec: 'x1', rok: 'r1', harita: 0, gor: 0, gi: 0, kargo: {demir: 0, kobalt: 0, safir: 0}, cila: 0, ist: {yok: 0, olum: 0, etk: 0, kutu: 0, sure: 0, lord: 0, hasar: 0, tur: {}}, filo: 1, ipucu: 0, ayar: {ses: .7, muzik: .5, kalite: -1, sayi: 1}});
+const ILK = () => ({v: 2, kredi: 5000, kehribar: 50, muhur: 0, san: 0, xp: 0, gemi: 0, gemiler: [0], boya: {}, boyalar: [0], inv: {l1: 2, k1: 1}, don: {0: [ILKD(), ILKD()]}, cf: 0, dron: 0, cep: {x2: 150, x3: 0, x4: 0, em: 0, r1: 10, r2: 0, r3: 0}, sec: 'x1', rok: 'r1', harita: 0, gor: 0, gi: 0, kargo: {demir: 0, kobalt: 0, safir: 0}, cila: 0, ist: {yok: 0, olum: 0, etk: 0, kutu: 0, sure: 0, lord: 0, hasar: 0, tur: {}}, filo: 1, ipucu: 0, pad: '', ekip: '', yt: {h: 0, c: 0, k: 0, g: 0, x: 0}, gun: {g: 0, i: [0, 0, 0]}, haf: {h: 0, i: [0, 0, 0]}, ayar: {ses: .7, muzik: .5, kalite: -1, sayi: 1, ag: 1}});
 let S = ILK(); const anahtar = () => 'fenerFilosu.save.' + HESAP.ukey(HESAP.current());
-function yukle(){ try{ const d = JSON.parse(localStorage.getItem(anahtar())), i = ILK(); if(d && d.v === 2) S = {...i, ...d, cep: {...i.cep, ...d.cep}, kargo: {...i.kargo, ...d.kargo}, ist: {...i.ist, ...d.ist}, ayar: {...i.ayar, ...d.ayar}}; else if(d && d.v === 1){ S.kredi += Math.max(0, Math.round(+d.isik || 0)) * 3 + Math.max(0, +d.kredi || 0); S.kehribar += Math.max(0, +d.kehribar || 0); }   // eski kayda eklenmiş ödül de taşınır
-  }catch(e){} }
+function yukle(){ try{ const d = JSON.parse(localStorage.getItem(anahtar())), i = ILK(); if(d && d.v === 2) S = {...i, ...d, cep: {...i.cep, ...d.cep}, kargo: {...i.kargo, ...d.kargo}, ist: {...i.ist, ...d.ist}, yt: {...i.yt, ...d.yt}, ayar: {...i.ayar, ...d.ayar}}; else if(d && d.v === 1){ S.kredi += Math.max(0, Math.round(+d.isik || 0)) * 3 + Math.max(0, +d.kredi || 0); S.kehribar += Math.max(0, +d.kehribar || 0); }   // eski kayda eklenmiş ödül de taşınır
+  }catch(e){} if(!S.pad) S.pad = 'Pilot' + (1000 + Math.random() * 9000 | 0); }
 function kaydet(){ try{ localStorage.setItem(anahtar(), JSON.stringify(S)); }catch(e){} }
+
+/* ---------- yetenek ve rütbe ---------- */
+const YTN = {h: ['Nişancı', 'Lazer hasarı', 2], c: ['Zırhçı', 'Gövde', 2], k: ['Kalkancı', 'Kalkan', 2], g: ['Tüccar', 'Avdan gelen kredi', 2], x: ['Gözlemci', 'Kazanılan tecrübe', 3]};
+const ytBos = () => SV() - 1 - Object.values(S.yt).reduce((a, b) => a + b, 0);
+const RUTBE = [[0, 'Çaylak'], [100, 'Pilot'], [500, 'Kıdemli pilot'], [2000, 'Kaptan'], [6000, 'Filo kaptanı'], [15000, 'Komodor'], [40000, 'Amiral']], rutbe = () => RUTBE.filter(r => S.san >= r[0]).pop(), rutbeS = () => RUTBE.find(r => S.san < r[0]);
 
 /* ---------- donanım hesabı ---------- */
 const donan = (g = S.gemi, c = S.cf) => (S.don[g] || (S.don[g] = [donKur(), donKur()]))[c];
-function istat(g = S.gemi, c = S.cf){ const b = GEMILER[g], d = donan(g, c), o = {laz: 0, hasar: 0, kalkan: 0, hiz: b.hiz, can: b.can, menzil: 36, kazanc: 1, kargo: b.kargo}, k = {hasar: 1, can: 1, kalkan: 1, menzil: 1, kazanc: 1};
+function istat(g = S.gemi, c = S.cf){ const b = GEMILER[g], d = donan(g, c), o = {laz: 0, hasar: 0, kalkan: 0, hiz: b.hiz, can: b.can, menzil: 36, kazanc: 1, kargo: b.kargo}, y = S.yt, k = {hasar: 1 + .02 * y.h, can: 1 + .02 * y.c, kalkan: 1 + .02 * y.k, menzil: 1, kazanc: 1 + .02 * y.g};
   for(const id of d.mod) if(id) k[ESYA[id].o] += ESYA[id].y;
   for(const id of [...d.laz, ...d.jen, ...d.dro]) if(id){ const e = ESYA[id]; if(e.g){ o.laz++; o.hasar += e.g; } o.kalkan += e.kal || 0; o.hiz += e.hiz || 0; }
   o.hasar *= k.hasar * (S.cila > 0 && g === S.gemi ? 1.15 : 1); o.can *= k.can; o.kalkan *= k.kalkan; o.menzil *= k.menzil; o.kazanc = k.kazanc; return o; }

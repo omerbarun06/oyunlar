@@ -17,7 +17,7 @@ function pilotSil(p){ M.sahne.remove(p.g); p.iz.forEach(i => i.sil()); p.dronlar
 // oyuncunun gemisini güncel donanımla yeniden kurar; yer, hedef ve sağlık oranı korunur
 function benKur(dolu){
   const e = G.ben, i = istat(), o = e ? [e.can / e.enCan, e.kalkan / (e.enKalkan || 1)] : [1, 1];
-  const p = pilotKur({ben: 1, ad: HESAP.current() || 'Pilot', gemi: S.gemi, boya: S.boya[S.gemi] || 0, dron: S.dron});
+  const p = pilotKur({ben: 1, ad: S.pad, gemi: S.gemi, boya: S.boya[S.gemi] || 0, dron: S.dron});
   if(e){
     for(const k of ['x', 'z', 'vx', 'vz', 'a', 'hedef', 'yaklas', 'bk', 'ates', 'atesT', 'vurT', 'olu']) p[k] = e[k];
     pilotSil(e); for(const d of G.dusman) if(d.kin === e) d.kin = p;
@@ -35,26 +35,28 @@ function dusmanKur(t, x, z, o = {}){
   G.dusman.push(e); return e;
 }
 function bosYer(){ for(let i = 0; i < 40; i++){ const p = {x: rnd(-EN / 2 + 25, EN / 2 - 25), z: rnd(-BOY / 2 + 25, BOY / 2 - 25)}; if(usUz(p) > 85 && !gecYakin(p, 40) && !(G.ben && uz(G.ben, p) < 60)) return p; } return {x: 0, z: 0}; }
+// yaratığın doğduğu yer: aynı gün, aynı harita ve sırada her oyuncuda aynıdır
+function yaratikYer(no, gen){ let a = (Math.floor(AG.simdi() / 864e5) * 1000003 + S.harita * 7919 + no * 131 + gen * 17) | 0; const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; for(let i = 0; i < 40; i++){ const p = {x: (r() - .5) * (EN - 50), z: (r() - .5) * (BOY - 50)}; if(usUz(p) > 85 && !gecYakin(p, 40)) return p; } return {x: 0, z: 0}; }
 function botKur(lv, o = {}){
   const g = kis(Math.round(lv / 2.4 + rnd(-.7, .7)), 0, 5), t = Object.keys(H().yar).pop();
   const p = pilotKur({ad: G.adlar.pop() || 'Pilot' + (Math.random() * 99 | 0), klan: sec(KLAN), gemi: g, boya: Math.random() * 6 | 0, dron: kis(lv / 2 | 0, 0, 6), ...o}), can = GEMILER[p.gemi].can * 2;
   p.can = p.enCan = p.kalkan = p.enKalkan = can; p.vol = TUR[t].can / 9; p.hizi = GEMILER[p.gemi].hiz * .95; G.pilot.push(p); return p;
 }
-function dunyaSil(){ if(!G) return; G.pilot.forEach(pilotSil); for(const e of G.dusman) M.sahne.remove(e.g); G.gec.forEach(g => M.sahne.remove(g.g)); if(G.us) M.sahne.remove(G.us); }
-function haritaGir(no, nereden){
-  const e = G && G.ben, bk = e ? e.bk : {}, o = e && !e.olu ? [e.can / e.enCan, e.kalkan / (e.enKalkan || 1)] : [1, 1]; dunyaSil(); S.harita = no; const h = H(); M.bolgeKur(h.t, h.ek); M.gokIsik(.46);
-  G = {t: 0, pilot: [], dusman: [], mermi: [], kutu: [], cev: [], yazi: [], gec: [], dogan: [], etk: null, adlar: PILOTAD.slice().sort(() => Math.random() - .5), ben: null, hedefN: null};
+function dunyaSil(){ if(!G) return; G.pilot.forEach(pilotSil); G.uzak.forEach(pilotSil); for(const e of G.dusman) M.sahne.remove(e.g); G.gec.forEach(g => M.sahne.remove(g.g)); if(G.us) M.sahne.remove(G.us); }
+function haritaGir(hNo, nereden){
+  const e = G && G.ben, bk = e ? e.bk : {}, o = e && !e.olu ? [e.can / e.enCan, e.kalkan / (e.enKalkan || 1)] : [1, 1]; dunyaSil(); S.harita = hNo; const h = H(); M.bolgeKur(h.t, h.ek); M.gokIsik(.46);
+  G = {t: 0, pilot: [], uzak: new Map(), oldu: [], dusman: [], mermi: [], kutu: [], cev: [], yazi: [], gec: [], dogan: [], etk: null, adlar: PILOTAD.slice().sort(() => Math.random() - .5), ben: null, hedefN: null};
   for(const [x, z, hd] of h.gec){ const g = M.gecit(); g.position.set(x, 0, z); M.sahne.add(g); G.gec.push({x, z, hd, g}); }
   if(h.us){ G.us = M.ussu(); G.us.position.set(h.us[0], 0, h.us[1]); M.sahne.add(G.us); }
   const p = benKur(true); p.bk = bk; p.can = p.enCan * o[0]; p.kalkan = p.enKalkan * o[1]; G.pilot.push(p);
   const gr = G.gec.find(g => g.hd === nereden) || (h.us ? null : G.gec[0]);
   if(gr){ p.x = gr.x - Math.sign(gr.x) * 6; p.z = gr.z + 4; p.a = gr.x > 0 ? -1.57 : 1.57; } else { p.x = h.us[0] + 8; p.z = h.us[1] + 30; p.a = .6; }
   kamP.x = p.x; kamP.z = p.z;
-  for(const t in h.yar) for(let i = 0; i < h.yar[t]; i++){ const y = bosYer(); dusmanKur(t, y.x, y.z); }
-  { const y = bosYer(); dusmanKur(h.lord, y.x, y.z, {lord: 1}); }
+  let no = 0; for(const t in h.yar) for(let i = 0; i < h.yar[t]; i++){ const y = yaratikYer(no, 0); dusmanKur(t, y.x, y.z, {no: no++, gen: 0}); }
+  { const y = yaratikYer(no, 0); dusmanKur(h.lord, y.x, y.z, {lord: 1, no, gen: 0}); }
   for(let i = 0; i < h.kut; i++) kutuKoy();
   for(let i = 0; i < 6; i++){ const b = botKur(h.sv + rnd(0, 3)), y = bosYer(); b.x = y.x; b.z = y.z; }
-  filoKur(); gorevOlay('git', no); haber(h.ad, h.us ? 'Ana üs burada. Üs çevresi güvenli bölgedir.' : Object.keys(h.yar).map(t => TUR[t].ad).join(' ve ') + ' bölgesi'); kaydet();
+  filoKur(); gorevOlay('git', hNo); haber(h.ad, h.us ? 'Ana üs burada. Üs çevresi güvenli bölgedir.' : Object.keys(h.yar).map(t => TUR[t].ad).join(' ve ') + ' bölgesi'); AG.gir(); kaydet();
 }
 const filoEn = () => SV() >= 9 ? 3 : SV() >= 5 ? 2 : SV() >= 2 ? 1 : 0;
 function filoKur(){
@@ -75,7 +77,7 @@ function volta(p, h, has, renk, n, ek = {}){
   }
 }
 function vur(h, d, kim, m = {}){
-  if(h.olu || d <= 0) return;
+  if(h.olu || d <= 0 || h.uzak) return;
   if(h.pilot){ if(h.kubbe > 0){ if(h.ben) yazi(h.x, h.z, 'kalkan', '#8fd0ff'); return; } if(guvende(h) && h.atesT > 5) return; }
   d *= rnd(.88, 1.12); const kd = Math.min(h.kalkan, d * .8); h.kalkan -= kd; h.can -= d - kd; h.vurT = 0; const a = kim ? Math.atan2(kim.x - h.x, kim.z - h.z) : 0;
   if(kd > 0){ if(!(h.kT > G.t)){ h.kT = G.t + .28; M.efekt(4, h.x, 0, h.z, h.r * 1.55, h.pilot ? C(.4, 1.3, 2.6) : C(.5, 1.2, 2.2), h.ben ? .62 : .5, .42, {bag: h, p: Math.PI - a}); } } else M.kivilcim(h.x + Math.sin(a) * h.r * .6, h.z + Math.cos(a) * h.r * .6, a, C(1, .55, .2), 3);
@@ -86,34 +88,48 @@ function vur(h, d, kim, m = {}){
   if(m.em && kim){ const e = Math.min(kim.enKalkan - kim.kalkan, d * m.em); if(e > 0){ kim.kalkan += e; yazi(kim.x, kim.z, '+' + say(e), '#6fb8ff', .9); } }
   if(h.can <= 0){ h.can = 0; h.olu = 1; if(h.pilot) pilotOldu(h); else dusmanOldu(h); }
 }
+// başka bir oyuncunun verdiği hasar; bitir: o oyuncu yaratığı yok etti
+function uzakVur(e, d, p, bitir){
+  if(e.olu) return; d = bitir ? e.can + e.kalkan : Math.min(d, e.can + e.kalkan); e.pay.set(p, (e.pay.get(p) || 0) + d); e.vurT = 0; const kd = bitir ? e.kalkan : Math.min(e.kalkan, d * .8); e.kalkan -= kd; e.can -= d - kd; if(bitir || e.can <= 0){ e.can = 0; e.olu = 1; dusmanOldu(e); }
+}
 function dusmanOldu(e){
   const b = e.r / 2.4, u = uz(e, G.ben); M.patla(e.x, e.z, b, e.t === 'golge' ? C(.8, .3, 1.2) : undefined); M.molozEkle(e.x, e.z, 5 + b * 5 | 0, C(.5, .44, .4), 14); if(u < 60) SES.patla(b); M.sahne.remove(e.g); if(u < 45) sarsinti = Math.min(1.2, sarsinti + b * .12);
-  let t = 0, n = 0; for(const [k, v] of e.pay){ t += v; if(k.ben || k.dost) n += v; } const pay = t ? n / t : 0, D = e.T;
-  if(pay > .02 && D.kr){
-    const c = (pay >= .5 ? 1 : pay) * (e.lord ? 6 : 1); odul({kr: D.kr * c * G.ben.i.kazanc, xp: D.xp * c, ke: D.ke * c, sn: D.sn * c}, e.ad + ' yok edildi', e); S.ist.yok++; S.ist.tur[e.t] = (S.ist.tur[e.t] || 0) + 1; gorevOlay('yok', e.t);
+  let t = 0, n = 0, n0 = 0, yr = 0; for(const [k, v] of e.pay){ t += v; if(!k.uzak) yr += v; if(k.ben || k.dost) n0 += v; if(k.ben || k.dost || (k.uzak && EKIP.ekipte(k.id))) n += v; } const pay = t ? n / t : 0, D = e.T, tak_ = EKIP.yakin(120), ben_ = t && n0 / t > .02; if(e.no != null && yr > 0){ G.oldu.push([e.no, e.gen]); if(G.oldu.length > 5) G.oldu.shift(); }
+  // ekip arkadaşının avı: yakındaysan yarım tecrübe
+  if(!ben_ && pay > .02 && D.kr && u < 90){ const c = (pay >= .5 ? 1 : pay) * (e.lord ? 6 : 1); odul({xp: D.xp * c * .5}, e.ad + ', ekip payı'); gorevOlay('ekip'); }
+  if(ben_ && D.kr){ if(tak_) gorevOlay('ekip');
+    const c = (pay >= .5 ? 1 : pay) * (e.lord ? 6 : 1); odul({kr: D.kr * c * G.ben.i.kazanc, xp: D.xp * c * (1 + .1 * tak_), ke: D.ke * c, sn: D.sn * c}, e.ad + ' yok edildi', e); S.ist.yok++; S.ist.tur[e.t] = (S.ist.tur[e.t] || 0) + 1; gorevOlay('yok', e.t);
     if(e.lord){ S.ist.lord++; gorevOlay('lord'); haber(e.ad + ' düştü', 'Ganimetin tamamı senin.'); SES.zafer(); }
     for(const k in D.cv) G.cev.push({x: e.x + rnd(-3, 3), z: e.z + rnd(-3, 3), k, n: D.cv[k] * (e.lord ? 5 : 1), t: 0});
   }
-  if(G.ben.hedef === e) kilitle(null); if(e.ek) etkinlikOldu(e); else G.dogan.push({t: e.t, s: e.lord ? 120 : rnd(6, 14), l: e.lord});
+  if(G.ben.hedef === e) kilitle(null); if(e.ek) etkinlikOldu(e); else G.dogan.push({t: e.t, s: e.lord ? 120 : rnd(8, 12), l: e.lord, no: e.no, gen: e.gen + 1});
 }
 function pilotOldu(p){
   M.patla(p.x, p.z, 2.4); M.molozEkle(p.x, p.z, 14, C(.6, .55, .5), 16); p.g.visible = false; p.dronlar.forEach(d => d.visible = false); p.iz.forEach(i => i.m.visible = false);
   if(p.ben){ S.ist.olum++; SES.bogur(); rota = null; kilitle(null); G.hedefN = null; p.oluT = 1.3; } else p.dogT = 13;
 }
 function dirilt(p, yer){ p.olu = 0; p.can = p.enCan; p.kalkan = p.enKalkan; p.g.visible = true; p.dronlar.forEach(d => d.visible = true); p.iz.forEach(i => { i.m.visible = true; i.sifirla(); }); if(yer){ p.x = yer.x; p.z = yer.z; } p.vx = p.vz = 0; p.hedef = null; p.atesT = 9; }
-function odul(o, ne, e){
+function odul(o, ne, e){ if(o.xp) o.xp *= 1 + .03 * S.yt.x;
   const y = [], s0 = SV(); for(const [k, s, ad] of [['kr', 'kredi', 'Kredi'], ['xp', 'xp', 'Tecrübe'], ['ke', 'kehribar', 'Kehribar'], ['sn', 'san', 'Şan'], ['mu', 'muhur', 'Mühür']]){ const n = Math.round(o[k] || 0); if(n){ S[s] += n; y.push(`+${say(n)} ${ad}`); } }
   akis(`${ne}  ${y.join('  ')}`); if(e && o.kr) yazi(e.x, e.z + 3, '+' + say(o.kr) + ' kredi', '#ffd27a'); if(SV() > s0) seviyeOldu();
 }
 function seviyeOldu(){
   const n = SV(), y = [...HARITA.filter(h => h.sv === n).map(h => h.ad + ' açıldı'), ...GEMILER.filter(g => g.sv === n).map(g => g.ad + ' markette')]; if([2, 5, 9].includes(n)){ y.push('Filona bir pilot daha katıldı'); G.filoYenile = 1; }
-  haber('Seviye ' + n, y.join(' · ') || 'Yeni donanım için markete bak.'); SES.zafer(); M.efekt(1, G.ben.x, .2, G.ben.z, 8, C(1, .7, .2), 3, 1, {buyu: 3});
+  y.push('1 yetenek puanı'); haber('Seviye ' + n, y.join(' · ') || 'Yeni donanım için markete bak.'); SES.zafer(); M.efekt(1, G.ben.x, .2, G.ben.z, 8, C(1, .7, .2), 3, 1, {buyu: 3});
 }
-function gorevOlay(t, k, n = 1){
+function gorevOlay(t, k, n = 1){ ekOlay(t, k, n);
   const g = GOREV[S.gor]; if(!g || g.t !== t || (g.k != null && g.k !== k)) return; S.gi += n;
   if(S.gi >= g.n){ S.gor++; S.gi = 0; for(const c in g.cep || {}) S.cep[c] += g.cep[c]; odul({kr: g.kr, ke: g.ke}, 'Görev tamam: ' + g.ad); haber('Görev tamam', `${g.ad}. Ödül: ${say(g.kr)} kredi, ${g.ke} kehribar${g.cep ? ', cephane' : ''}`); SES.zafer(); G.gorBak = G.t + 2; kaydet(); }
   gorevCiz(); cubukCiz();
 }
+// günlük ve haftalık görevler; n. günün görevleri herkeste aynıdır
+function ekYenile(){ const g = Math.floor((AG.simdi() + 108e5) / 864e5), h = Math.floor((g + 3) / 7); if(S.gun.g !== g) S.gun = {g, i: [0, 0, 0]}; if(S.haf.h !== h) S.haf = {h, i: [0, 0, 0]}; }
+function ekGorev(){
+  ekYenile(); const n = SV(), u = HARITA.reduce((m, h, i) => h.sv <= n ? i : m, 0), y = [...new Set(HARITA.slice(0, u + 1).flatMap(h => Object.keys(h.yar)))].slice(-3), g = S.gun.g, t = y[g % y.length], xp = Math.round(400 + (ESIK(n + 1) - ESIK(n)) * .1), kr = 4000 * (u + 1);
+  const D = [{ad: `${8 + g % 3 * 4} ${TUR[t].ad} yok et`, t: 'yok', k: t, n: 8 + g % 3 * 4}, g % 2 ? {ad: '12 kargo kutusu topla', t: 'kutu', n: 12} : {ad: '30 yaratık yok et', t: 'yok', n: 30}, g % 3 ? {ad: 'Bir korsan baskını tamamla', t: 'etk', n: 1} : {ad: 'Bir Lord yok et', t: 'lord', n: 1}].map((q, i) => ({...q, i, d: S.gun, xp, kr, ke: 40}));
+  const W = [{ad: '200 yaratık yok et', t: 'yok', n: 200}, {ad: '8 korsan baskını tamamla', t: 'etk', n: 8}, {ad: 'Ekibinle 60 yaratık avla', t: 'ekip', n: 60}].map((q, i) => ({...q, i, d: S.haf, xp: xp * 4, kr: kr * 5, ke: 250})); return [D, W];
+}
+function ekOlay(t, k, n){ for(const [s, L] of ekGorev().entries()) for(const q of L) if(q.t === t && (q.k == null || q.k === k) && q.d.i[q.i] < q.n && (q.d.i[q.i] += n) >= q.n){ q.d.i[q.i] = q.n; odul({kr: q.kr, xp: q.xp, ke: q.ke}, (s ? 'Haftalık' : 'Günlük') + ' görev tamam: ' + q.ad); SES.zafer(); } }
 // önceden yapılmış işler yeni göreve sayılır
 function gorevBak(){ const g = GOREV[S.gor]; if(!g) return; if(g.t === 'git' && S.harita === g.k) gorevOlay('git', g.k); else if(g.t === 'gemi' && S.gemiler.length > 1) gorevOlay('gemi'); else if(g.t === 'dron' && S.dron) gorevOlay('dron'); }
 
@@ -181,7 +197,7 @@ function botAdim(p, dt){
   if(p.dost){ const l = p.lider; h = p.hedef = !l.olu && l.hedef && !l.birak && (l.icerde || l.atesT < 3) ? l.hedef : null; if(!h){ const a = l.a + Math.PI + (p.sira - .5) * .8, R = 14 + p.sira * 3; git(l.x + Math.sin(a) * R, l.z + Math.cos(a) * R, 1.5); if(uz(l, p) > 95){ p.x = l.x - 12; p.z = l.z + 12; p.iz.forEach(i => i.sifirla()); } } }
   else { if(p.can < p.enCan * .3) p.kac = 1;
     if(p.kac){ h = p.hedef = null; const g = G.gec.reduce((a, b) => uz(a, p) < uz(b, p) ? a : b); git(g.x + 4, g.z + 4, 3); if(p.can > p.enCan * .95) p.kac = 0; }
-    else if(!h){ p.ara = (p.ara || 0) - dt; if(p.ara <= 0){ p.ara = rnd(1, 4); let u = E ? 500 : 130; for(const e of G.dusman){ if(e.olu || e.lord || (E && !e.ek) || (!e.ek && G.ben.hedef === e)) continue; const k = uz(e, p) + (e.kin && !e.ek ? 80 : 0); if(k < u){ u = k; p.hedef = e; } } } if(!p.yol || uz(p.yol, p) < 5) p.yol = bosYer(); git(p.yol.x, p.yol.z, 1); } }
+    else if(!h){ p.ara = (p.ara || 0) - dt; if(p.ara <= 0){ p.ara = rnd(1, 4); let u = E ? 500 : 130; for(const e of G.dusman){ if(e.olu || e.lord || (e.agT && G.t - e.agT < 3) || (E && !e.ek) || (!e.ek && G.ben.hedef === e)) continue; const k = uz(e, p) + (e.kin && !e.ek ? 80 : 0); if(k < u){ u = k; p.hedef = e; } } } if(!p.yol || uz(p.yol, p) < 5) p.yol = bosYer(); git(p.yol.x, p.yol.z, 1); } }
   if(h){ const u = uz(h, p), m = 24 + h.r; if(u > m) git(h.x, h.z, m - 1); else { const a = Math.atan2(p.x - h.x, p.z - h.z) + (p.acik > 3 ? .5 : -.5); git(h.x + Math.sin(a) * (m - 4), h.z + Math.cos(a) * (m - 4), .5); tx *= .6; tz *= .6; }
     if(u < m + 8){ bak = Math.atan2(h.x - p.x, h.z - p.z); if(p.ates <= 0){ p.ates = rnd(.85, 1.1); p.atesT = 0; volta(p, h, h.ek && G.etk ? G.etk.botC : p.vol, p.dost ? CEP.x2.r : CEP[['x1', 'x2', 'x3'][p.acik / 2.1 | 0] || 'x1'].r, p.gemi > 2 ? 4 : 2); if(uz(p, G.ben) < 45) SES.lazer(.35); } } }
   for(const q of G.pilot) if(q !== p && !q.olu){ const u = uz(q, p); if(u < 9 && u > .01){ tx += (p.x - q.x) / u * .5; tz += (p.z - q.z) / u * .5; } }
@@ -205,6 +221,7 @@ function dusmanAdim(e, dt){
     if(!e.yol || uz(e.yol, e) < 3){ if((e.bek = (e.bek || 0) - dt) <= 0){ e.yol = {x: kis(e.ev.x + rnd(-30, 30), -EN / 2 + 8, EN / 2 - 8), z: kis(e.ev.z + rnd(-30, 30), -BOY / 2 + 8, BOY / 2 - 8)}; e.bek = rnd(.5, 4); if(usUz(e.yol) < 72 || gecYakin(e.yol, 20)) e.yol = null; } }
     if(e.yol && uz(e.yol, e) > 3){ git(e.yol); hz *= .35; }
   }
+  if(e.agT && G.t - e.agT < 1.2){ const w = Math.min(1, dt * 4); e.x += (e.agX - e.x) * w; e.z += (e.agZ - e.z) * w; hz = 0; }
   if(hz){ for(const q of G.dusman) if(q !== e && !q.olu){ const u = uz(q, e), m = (q.r + e.r) * 1.05; if(u < m && u > .01){ tx += (e.x - q.x) / u * .9; tz += (e.z - q.z) / u * .9; } } it(e, tx, tz, hz, dt, 2.2); }
   if(k && D.say && e.t !== 'karakol'){ bak = Math.atan2(k.x - e.x, k.z - e.z); e.ates -= dt; if(e.ates <= 0 && uz(e, k) < 34 + e.r){ e.ates = rnd(1.1, 1.5); volta(e, k, e.has, D.renk, D.say, {v: 85, boy: 1.9}); if(uz(e, G.ben) < 50) SES.lazer(.4); } } else if(Math.hypot(e.vx, e.vz) > 1) bak = Math.atan2(e.vx, e.vz);
   const dn = {sonda: .7, dikenli: .7, burc: .25, karakol: .05, kamikaze: 4}[e.t]; if(dn) e.a += dt * dn; else if(bak != null) e.a = don(e.a, bak, dt * (e.t === 'komutan' ? 1.4 : 3));
@@ -270,9 +287,9 @@ function adim(dt){
   if(G.filoYenile){ G.filoYenile = 0; filoKur(); } if(G.gorBak && G.t > G.gorBak){ G.gorBak = 0; gorevBak(); }
   if(!p.olu) benAdim(p, dt); else if(p.oluT > 0 && (p.oluT -= dt) <= 0) oluPencere(); if(G.gidis) return; if(G.sonuc && (G.sonuc.t -= dt) <= 0){ const s = G.sonuc; G.sonuc = null; etkPencere(s); }
   for(const q of G.pilot.slice()){ if(q.ben) continue; if(q.olu){ q.dogT -= dt; if(q.dogT <= 0) dirilt(q, q.dost ? {x: p.x - 14, z: p.z + 10} : sec(G.gec)); } else botAdim(q, dt); }
-  for(const e of G.dusman.slice()) if(!e.olu) dusmanAdim(e, dt); mermiAdim(dt); etkinlikAdim(dt); etkinlikSaat(dt); G.dusman = G.dusman.filter(e => !e.olu);
+  for(const e of G.dusman.slice()) if(!e.olu) dusmanAdim(e, dt); AG.adim(dt); mermiAdim(dt); etkinlikAdim(dt); etkinlikSaat(dt); G.dusman = G.dusman.filter(e => !e.olu);
   if(G.pilot.some(q => q.gitti)){ G.pilot.filter(q => q.gitti).forEach(pilotSil); G.pilot = G.pilot.filter(q => !q.gitti); }
-  for(const y of G.dogan){ y.s -= dt; if(y.s <= 0){ const b = bosYer(); dusmanKur(y.t, b.x, b.z, {lord: y.l}); } } G.dogan = G.dogan.filter(y => y.s > 0);
+  for(const y of G.dogan){ y.s -= dt; if(y.s <= 0){ const b = yaratikYer(y.no, y.gen); dusmanKur(y.t, b.x, b.z, {lord: y.l, no: y.no, gen: y.gen}); } } G.dogan = G.dogan.filter(y => y.s > 0);
   for(const y of G.yazi) y.t += dt; G.yazi = G.yazi.filter(y => y.t < 1.1); for(const g of G.gec) g.g.userData.d.children[0].rotation.z = g.g.userData.d.children[1].rotation.z = G.t * .05; if(G.us) G.us.userData.d.rotation.y = G.t * .012;
   if((telsizT -= dt) <= 0){ telsizT = rnd(18, 40); const b = G.pilot.filter(q => !q.ben && !q.dost); if(b.length){ telsizN = (telsizN + 1 + (Math.random() * 4 | 0)) % TELSIZ.length; telsiz(sec(b).ad, TELSIZ[telsizN](H())); } } if((kayT -= dt) < 0){ kayT = 12; kaydet(); }
 }
