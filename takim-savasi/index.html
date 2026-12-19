@@ -184,6 +184,7 @@
       <div><label for="tsSec" style="margin:0 0 3px">Takım boyutu</label><select id="tsSec"></select></div>
       <div><label for="diffSec" style="margin:0 0 3px">Bot zorluğu</label><select id="diffSec"><option value="0">Kolay</option><option value="1">Normal</option><option value="2">Zor</option><option value="3">Çok zor</option></select></div>
       <div><label style="margin:0 0 3px">Skoru sıfırla</label><button id="bYeni" style="width:100%">Yeni oyun</button></div>
+      <div id="kodKutu" class="hide"><label id="odulBilgi" style="margin:0 0 3px">Ödül</label><button id="bKod" style="width:100%">Ödül kodu</button></div>
     </div>
     <div class="keys dokuz">
       <div><b>Sol yarı</b> parmağını sürükle: yürü (az itersen sessiz yürür)</div>
@@ -1040,7 +1041,9 @@ const MOTOR = (() => {
   const players = new Map();
   let nid = 1, phase = 'wait', end = 0, round = 0, liveStart = 0, score = {T:0, CT:0}, streak = {T:0, CT:0};
   let teamSize = 5, diff = 1, spawnIdx = {T:0, CT:0}, spawnOrder = {T:[], CT:[]}, items = new Map(), iid = 1;
-  let insan = null, out = () => {}, durdu = () => false;
+  let insan = null, out = () => {}, durdu = () => false, odulAl = () => 0, odulVer = false;
+  // kazanç üst sınırda durur; ödülle sınırı aşan para kesilmez
+  const kazan = (p, n) => { p.money = Math.max(p.money, Math.min(MAX_MONEY, p.money + n)); };
   // saat: oyun duraklayınca durur, kare takılsa da sıçramaz
   let saat = 0, son = performance.now();
   function zaman(){ const t = performance.now(); if(!durdu()) saat += Math.min(0.25, (t - son) / 1000); son = t; return saat; }
@@ -1119,10 +1122,13 @@ const MOTOR = (() => {
     if(!p.sec) p.sec = DEFSEC[p.team];
     p.weapon = p.prim || p.sec;
     if(p.bot){ resetBot(p); botBuy(p); }
+    if(p === insan && odulVer){ // ödül kodu: oyuncu bu maça ilk girdiğinde bir kez
+      odulVer = false; const n = odulAl(); if(n > 0){ p.money += n; to(p, {k:'odul', n}); }
+    }
     to(p, {k:'spawn', p:p.pos, y:yaw, pr:p.prim, se:p.sec, ar:p.armor, he:p.helmet, m:p.money});
   }
   function newRound(first){
-    if(first){ score = {T:0, CT:0}; streak = {T:0, CT:0}; round = 0; }
+    if(first){ odulVer = true; score = {T:0, CT:0}; streak = {T:0, CT:0}; round = 0; }
     fillBots(); round++; phase = 'freeze'; end = zaman(); // tur başında bekleme yok
     spawnOrder = {T:[], CT:[]}; spawnIdx = {T:0, CT:0};
     items = new Map(); for(const [x, z, w] of GROUND) addItem(w, x, 0, z);
@@ -1139,9 +1145,9 @@ const MOTOR = (() => {
     phase = 'end'; end = zaman() + END_TIME;
     if(w){
       const l = w === 'T' ? 'CT' : 'T'; score[w]++; streak[w] = 0;
-      for(const p of inTeam(w)) p.money = Math.min(MAX_MONEY, p.money + 3250);
+      for(const p of inTeam(w)) kazan(p, 3250);
       const bonus = 1400 + 500 * Math.min(streak[l], 4); streak[l]++;
-      for(const p of inTeam(l)) p.money = Math.min(MAX_MONEY, p.money + bonus);
+      for(const p of inTeam(l)) kazan(p, bonus);
     }
     yolla({k:'roundend', w, m, sc:score});
   }
@@ -1170,7 +1176,7 @@ const MOTOR = (() => {
     if(kill){
       vic.alive = false;
       const w2 = vic.prim || (vic.sec === 'deagle' ? vic.sec : null); if(w2){ addItem(w2, ...vic.pos); sendItems(); }
-      vic.d++; att.k++; att.money = Math.min(MAX_MONEY, att.money + 300);
+      vic.d++; att.k++; kazan(att, 300);
       yolla({k:'kill', a:att.id, v:vic.id, w, hs:zone === 'head' ? 1 : 0});
     }
   }
@@ -1355,7 +1361,7 @@ const MOTOR = (() => {
 
   // cikis: oyuna ileti veren işlev, dur: oyun duraklatıldı mı
   function basla(ad, ayar, cikis, dur){
-    out = cikis; durdu = dur; teamSize = ayar.ts; diff = ayar.diff;
+    out = cikis; durdu = dur; teamSize = ayar.ts; diff = ayar.diff; odulAl = ayar.odul;
     insan = newPlayer(ad, false);
     yolla({k:'welcome', id:insan.id, name:ad, map:HARITA, shop:SHOP, ts:teamSize, diff});
     let birikim = 0, t0 = performance.now();
@@ -1386,6 +1392,13 @@ let mouseDown = false, locked = false, chatOpen = false, buyOpen = false, specId
 function ammoFor(w){ if(!me.ammo[w] && W[w].mag) me.ammo[w] = {mag:W[w].mag, res:W[w].res}; return me.ammo[w]; }
 function refill(w){ if(w && W[w].mag) me.ammo[w] = {mag:W[w].mag, res:W[w].res}; }
 
+// ödül kodu yalnızca tek kişilik sürümde; hesap.js'in bunu bilmeyen sürümünde düğme görünmez
+const KOD = TEK && typeof HESAP !== 'undefined' && !!HESAP.kodGir;
+function odulGoster(){
+  if(!KOD) return;
+  const n = HESAP.hak('takimSavasi'); $('odulBilgi').textContent = n ? `Yeni oyunda +$ ${n.toLocaleString('tr')}` : 'Ödül'; $('odulBilgi').style.color = n ? 'var(--green)' : '';
+}
+
 // ============================================================ ağ
 let ws = null, pingT = 0, myPing = 0;
 // tek kişilik oyunda menü açıkken, sekme arkadayken ya da fare oyundan çıkınca oyun bekler
@@ -1393,7 +1406,7 @@ const durakladi = () => TEK && (!inGame() || document.hidden || (dok ? dikey() :
 function connect(){
   if(TEK){
     ws = {readyState:1, send:s => MOTOR.onMessage(JSON.parse(s))}; game.connected = true;
-    MOTOR.basla($('nm').value.trim() || 'Oyuncu', {ts:CFG.ts, diff:CFG.diff}, onMsg, durakladi); return;
+    MOTOR.basla($('nm').value.trim() || 'Oyuncu', {ts:CFG.ts, diff:CFG.diff, odul:() => KOD ? HESAP.hakAl('takimSavasi') : 0}, onMsg, durakladi); return;
   }
   const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   ws = new WebSocket(url);
@@ -1446,7 +1459,7 @@ function onMsg(m){
     case 'shot': onRemoteShot(m); break;
     case 'round':
       for(const r of remotes.values()) resetModel(r);
-      centerMsg(m.m || `Tur ${m.n}`, 'Silahlar yerde — üstünden geçerek al', 2.5);
+      centerMsg(m.m || `Tur ${m.n}`, now() - game.odulT < 1 ? $('sub').textContent : 'Silahlar yerde — üstünden geçerek al', 2.5);
       break;
     case 'live': sClick(); break;
     case 'roundend': {
@@ -1456,6 +1469,7 @@ function onMsg(m){
       break; }
     case 'chat': addChat(m); break;
     case 'msg': centerMsg('', m.m, 1.6); break;
+    case 'odul': game.odulT = now(); centerMsg('', `Ödül kodu: +$ ${m.n.toLocaleString('tr')} başlangıç parası`, 3); break;
     case 'cfg': game.ts = m.ts; game.diff = m.diff; showBotInfo(); break;
     case 'pong': myPing = Math.round(performance.now() - m.t); send({k:'pg', v:myPing}); break;
   }
@@ -1953,7 +1967,7 @@ function updateHud(dt){
 
 // ============================================================ menü
 function showMenu(v){
-  $('menu').classList.toggle('hide', !v);
+  $('menu').classList.toggle('hide', !v); if(v) odulGoster();
   document.body.classList.toggle('oyunda', !v); if(v) dokBirak();
   $('hud').classList.toggle('hide', v && !me.alive && me.team === 'S');
   $('bResume').classList.toggle('hide', me.team === 'S' && !me.alive);
@@ -1973,6 +1987,7 @@ if(TEK){ // yönetim paneli yok: bot ayarları ve sıfırlama menüde
     CFG.ts = +$('tsSec').value; CFG.diff = +$('diffSec').value; saveCfg(); send({k:'cfg', ts:CFG.ts, diff:CFG.diff});
     if(me.team !== 'S') $('status').textContent = 'Takım boyutu yeni turda değişir. Hemen uygulamak için Yeni oyun düğmesine bas.';
   };
+  if(KOD){ $('kodKutu').classList.remove('hide'); odulGoster(); $('bKod').onclick = async e => { e.currentTarget.blur(); await HESAP.kodGir('takimSavasi'); odulGoster(); }; }
   $('bYeni').onclick = () => { if(me.team === 'S'){ $('status').textContent = 'Önce takımını seç.'; return; } send({k:'reset'}); $('bResume').click(); };
 }
 document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => {
