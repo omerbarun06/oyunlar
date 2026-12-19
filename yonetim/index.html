@@ -32,7 +32,12 @@
   .hide{display:none!important}
   .not{color:var(--muted);font-size:13px;line-height:1.5}
   .gecmis{font-size:13px} .gecmis td{padding:5px 8px}
-  .scroll{overflow-x:auto}
+  .sekmeler{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px;scrollbar-width:thin}
+  .sekmeler button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;padding:11px 14px;color:var(--muted);white-space:nowrap} .sekmeler button:hover{color:var(--text)}
+  .sekmeler button[aria-selected=true]{color:var(--text);border-bottom-color:var(--gold);background:var(--panel)} .sekmeler button:focus-visible{outline:2px solid #58a6ff;outline-offset:-2px}
+  td{overflow-wrap:anywhere} td.n small{color:var(--muted);font-size:12px}
+  #tablo tr[data-u]{cursor:pointer}
+  @media(max-width:600px){ .form label,.form select,.form input,.form button{width:100%!important} .panel{padding:14px 12px} th,td{padding:8px 5px} }
 </style>
 </head>
 <body>
@@ -42,12 +47,13 @@
   <div id="kapi" class="panel"><p class="not" id="kapiYazi">Yükleniyor…</p></div>
 
   <div id="ana" class="hide">
+    <div class="sekmeler" id="sekmeler" role="tablist" aria-label="Oyunlar"></div>
+    <div id="sayfa" role="tabpanel">
     <div class="panel">
-      <h2>Ödül ver</h2>
+      <h2 id="bOdul">Ödül ver</h2>
       <div class="form">
         <label>Kime<select id="fKim"></select></label>
-        <label>Oyun<select id="fOyun"></select></label>
-        <label>Miktar<input type="number" id="fMik" step="1" placeholder="örn. 500"></label>
+        <label><span id="fBirim">Miktar</span><input type="number" id="fMik" step="1" placeholder="örn. 500"></label>
         <label>Oyuncuya not (isteğe bağlı)<input type="text" id="fNot" maxlength="80" placeholder="örn. Bayram hediyesi"></label>
         <button class="primary" id="bVer">Ödülü gönder</button>
       </div>
@@ -58,12 +64,13 @@
     <div class="panel">
       <h2>Kayıtlı oyuncular <span class="k" id="sayi"></span></h2>
       <p class="not">Tablodaki bakiyeler oyuncunun buluta son yazdığı değerlerdir; o an oynuyorsa biraz geride olabilir. Satıra tıklayınca ödül formunda o oyuncu seçilir.</p>
-      <div class="scroll"><table id="tablo"></table></div>
+      <table id="tablo"></table>
     </div>
 
     <div class="panel">
-      <h2>Verilen ödüller</h2>
-      <div class="scroll"><table class="gecmis" id="gecmis"></table></div>
+      <h2 id="bGecmis">Verilen ödüller</h2>
+      <table class="gecmis" id="gecmis"></table>
+    </div>
     </div>
   </div>
 </div>
@@ -79,7 +86,7 @@ const parse = s => { try{ return JSON.parse(s); }catch(e){ return null; } };
 const alanAl = (o, y) => y.split('.').reduce((a, k) => a && a[k], o);
 function mesaj(t, hata){ $('msg').textContent = t; $('msg').classList.toggle('hata', !!hata); }
 
-let db = null, oyuncular = [];
+let db = null, oyuncular = [], oyun = OYUNLAR[0]; try{ const s = localStorage.getItem('yonetim.sekme'); if(PARA[s]) oyun = s; }catch(e){}
 const bakiye = (p, o) => { const k = p.kayit && p.kayit[o]; if(!k || typeof k.v !== 'string') return null; const d = parse(k.v); return d ? +alanAl(d, PARA[o][0]) || 0 : null; };
 
 async function yukle(){
@@ -93,31 +100,38 @@ function ciz(){
   const sec = $('fKim').value;
   $('fKim').innerHTML = `<option value="*">Herkes (${oyuncular.length} oyuncu)</option>` + oyuncular.map(p => `<option value="${esc(p.uid)}">${esc(p.ad || 'Adsız')}${p.eposta ? ' · ' + esc(p.eposta) : ''}</option>`).join('');
   if(sec && [...$('fKim').options].some(o => o.value === sec)) $('fKim').value = sec;
-  $('tablo').innerHTML = `<tr><th>Oyuncu</th>${OYUNLAR.map(o => `<th class="n">${esc(AD[o])}<br><span class="k">${PARA[o][1]}</span></th>`).join('')}<th>Son görülme</th></tr>` +
-    oyuncular.map(p => { const bek = (p.oduller || []).filter(r => !(p.alinan || []).includes(r.id)).length;
-      return `<tr data-u="${esc(p.uid)}" class="${$('fKim').value === p.uid ? 'sec' : ''}" style="cursor:pointer"><td><b>${esc(p.ad || 'Adsız')}</b><br><span class="k">${esc(p.eposta || '')}</span>${bek ? `<br><span class="bek">${bek} ödül bekliyor</span>` : ''}</td>` +
-        OYUNLAR.map(o => { const v = bakiye(p, o); return `<td class="n">${v == null ? '<span class="bos">—</span>' : sayi(v)}</td>`; }).join('') +
-        `<td class="k">${p.guncel ? p.guncel.toDate().toLocaleString('tr') : '—'}</td></tr>`; }).join('');
-  const tum = oyuncular.flatMap(p => (p.oduller || []).map(r => ({...r, p}))).sort((a, b) => (b.tarih || 0) - (a.tarih || 0));
-  $('gecmis').innerHTML = tum.length ? `<tr><th>Tarih</th><th>Oyuncu</th><th>Oyun</th><th class="n">Miktar</th><th>Not</th><th>Durum</th></tr>` + tum.slice(0, 200).map(r =>
-    `<tr><td class="k">${new Date(r.tarih).toLocaleString('tr')}</td><td>${esc(r.p.ad || 'Adsız')}</td><td>${esc(AD[r.oyun] || r.oyun)}</td><td class="n">${+r.miktar > 0 ? '+' : ''}${sayi(r.miktar)} ${esc(PARA[r.oyun] ? PARA[r.oyun][1] : '')}</td><td>${esc(r.not || '')}</td><td>${(r.p.alinan || []).includes(r.id) ? '✓ alındı' : '<span class="bek">bekliyor</span>'}</td></tr>`).join('')
-    : '<tr><td class="not">Henüz ödül verilmedi.</td></tr>';
+  const o = oyun, birim = esc(PARA[o][1]), bekler = (p, x) => (p.oduller || []).filter(r => r.oyun === x && !(p.alinan || []).includes(r.id)).length;
+  $('sekmeler').innerHTML = OYUNLAR.map(x => { const n = oyuncular.reduce((a, p) => a + bekler(p, x), 0), sc = x === o; return `<button role="tab" id="s-${x}" data-o="${x}" aria-selected="${sc}" aria-controls="sayfa" tabindex="${sc ? 0 : -1}">${esc(AD[x])}${n ? ` <span class="bek" title="${n} ödül bekliyor">● ${n}</span>` : ''}</button>`; }).join('');
+  $('sayfa').setAttribute('aria-labelledby', 's-' + o); $('bOdul').textContent = AD[o] + ' ödülü ver'; $('bGecmis').textContent = AD[o] + ' için verilen ödüller'; $('fBirim').textContent = 'Miktar (' + PARA[o][1] + ')';
+  // bu oyunda kaydı olanlar üstte
+  const sira = oyuncular.map(p => ({p, v: bakiye(p, o)})).sort((a, b) => (a.v == null) - (b.v == null));
+  $('tablo').innerHTML = `<tr><th>Oyuncu</th><th class="n">Bakiye (${birim})</th><th>Son görülme</th></tr>` +
+    sira.map(({p, v}) => { const bek = bekler(p, o);
+      return `<tr data-u="${esc(p.uid)}" class="${$('fKim').value === p.uid ? 'sec' : ''}"><td><b>${esc(p.ad || 'Adsız')}</b><br><span class="k">${esc(p.eposta || '')}</span>${bek ? `<br><span class="bek">${bek} ödül bekliyor</span>` : ''}</td>` +
+        `<td class="n">${v == null ? '<span class="k">kaydı yok</span>' : sayi(v)}</td><td class="k">${p.guncel ? p.guncel.toDate().toLocaleString('tr') : '—'}</td></tr>`; }).join('');
+  const tum = oyuncular.flatMap(p => (p.oduller || []).filter(r => r.oyun === o).map(r => ({...r, p}))).sort((a, b) => (b.tarih || 0) - (a.tarih || 0));
+  $('gecmis').innerHTML = tum.length ? `<tr><th>Oyuncu</th><th class="n">Miktar</th><th>Tarih</th></tr>` + tum.slice(0, 200).map(r =>
+    `<tr><td>${esc(r.p.ad || 'Adsız')}${r.not ? `<br><span class="k">${esc(r.not)}</span>` : ''}</td><td class="n">${+r.miktar > 0 ? '+' : ''}${sayi(r.miktar)} <small>${birim}</small></td><td class="k">${new Date(r.tarih).toLocaleString('tr')}<br>${(r.p.alinan || []).includes(r.id) ? '✓ alındı' : '<span class="bek">bekliyor</span>'}</td></tr>`).join('')
+    : '<tr><td class="not">Bu oyunda henüz ödül verilmedi.</td></tr>';
 }
-$('fOyun').innerHTML = OYUNLAR.map(o => `<option value="${o}">${esc(AD[o])} · ${PARA[o][1]}</option>`).join('');
+// sekme değişince yazılmış miktar ve not silinir: ödül yanlış oyuna gitmesin
+function sekme(o, odak){ if(!PARA[o]) return; if(o !== oyun){ $('fMik').value = ''; $('fNot').value = ''; mesaj(''); } oyun = o; try{ localStorage.setItem('yonetim.sekme', o); }catch(e){} ciz(); const b = $('s-' + o); b.scrollIntoView({block: 'nearest', inline: 'nearest'}); if(odak) b.focus(); }
+$('sekmeler').onclick = e => { const b = e.target.closest('[data-o]'); if(b) sekme(b.dataset.o, true); };
+$('sekmeler').onkeydown = e => { const i = OYUNLAR.indexOf(oyun), n = OYUNLAR.length, y = {ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1}[e.key]; if(y == null) return; e.preventDefault(); sekme(OYUNLAR[y], true); };
 $('tablo').onclick = e => { const tr = e.target.closest('tr[data-u]'); if(!tr) return; $('fKim').value = tr.dataset.u; ciz(); $('fMik').focus(); };
 $('fKim').onchange = ciz;
 $('bVer').onclick = async () => {
-  const kim = $('fKim').value, oyun = $('fOyun').value, mik = Math.trunc(+$('fMik').value), not = $('fNot').value.trim().slice(0, 80);
+  const kim = $('fKim').value, o = oyun, mik = Math.trunc(+$('fMik').value), not = $('fNot').value.trim().slice(0, 80);
   if(!mik) return mesaj('Sıfırdan farklı bir miktar yaz.', true);
   const hedef = kim === '*' ? oyuncular : oyuncular.filter(p => p.uid === kim);
   if(!hedef.length) return mesaj('Oyuncu seçilmedi.', true);
-  const ozet = `${hedef.length === 1 ? (hedef[0].ad || 'Adsız') : hedef.length + ' oyuncu'} · ${AD[oyun]}: ${mik > 0 ? '+' : ''}${sayi(mik)} ${PARA[oyun][1]}`;
-  if(!confirm('Gönderilsin mi?\n\n' + ozet + (not ? '\nNot: ' + not : ''))) return;
+  const alici = kim === '*' ? 'Herkes (' + hedef.length + ' oyuncu)' : hedef[0].ad || 'Adsız', tutar = `${mik > 0 ? '+' : ''}${sayi(mik)} ${PARA[o][1]}`, ozet = `${alici} · ${AD[o]}: ${tutar}`;
+  if(!confirm(AD[o] + ' oyununa ödül gönderilsin mi?\n\nOyun: ' + AD[o] + '\nKime: ' + alici + '\nMiktar: ' + tutar + (not ? '\nNot: ' + not : ''))) return;
   $('bVer').disabled = true;
   try{
     const r0 = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const yaz = db.batch();
-    hedef.forEach((p, i) => yaz.update(db.collection('oyuncular').doc(p.uid), {oduller: firebase.firestore.FieldValue.arrayUnion({id: r0 + '-' + i, oyun, miktar: mik, not, tarih: Date.now()})}));
+    hedef.forEach((p, i) => yaz.update(db.collection('oyuncular').doc(p.uid), {oduller: firebase.firestore.FieldValue.arrayUnion({id: r0 + '-' + i, oyun: o, miktar: mik, not, tarih: Date.now()})}));
     await yaz.commit(); mesaj('Gönderildi: ' + ozet); $('fMik').value = ''; $('fNot').value = ''; await yukle();
   }catch(e){ mesaj('Gönderilemedi' + (e && e.code === 'permission-denied' ? ': bu hesabın yetkisi yok.' : '.'), true); }
   $('bVer').disabled = false;
@@ -131,7 +145,7 @@ async function kapi(b){
   ({db} = await B.baglanti());
   if(!await B.yoneticiMi()){ db = null; $('kapiYazi').textContent = 'Bu hesabın yönetim yetkisi yok.'; return; }
   $('kapi').classList.add('hide'); $('ana').classList.remove('hide');
-  try{ await yukle(); }catch(e){ mesaj('Oyuncular okunamadı.', true); }
+  try{ await yukle(); sekme(oyun); }catch(e){ mesaj('Oyuncular okunamadı.', true); }
 }
 $('bGiris').onclick = async () => { const e = await B.girisGoogle(); if(e) mesaj(e, true); };
 HESAP.ready.then(() => B.dinle(kapi));
