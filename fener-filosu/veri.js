@@ -52,7 +52,8 @@ const PILOTAD = ['Poyraz', 'Gece Kuşu', 'Demirkan', 'Yakamoz', 'Tuna', 'Kartal6
 const donKur = () => ({laz: [], jen: [], mod: [], dro: []}), ILKD = () => ({laz: ['l1', 'l1'], jen: ['k1'], mod: [], dro: []});
 const ILK = () => ({v: 2, kredi: 5000, kehribar: 50, muhur: 0, san: 0, xp: 0, gemi: 0, gemiler: [0], boya: {}, boyalar: [0], inv: {l1: 2, k1: 1}, don: {0: [ILKD(), ILKD()]}, cf: 0, dron: 0, cep: {x2: 150, x3: 0, x4: 0, em: 0, r1: 10, r2: 0, r3: 0}, sec: 'x1', rok: 'r1', harita: 0, gor: 0, gi: 0, kargo: {demir: 0, kobalt: 0, safir: 0}, cila: 0, ist: {yok: 0, olum: 0, etk: 0, kutu: 0, sure: 0, lord: 0, hasar: 0, tur: {}}, filo: 1, ipucu: 0, ayar: {ses: .7, muzik: .5, kalite: -1, sayi: 1}});
 let S = ILK(); const anahtar = () => 'fenerFilosu.save.' + HESAP.ukey(HESAP.current());
-function yukle(){ try{ const d = JSON.parse(localStorage.getItem(anahtar())), i = ILK(); if(d && d.v === 2) S = {...i, ...d, cep: {...i.cep, ...d.cep}, kargo: {...i.kargo, ...d.kargo}, ist: {...i.ist, ...d.ist}, ayar: {...i.ayar, ...d.ayar}}; else if(d && d.v === 1) S.kredi += Math.max(0, Math.round(+d.isik || 0)) * 3; }catch(e){} }
+function yukle(){ try{ const d = JSON.parse(localStorage.getItem(anahtar())), i = ILK(); if(d && d.v === 2) S = {...i, ...d, cep: {...i.cep, ...d.cep}, kargo: {...i.kargo, ...d.kargo}, ist: {...i.ist, ...d.ist}, ayar: {...i.ayar, ...d.ayar}}; else if(d && d.v === 1){ S.kredi += Math.max(0, Math.round(+d.isik || 0)) * 3 + Math.max(0, +d.kredi || 0); S.kehribar += Math.max(0, +d.kehribar || 0); }   // eski kayda eklenmiş ödül de taşınır
+  }catch(e){} }
 function kaydet(){ try{ localStorage.setItem(anahtar(), JSON.stringify(S)); }catch(e){} }
 
 /* ---------- donanım hesabı ---------- */
