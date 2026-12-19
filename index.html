@@ -73,10 +73,10 @@ const read = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ 
 
 const GAMES = [
   { url:'fener-filosu/', icon:'🚀', name:'Fener Filosu',
-    desc:'Işık yiyen güveler uzay fenerlerini söndürüyor. Gemini güçlendir, filonla fenerleri yeniden yak. Telefonda da oynanır.',
-    bg:'linear-gradient(135deg,#2a0f1e,#c4472a 55%,#ffb84d)',
+    desc:'Altı uzay haritasında yaratık avla, gemini donat, filonla korsan baskınlarına katıl. Telefonda da oynanır.',
+    bg:'linear-gradient(135deg,#081527,#1f6a72 55%,#ffb84d)',
     progress:u => { const d = read('fenerFilosu.save.' + u); if(!d) return 'Henüz oynanmadı';
-      return `${(d.zafer || []).filter(z => z > 0).length} / 3 fener yanıyor · ${Math.floor(+d.isik || 0).toLocaleString('tr')} ışık`; } },
+      return d.v === 2 ? `${(d.gemiler || []).length} / 6 gemi · ${Math.floor(+d.kredi || 0).toLocaleString('tr')} kredi` : 'Yeni sürüm hazır'; } },
   { url:'zombi-cati/', icon:'🧟', name:'Çatıda Son Direniş',
     desc:'Bir çatıda mahsur kaldın. Akın akın gelen zombilere karşı silahını geliştir, hayatta kal.',
     bg:'linear-gradient(135deg,#1e3a1a,#0f1d0d 60%,#3a1414)',

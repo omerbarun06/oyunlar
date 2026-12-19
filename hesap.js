@@ -65,7 +65,7 @@ const HESAP = (() => {
   const ADLAR = [...Object.keys(OYUN), ...Object.keys(EK)];
   const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu'};
   // yönetici ödülü verilebilen para birimleri: oyun -> [kayıttaki alan, görünen ad]
-  const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın'], fenerFilosu:['isik','ışık']};
+  const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın'], fenerFilosu:['kredi','kredi']};
   const alanAl = (o, y) => y.split('.').reduce((a, k) => a && a[k], o);
   const alanYaz = (o, y, v) => { const k = y.split('.'), s = k.pop(); let a = o; for(const x of k){ if(!nesne(a[x])) a[x] = {}; a = a[x]; } a[s] = v; };
   let son = {};                                   // en son görülen yerel metinler

@@ -13,7 +13,7 @@ Tarayıcıda oynanan Türkçe oyunlar. Kurulum ve üyelik gerekmez. Aşağıda k
 | Takım Savaşı | Botlarla takım takıma 3D nişancı; telefonda yatay ekranda, bilgisayarda klavye ve fareyle |
 | Kördüğüm | Dev kablo yığınını çöz, yerine tak, şehri yeniden bağla; klavye ve fare ister |
 | Çölün Dibi | Bir trilyon kum tanesini kaldır, çölün altındakini bul; klavye ve fare ister |
-| Fener Filosu | Uzay fenerlerini ışık yiyen güvelerden koru, gemini ve filonu geliştir; telefonda da oynanır |
+| Fener Filosu | Altı haritada yaratık avla, gemini donat, korsan baskınlarına katıl; telefonda da oynanır |
 
 ## İlerleme
 
