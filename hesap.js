@@ -11,6 +11,7 @@ const FIREBASE = {
 // internetsiz oynamak için önbellek (sw.js) bu dosyayla aynı klasörden kurulur
 try{ if('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))){ const u = new URL('sw.js', document.currentScript.src); navigator.serviceWorker.register(u, {scope: new URL('./', u).pathname}).catch(() => {}); } }catch(e){}
 const HESAP = (() => {
+  const KOK = new URL('./', document.currentScript.src).pathname;
   const AD = 'Misafir', K = 'misafir';
   const OYUN = {zombiCati: 'zombiCati.save.', kuleSavunma: 'kuleSavunma.save.', sonHat: 'sonHat.save.', kordugum: 'kordugum.save.',
     colunDibi: 'colunDibi.save.', fenerFilosu: 'fenerFilosu.save.', ayTozu: 'ayTozu.save.'};
@@ -66,6 +67,19 @@ const HESAP = (() => {
   const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu', ayTozu:'Ay Tozu'};
   // yönetici ödülü verilebilen para birimleri: oyun -> [kayıttaki alan, görünen ad]
   const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın'], fenerFilosu:['kredi','kredi'], ayTozu:['para','dolar']};
+  // kalıcı parası olmayan oyunlar: ödül burada birikir, oyun yeni başlarken HESAP.hakAl(oyun) ile bir kez kullanır
+  const HAK = {kusat:'ek can', takimSavasi:'başlangıç parası'}, HAKLAR = 'oyunlar-hak';
+  const haklar = () => { const h = parse(oku_(HAKLAR)); return nesne(h) ? h : {}; };
+  const hak = o => Math.max(0, Math.floor(+haklar()[o] || 0));
+  function hakAl(o){ const n = hak(o); if(n){ const h = haklar(); delete h[o]; yaz_(HAKLAR, JSON.stringify(h)); } return n; }
+  const BIRIM = o => HAK[o] || (PARA[o] && PARA[o][1]);
+  // hangi oyunun sayfasındayız (zombi-cati/ -> zombiCati); liste ve yönetim sayfasında null
+  const SAYFA = (() => { const k = location.pathname.startsWith(KOK) ? location.pathname.slice(KOK.length).split('/')[0].replace(/-(.)/g, (_, c) => c.toUpperCase()) : ''; return PARA[k] || HAK[k] ? k : null; })();
+  const KILIT = 'oyunlar-acik:';
+  const cihaz = () => { let c = oku_('oyunlar-cihaz'); if(!c){ c = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); yaz_('oyunlar-cihaz', c); } return c; };
+  // açık bir oyun, bellekteki eski kaydı sonradan yazıp ödülü ezer: açık oyunların ödülü bir sonraki açılışa kalır
+  async function acikOyunlar(){ const a = new Set(); if(hazirOldu && SAYFA) a.add(SAYFA);
+    try{ for(const l of (await navigator.locks.query()).held) if(l.name.startsWith(KILIT)) a.add(l.name.slice(KILIT.length)); }catch(e){} return a; }
   const alanAl = (o, y) => y.split('.').reduce((a, k) => a && a[k], o);
   const alanYaz = (o, y, v) => { const k = y.split('.'), s = k.pop(); let a = o; for(const x of k){ if(!nesne(a[x])) a[x] = {}; a = a[x]; } a[s] = v; };
   let son = {};                                   // en son görülen yerel metinler
@@ -119,22 +133,101 @@ const HESAP = (() => {
       bulutVeri = b; await odulAl(d); await gonder(true);
     }catch(e){ bulut.durum = 'hata'; bulut.hata = e && e.code === 'permission-denied' ? 'Bulut erişimi reddedildi.' : 'Bulutla bağlantı kurulamadı.'; bildir(); }
   }
-  // yöneticinin verdiği ödülleri bir kez uygular. Önce buluta "alındı" yazılır, sonra kayda eklenir:
-  // böylece aynı ödül iki kez eklenmez. Oyunun kaydı bu cihazda yoksa ödül bekler.
+  // Yöneticinin verdiği ödülleri (oduller) ve kullanılan ödül kodlarını (kodlar alt koleksiyonu) bir kez uygular.
+  // "Alındı" bilgisi tek işlemde yazılır: iki cihaz aynı anda açılsa da ödül yalnızca birine eklenir.
+  // Oyunun kaydı bu cihazda yoksa ya da oyun açıksa ödül bekler.
   async function odulAl(d){
-    const alinan = new Set(Array.isArray(d.alinan) ? d.alinan : []), yeni = [];
-    for(const r of Array.isArray(d.oduller) ? d.oduller : []){
-      if(!nesne(r) || !r.id || alinan.has(r.id) || !PARA[r.oyun] || !Number.isFinite(+r.miktar)) continue;
-      if(nesne(parse(ham(r.oyun)))) yeni.push(r);
-    }
-    const veri = {ad: bulut.ad, eposta: bulut.eposta};
-    if(yeni.length) veri.alinan = firebase.firestore.FieldValue.arrayUnion(...yeni.map(r => r.id));
-    await belge().set(veri, {merge: true});
+    const acik = await acikOyunlar(), veri = {ad: bulut.ad, eposta: bulut.eposta};
+    const uygun = r => nesne(r) && Number.isFinite(+r.miktar) && (HAK[r.oyun] || (PARA[r.oyun] && !acik.has(r.oyun) && nesne(parse(ham(r.oyun)))));
+    let kodlar = [];
+    try{ kodlar = (await belge().collection('kodlar').where('alindi', '==', false).get()).docs.filter(k => { const v = k.data();
+      // ödülü kodun girildiği cihaz alır; orası bir gün içinde almazsa başka cihaz alabilir
+      return uygun(v) && (v.cihaz === cihaz() || !v.tarih || Date.now() - v.tarih.toMillis() > 864e5); }); }catch(e){}
+    const oduller = (Array.isArray(d.oduller) ? d.oduller : []).filter(r => uygun(r) && r.id && !(Array.isArray(d.alinan) ? d.alinan : []).includes(r.id));
+    let yeni = [];
+    if(!oduller.length && !kodlar.length) await belge().set(veri, {merge: true});
+    else await db.runTransaction(async tx => {
+      const p = await tx.get(belge()), al = new Set((p.exists && p.data().alinan) || []), ks = [];
+      for(const k of kodlar){ const x = await tx.get(k.ref); if(x.exists && x.data().alindi === false) ks.push(x); }
+      const os = oduller.filter(r => !al.has(r.id));
+      yeni = [...os, ...ks.map(x => x.data())];
+      tx.set(belge(), os.length ? {...veri, alinan: firebase.firestore.FieldValue.arrayUnion(...os.map(r => r.id))} : veri, {merge: true});
+      for(const x of ks) tx.update(x.ref, {alindi: true});
+    });
     for(const r of yeni){
+      if(HAK[r.oyun]){ const h = haklar(); h[r.oyun] = Math.max(0, hak(r.oyun) + +r.miktar); yaz_(HAKLAR, JSON.stringify(h)); continue; }
       const k = parse(ham(r.oyun)), y = PARA[r.oyun][0];
       alanYaz(k, y, Math.max(0, (+alanAl(k, y) || 0) + +r.miktar)); yaz_(anahtar(r.oyun), JSON.stringify(k));
     }
-    if(yeni.length){ damgala(); bulut.odul = yeni.map(r => ({...r, oyunAd: GORUNEN[r.oyun] || r.oyun, birim: PARA[r.oyun][1]})); bildir(); }
+    if(!yeni.length) return;
+    damgala(); bulut.odul = yeni.map(r => ({...r, oyunAd: AD_(r.oyun), birim: BIRIM(r.oyun)})); bildir();
+    if(SAYFA) for(const r of yeni) if(r.oyun === SAYFA && !HAK[r.oyun]) duyur(`🎁 ${+r.miktar > 0 ? '+' : ''}${sayi(r.miktar)} ${BIRIM(r.oyun)} eklendi` + (r.not ? ' · ' + r.not : ''));
+  }
+  const sayi = v => Math.floor(+v || 0).toLocaleString('tr');
+  const AD_ = o => o === 'takimSavasi' ? 'Takım Savaşı' : GORUNEN[o] || o;
+  function duyur(t){ const k = () => { const e = document.createElement('div'); e.setAttribute('role', 'status'); e.textContent = t;
+    e.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483647;background:#1d3a1f;color:#e6edf3;border:1px solid #2f6b34;border-radius:10px;padding:11px 18px;font:600 15px system-ui,sans-serif;pointer-events:none;max-width:90vw';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 6000); }; document.body ? k() : addEventListener('DOMContentLoaded', k); }
+
+  /* ---------- ödül kodu ---------- */
+  // büyük/küçük harf, boşluk, tire ve Türkçe harf farkı önemsiz: "bayram-ödülü" = "BAYRAMODULU"
+  const kodSade = t => String(t || '').toLocaleUpperCase('tr').normalize('NFD').replace(/[^A-Z0-9]/g, '').slice(0, 32);
+  const kodId = (oyun, kod) => oyun + '__' + kodSade(kod);
+  async function kodKullan(oyun, metin){
+    const hata = mesaj => ({tamam: false, mesaj}), id = kodId(oyun, metin);
+    if(!BIRIM(oyun)) return hata('Bu oyunda ödül kodu kullanılamıyor.');
+    if(kodSade(metin).length < 4) return hata('Kodu eksiksiz yaz.');
+    if(!bulut.uid) return hata('Kod kullanmak için önce oyun listesinden Google ile giriş yap.');
+    if(navigator.onLine === false) return hata('İnternet bağlantısı yok. Bağlanınca yeniden dene.');
+    try{
+      await baslat();
+      const kr = db.collection('kodlar').doc(id), br = belge().collection('kodlar').doc(id);
+      const k = await db.runTransaction(async tx => {
+        const a = await tx.get(kr), b = await tx.get(br);
+        if(b.exists) throw {soyle: 'Bu kodu daha önce kullandın.'};
+        if(!a.exists) throw {soyle: 'Kod geçersiz ya da bu oyuna ait değil.'};
+        const v = a.data();
+        if(!v.aktif) throw {soyle: 'Bu kod artık kullanılmıyor.'};
+        if(v.son && v.son.toMillis() <= Date.now()) throw {soyle: 'Bu kodun süresi dolmuş.'};
+        if(v.sinir && v.kullanim >= v.sinir) throw {soyle: 'Bu kodun kullanım hakkı bitmiş.'};
+        tx.set(br, {oyun, miktar: v.miktar, not: v.not, alindi: false, cihaz: cihaz(), tarih: firebase.firestore.FieldValue.serverTimestamp()});
+        tx.update(kr, {kullanim: v.kullanim + 1});
+        return v;
+      });
+      if(HAK[oyun]) await odulAl({}).catch(() => {});
+      return {tamam: true, miktar: k.miktar, birim: BIRIM(oyun), hak: !!HAK[oyun], mesaj: `${sayi(k.miktar)} ${BIRIM(oyun)} kazandın!`};
+    }catch(e){
+      if(e && e.soyle) return hata(e.soyle);
+      return hata(e && e.code === 'permission-denied' ? 'Kod şu an kullanılamıyor.' : 'Bağlantı kurulamadı. Kodu yeniden dene.');
+    }
+  }
+  // oyunların "Ödül kodu" düğmesi bunu çağırır. Pencere kapanınca biter.
+  function kodGir(oyun = SAYFA){
+    if(document.getElementById('hesapKod')) return Promise.resolve();
+    if(document.pointerLockElement) document.exitPointerLock();
+    const p = document.createElement('dialog'); p.id = 'hesapKod'; p.setAttribute('aria-labelledby', 'hkB');
+    p.innerHTML = `<style>#hesapKod{box-sizing:border-box;width:min(400px,94vw);max-height:94vh;overflow:auto;margin:auto;padding:18px;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:14px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;user-select:text;touch-action:auto}#hesapKod::backdrop{background:rgba(0,0,0,.65)}
+#hesapKod h2{margin:0 0 4px;font-size:19px;color:inherit}#hesapKod p{margin:0 0 12px;color:#8b949e}#hesapKod input{box-sizing:border-box;width:100%;font:600 18px system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#e6edf3;background:#0d1117;border:1px solid #30363d;border-radius:9px;padding:11px;margin:0}
+#hesapKod #hkM{min-height:22px;margin:10px 0;font-weight:600;color:#f0605a}#hesapKod #hkM.ok{color:#7bd651}#hesapKod .s{display:flex;gap:10px}#hesapKod button{flex:1;min-height:46px;margin:0;font:600 15px system-ui,sans-serif;color:#e6edf3;background:#1f262e;border:1px solid #30363d;border-radius:9px;cursor:pointer}#hesapKod button.a{background:#1d3a1f;border-color:#2f6b34}#hesapKod button:disabled{opacity:.5}#hesapKod [hidden]{display:none!important}</style>
+<form><h2 id="hkB">Ödül kodu</h2><p>${AD_(oyun)} · her kod bir kez kullanılır</p><input id="hkK" aria-label="Ödül kodu" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="KODU YAZ"><div id="hkM" role="status"></div><div class="s"><button type="button" id="hkX">Kapat</button><button class="a" id="hkT">Kullan</button></div></form>`;
+    document.body.appendChild(p);
+    const $ = i => p.querySelector('#' + i); let yenile = false;
+    const yaz = (t, ok) => { $('hkM').textContent = t; $('hkM').className = ok ? 'ok' : ''; };
+    for(const t of ['keydown', 'keyup', 'keypress', 'mousedown', 'mouseup', 'click', 'wheel', 'pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend']) p.addEventListener(t, e => e.stopPropagation());   // oyun tuşları ve dokunuşları duymasın
+    if(!bulut.uid){ $('hkK').hidden = true; yaz('Kod kullanmak için oyun listesinden Google ile giriş yap.'); $('hkT').textContent = 'Oyun listesi'; }
+    p.querySelector('form').onsubmit = async e => {
+      e.preventDefault();
+      if(yenile) return location.reload();
+      if($('hkK').hidden) return void(location.href = KOK);
+      $('hkT').disabled = true; yaz('Kontrol ediliyor…', true);
+      const s = await kodKullan(oyun, $('hkK').value); $('hkT').disabled = false;
+      if(!s.tamam){ yaz(s.mesaj); $('hkK').select(); return; }
+      $('hkK').value = '';
+      if(s.hak) return yaz(s.mesaj + ' Sonraki oyununda kullanılacak.', true);
+      yenile = true; $('hkK').hidden = true; $('hkT').textContent = 'Yenile ve al'; $('hkX').textContent = 'Sonra';
+      yaz(s.mesaj + ' Oyun yenilenince eklenir. “Sonra” dersen oyunu bir sonraki açışında eklenir. Oyun başka sekmede de açıksa onu kapat.', true);
+    };
+    return new Promise(bit => { $('hkX').onclick = () => p.close(); p.addEventListener('close', () => { p.remove(); bit(); }); p.showModal(); ($('hkK').hidden ? $('hkT') : $('hkK')).focus(); });
   }
   // yereldeki, buluttakinden yeni kayıtları gönderir
   async function gonder(hemen){
@@ -149,8 +242,10 @@ const HESAP = (() => {
     bildir();
   }
 
-  let hazirla;
-  const ready = new Promise(r => { hazirla = r; });
+  let hazirla, hazirOldu = false;
+  const ready = new Promise(r => { hazirla = () => { if(hazirOldu) return; hazirOldu = true;
+    if(SAYFA) try{ navigator.locks.request(KILIT + SAYFA, {mode: 'shared'}, () => new Promise(() => {})).catch(() => {}); }catch(e){}
+    r(); }; });
   async function ac(){
     damgala();
     if(!FIREBASE || oku_(BAGLI) !== '1') return hazirla();       // giriş yapılmamış: bulutu hiç yükleme
@@ -190,9 +285,9 @@ const HESAP = (() => {
 
   const yok = async () => 'Bu sürümde üyelik yok.';
   return {ukey, register: yok, login: yok, current: () => AD, logout(){}, ready, esitle: () => gonder(true),
-    disaAktar, oku, geriYukle,
+    disaAktar, oku, geriYukle, kodGir, hak, hakAl,
     bulut: {durum: () => bulut, dinle: f => { dinleyen.add(f); f(bulut); }, girisGoogle, cikis,
-      baglanti: async () => { await baslat(); return {db, auth}; }, PARA, GORUNEN,
+      baglanti: async () => { await baslat(); return {db, auth}; }, PARA, HAK, GORUNEN, kodSade, kodId,
       // yönetici kim olduğu sitede yazmaz: yalnızca Firestore kuralları bilir; listeyi okuyabilen yöneticidir
       yoneticiMi: () => yon || (yon = !bulut.uid ? Promise.resolve(false) : db.collection('oyuncular').limit(1).get().then(() => true, () => false))}};
 })();
