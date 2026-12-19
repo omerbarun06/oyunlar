@@ -30,6 +30,7 @@ header p{margin:0;color:var(--mut);font-size:15px}
 .lives{display:flex;gap:5px}
 .lives i{width:12px;height:12px;border-radius:3px;background:var(--acc);transform:rotate(45deg);transition:background .8s}
 .lives i.off{background:#ffffff1f}
+.lives em{font:700 14px/12px "Chakra Petch",sans-serif;color:var(--ink);white-space:nowrap}
 .screen{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:80/56;max-height:calc(100vh - 210px);margin:0 auto}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#05040acc;backdrop-filter:blur(2px)}
@@ -39,6 +40,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .ov small{display:block;color:var(--mut);font-size:14px;margin-top:10px}
 button{font:600 17px "Chakra Petch",sans-serif;min-height:44px;padding:0 26px;border:0;border-radius:10px;background:var(--acc);color:#0b0a12;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#oB2{background:#ffffff1c;color:var(--ink);margin-left:10px}
+#oE{color:var(--acc);font-size:15px;margin:12px auto 0}
+[hidden]{display:none!important}
 .keys{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:12px;color:var(--mut);font-size:14px}
 kbd{font:600 13px "Chakra Petch",sans-serif;background:#ffffff14;border:1px solid #ffffff26;border-bottom-width:3px;border-radius:5px;padding:1px 7px;color:var(--ink)}
 @media(max-width:600px){h1{font-size:32px}.hud{grid-template-columns:repeat(4,auto);gap:8px}.hud .prog{grid-column:1/-1;order:9}}
@@ -60,7 +64,7 @@ kbd{font:600 13px "Chakra Petch",sans-serif;background:#ffffff14;border:1px soli
  header,.dipucu{display:none} .wrap{max-width:none;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
  .case{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;background:none;box-shadow:none}
  .hud{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:76px;flex:none;padding:0;font-size:13px} .hud>div{text-align:left!important;width:100%} .hud span{font-size:12px;line-height:1.25} .hud b{font-size:17px} #hScore,#hBest{font-size:15px!important}
- .hud .prog{order:0;grid-column:auto} .lives{gap:4px;padding:3px} .lives i{width:9px;height:9px}
+ .hud .prog{order:0;grid-column:auto} .lives{gap:4px;padding:3px} .lives i{width:9px;height:9px} .lives{flex-wrap:wrap} .lives em{flex-basis:100%;margin-top:3px}
  .screen{flex:none;margin:0;width:min(calc(100vw - 154px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100vh - 8px - env(safe-area-inset-bottom))*80/56));width:min(calc(100vw - 154px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - 8px - env(safe-area-inset-bottom))*80/56))}
  .dtus{position:static;flex-direction:column;width:48px;flex:none} .dtus button{min-width:48px;padding:0}
 }
@@ -80,7 +84,7 @@ kbd{font:600 13px "Chakra Petch",sans-serif;background:#ffffff14;border:1px soli
     </div>
     <div class="screen" id="screen">
       <canvas id="cv"></canvas>
-      <div class="ov" id="ov"><div><h2 id="oT">Kuşat</h2><p id="oP"></p><button id="oB">Başla</button><small id="oS"></small></div></div>
+      <div class="ov" id="ov"><div><h2 id="oT">Kuşat</h2><p id="oP"></p><button id="oB">Başla</button><button id="oB2" hidden>Ödül kodu</button><p id="oE" hidden></p><small id="oS"></small></div></div>
     </div>
     <div class="dtus"><button id="dP" aria-label="Duraklat">❚❚</button><button id="dM" aria-label="Ses">🔊</button></div>
     <div class="keys"><span><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> veya <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hareket</span><span><kbd>P</kbd> duraklat</span><span><kbd>M</kbd> ses</span><span><kbd>Enter</kbd> başla</span></div>
@@ -88,6 +92,7 @@ kbd{font:600 13px "Chakra Petch",sans-serif;background:#ffffff14;border:1px soli
   <p class="dipucu">Parmağını ekranın herhangi bir yerinde gitmek istediğin yöne sürükle. Çizgi çekerken bıraksan da ilerlersin.</p>
 </div>
 <div id="cubuk" hidden><i></i></div>
+<script src="../hesap.js"></script>
 <script>
 {
 const W=80,H=56,C=10,TARGET=75,STEP=4;
@@ -126,7 +131,10 @@ function makeDeco(t){
 
 // ---- Durum ----
 let state='title',level=1,lives=3,score=0,best=0,frame=0,freeze=0,muted=false;
-try{best=+localStorage.getItem('kusat-best')||0}catch(e){}
+// Ek can (ödül): canlar bitince sırayla devreye girer. İlk ek canla birlikte rekor o ana kadarki puanda kalır (ekli).
+let ek=0,ekli=false,yeni=false;
+const HES=typeof HESAP==='undefined'?null:HESAP,ekVar=()=>HES&&HES.hak?HES.hak('kusat'):0;
+function rekorOku(){try{best=Math.max(best,+localStorage.getItem('kusat-best')||0)}catch(e){}}
 const P={x:W>>1,y:0,dx:0,dy:0};
 let trail=[],seas=[],hunters=[],pct=0;
 
@@ -250,6 +258,7 @@ function beep(f,d=.08,type='square',v=.05){
 const DIRS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]};
 let held=[],queued=null;
 addEventListener('keydown',e=>{
+  if(e.target===$('oB2')&&(e.code==='Enter'||e.code==='Space'))return; // düğme kendi işini yapsın
   if(DIRS[e.code]){e.preventDefault();if(!held.includes(e.code))held.push(e.code);queued=e.code;return;}
   if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(state!=='play')go();}
   else if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause')go();}
@@ -258,6 +267,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{held=held.filter(k=>k!==e.code);});
 addEventListener('blur',()=>{held=[];if(state==='play')pause();});
 $('oB').addEventListener('click',go);
+$('oB2').addEventListener('click',()=>{HES.kodGir('kusat').then(odulYaz);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause();});
 addEventListener('gesturestart',e=>e.preventDefault());
 function sesDegis(){muted=!muted;$('dM').textContent=muted?'🔇':'🔊';}
@@ -343,6 +353,7 @@ function update(){
 function die(){
   if(freeze>0)return;
   lives--;beep(160,.35,'sawtooth',.07);
+  if(lives<=0&&ek>0){saveBest();ekli=true;ek--;lives=1;}
   for(const i of trail)grid[i]=0;trail=[];renderLayer();
   resetPlayer();held=[];queued=null;if(cub)cubukBirak();freeze=50;hud();
   // av yaratıklarını başlangıç noktasından uzaklaştır
@@ -350,10 +361,18 @@ function die(){
 }
 
 // ---- Ekranlar ----
-function overlay(t,p,b,s=''){if(cub)cubukBirak();if(DOK()&&/Enter|Boşluk/.test(s))s='';$('oT').textContent=t;$('oP').textContent=p;$('oB').textContent=b;$('oS').textContent=s;$('ov').hidden=false;$('oB').focus();}
+function overlay(t,p,b,s=''){if(cub)cubukBirak();if(DOK()&&/Enter|Boşluk/.test(s))s='';$('oT').textContent=t;$('oP').textContent=p;$('oB').textContent=b;$('oS').textContent=s;$('ov').hidden=false;odulYaz();$('oB').focus();}
+// "Ödül kodu" yalnızca oyun sürmezken görünür: giriş yapmamış oyuncu oradan listeye gidebilir
+function odulYaz(){
+  const menu=state==='title'||state==='over',n=menu||(state==='intro'&&yeni)?ekVar():0;
+  $('oB2').hidden=!(menu&&HES&&HES.kodGir);
+  $('oE').hidden=!n;$('oE').textContent=n?`🎁 ${n.toLocaleString('tr')} ek can ${menu?'yeni oyununda':'bu oyunda'} seninle. Canların bitince devreye girer; rekorun o ana kadarki puanla yazılır.`:'';
+}
 function go(){
-  if(state==='title'||state==='over'){level=1;lives=3;score=0;setupLevel();showIntro();return;}
-  if(state==='intro'||state==='pause'){state='play';$('ov').hidden=true;return;}
+  if(state==='title'||state==='over'){level=1;lives=3;score=0;ek=0;ekli=false;yeni=true;setupLevel();showIntro();return;}
+  if(state==='intro'||state==='pause'){
+    if(yeni){yeni=false;if(HES&&HES.hakAl)ek=HES.hakAl('kusat');hud();} // ödül ancak oyun gerçekten başlarken harcanır
+    state='play';$('ov').hidden=true;return;}
   if(state==='clear'){level++;setupLevel();showIntro();}
 }
 function showIntro(){state='intro';overlay(`Bölüm ${level}: ${th.name}`,th.intro+(hunters.length?` Kapalı alanda ${hunters.length} avcı dolaşıyor.`:''),'Oyna','Enter ile başla');}
@@ -365,13 +384,13 @@ function levelClear(){
   const next=THEMES[level%THEMES.length].name;
   overlay('Bölüm geçildi!',`Alanın %${pct.toFixed(1)} kadarını kapattın. Bonus ${bonus} puan, bir can hediye. Sıradaki dünya: ${next}.`,'Sonraki bölüm');
 }
-function gameOver(){state='over';saveBest();overlay('Oyun bitti',`Bölüm ${level}'e kadar geldin, ${score} puan topladın.`,'Tekrar oyna',score>=best&&score>0?'Yeni rekor!':`Rekor: ${best}`);}
-function saveBest(){if(score>best){best=score;try{localStorage.setItem('kusat-best',best)}catch(e){}}hud();}
+function gameOver(){state='over';saveBest();overlay('Oyun bitti',`Bölüm ${level}'e kadar geldin, ${score} puan topladın.`,'Tekrar oyna',ekli?`Rekor: ${best} · Ek canla toplanan puan rekora sayılmaz.`:score>=best&&score>0?'Yeni rekor!':`Rekor: ${best}`);}
+function saveBest(){rekorOku();if(!ekli&&score>best){best=score;try{localStorage.setItem('kusat-best',best)}catch(e){}}hud();}
 function hud(){
   $('hLvl').textContent=level;$('hTheme').textContent=th.name;$('hPct').textContent=pct.toFixed(1)+'%';
   $('hBar').style.width=Math.min(pct/TARGET*75,100)+'%';
-  $('hScore').textContent=score;$('hBest').textContent=Math.max(best,score);
-  $('hLives').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<lives?'':'off'}"></i>`).join('');
+  $('hScore').textContent=score;$('hBest').textContent=ekli?best:Math.max(best,score);
+  $('hLives').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<lives?'':'off'}"></i>`).join('')+(ek?`<em>${ek>999?'999+':'+'+ek}</em>`:'');
 }
 
 // ---- Döngü ----
@@ -386,6 +405,7 @@ function loop(t){
   if(freeze>0){ctx.fillStyle=`rgba(255,40,40,${freeze/50*.35})`;ctx.fillRect(0,0,cv.width,cv.height);}
   requestAnimationFrame(loop);
 }
+if(HES){HES.ready.then(()=>{rekorOku();hud();odulYaz();});if(HES.bulut&&HES.bulut.dinle)HES.bulut.dinle(()=>{rekorOku();hud();odulYaz();});}else rekorOku();
 setupLevel();
 overlay('Kuşat','Kenardan boş alana çıkıp çizgi çek, tekrar kenara dön: yaratığın olmadığı taraf senin olur. Çizgin tamamlanmadan bir yaratık ona değerse can gider. Her bölümde dünya değişir: uzay, deniz altı, fabrika.'+(DOK()?' Yön vermek için parmağını ekranın herhangi bir yerinde sürükle.':''),'Başla','Enter ya da Boşluk');
 requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop);});
