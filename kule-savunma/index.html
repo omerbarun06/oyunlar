@@ -205,7 +205,7 @@
 
 <div id="menu" class="overlay hide">
   <div class="card">
-    <div class="userbar"><a class="lnk" href="../">← Oyun listesi</a><span class="sp"></span>👤 <b id="uName"></b><button id="bLogout">Çıkış yap</button></div>
+    <div class="userbar"><a class="lnk" href="../">← Oyun listesi</a><span class="sp"></span><button id="bKod" style="display:none">🎁 Ödül kodu</button>👤 <b id="uName"></b><button id="bLogout">Çıkış yap</button></div>
     <h1>Kule Savunma: Kül Ordusu</h1>
     <p class="sub">Kül Lordu'nun ordusu Yeşilvadi'ye yürüyor. Yolu 30 bölüm boyunca tut, kaleleri koru, yıldızları topla.</p>
     <div id="contBox"></div>
@@ -1062,6 +1062,9 @@ function openMenu(tab){
       cb.appendChild(d);
       if(G&&G.inWave&&!G.over){ const n=document.createElement('p'); n.className='sub'; n.style.margin='-6px 0 12px'; n.textContent='Not: "Devam et" son tamamlanan dalgadan yükler; şu anki dalgada yaptıkların kaydedilmedi. Kaldığın yerden sürdürmek için "Oyuna dön".'; cb.appendChild(n); }
     } }
+  // ödül, sayfa yenilenince eklenir: dalga sürerken kapalı, yoksa o dalga baştan oynanır
+  const kod=$('bKod'), dalgada=!!(G&&G.inWave&&!G.over);
+  kod.style.display=HESAP.kodGir?'':'none'; kod.disabled=dalgada; kod.textContent=dalgada?'🎁 Ödül kodu (dalga bitince)':'🎁 Ödül kodu';
   $('tStars').textContent=`${totalStars()}/${MAX_STARS} ★`;
   renderSefer(); renderBonus(); renderFree(); renderMeta();
   setTab(tab||TAB);
@@ -1188,6 +1191,11 @@ async function authSubmit(fn){
 }
 $('authForm').addEventListener('submit',e=>{ e.preventDefault(); authSubmit(HESAP.login); });
 $('bReg').onclick=()=>authSubmit(HESAP.register);
+$('bKod').onclick=()=>{
+  // ödül yalnızca var olan kayda eklenir: hiç oynamamış oyuncuya boş kayıt açılır (bulutta kaydı olmadığı kesinse)
+  if(localStorage.getItem(saveKey())==null&&HESAP.bulut&&HESAP.bulut.durum().durum==='esit') writeStore();
+  HESAP.kodGir('kuleSavunma');
+};
 $('bLogout').onclick=()=>{ HESAP.logout(); showAuth(); };
 
 // yönetim panelinden (başka sekme) yıldız/altın değişirse açık oyuna yansıt: yalnızca farkı uygula
