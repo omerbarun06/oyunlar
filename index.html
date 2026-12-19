@@ -157,6 +157,7 @@ HESAP.bulut.dinle(b => {
   $('bulut').innerHTML = b.uid ? `👤 <b></b> · ${d}` : b.durum === 'hata' ? d : '';
   if(b.uid) $('bulut').querySelector('b').textContent = b.ad;
   if(b.odul){ mesaj('🎁 Ödül geldi: ' + b.odul.map(r => `${r.oyunAd} ${+r.miktar > 0 ? '+' : ''}${(+r.miktar).toLocaleString('tr')} ${r.birim}` + (r.not ? ` (${r.not})` : '')).join(', ')); b.odul = null; }
+  if(b.bekleyen){ mesaj('🎁 Ödülün var: ' + b.bekleyen.join(', ') + '. Oyunu açınca eklenir.'); b.bekleyen = null; }
   if(!b.uid) $('yonet').classList.add('hide'); else HESAP.bulut.yoneticiMi().then(y => $('yonet').classList.toggle('hide', !y));
   $('alt').textContent = b.uid ? 'Kayıtların hesabına da yazılıyor: başka cihazda aynı hesapla girip kaldığın yerden devam edebilirsin.'
     : var_ ? 'İlerlemen bu tarayıcıda saklanır. Başka cihazda devam etmek için Google ile giriş yap.' : 'İlerlemen bu tarayıcıda saklanır. Tarayıcı verilerini silersen kaybolur; ara sıra kaydını dışa aktar.';

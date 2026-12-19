@@ -82,7 +82,15 @@ const HESAP = (() => {
   const cihaz = () => { let c = oku_('oyunlar-cihaz'); if(!c){ c = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); yaz_('oyunlar-cihaz', c); } return c; };
   // açık bir oyun, bellekteki eski kaydı sonradan yazıp ödülü ezer: açık oyunların ödülü bir sonraki açılışa kalır
   async function acikOyunlar(){ const a = new Set(); if(hazirOldu && SAYFA) a.add(SAYFA);
-    try{ for(const l of (await navigator.locks.query()).held) if(l.name.startsWith(KILIT)) a.add(l.name.slice(KILIT.length)); }catch(e){} return a; }
+    try{ const adlar = new Set((await navigator.locks.query()).held.map(l => l.name).filter(n => n.startsWith(KILIT)));
+      await Promise.all([...adlar].map(async n => { if(!await bosta(n)) a.add(n.slice(KILIT.length)); })); }catch(e){} return a; }
+  // Kapanmış oyunun sayfasını tarayıcı geri tuşu için bellekte, kilidiyle birlikte tutabilir. Kilit istenince o sayfa bırakılır
+  // ve kilit hemen gelir; gerçekten açık oyunun kilidi ise gelmez.
+  const bosta = ad => navigator.locks.request(ad, {signal: AbortSignal.timeout(500)}, () => true).catch(() => false);
+  // bu cihazdaki kaydın içinde olan ödüllerin kimlikleri (oyun -> liste)
+  const DAHIL = 'oyunlar-odul-dahil', dahiller = () => { const d = parse(oku_(DAHIL)); return nesne(d) ? d : {}; };
+  const dahil = o => { const l = dahiller()[o]; return Array.isArray(l) ? l : []; };
+  const dahilYaz = (o, l) => yaz_(DAHIL, JSON.stringify({...dahiller(), [o]: [...new Set(l)]}));
   const alanAl = (o, y) => y.split('.').reduce((a, k) => a && a[k], o);
   const alanYaz = (o, y, v) => { const k = y.split('.'), s = k.pop(); let a = o; for(const x of k){ if(!nesne(a[x])) a[x] = {}; a = a[x]; } a[s] = v; };
   let son = {};                                   // en son görülen yerel metinler
@@ -122,12 +130,16 @@ const HESAP = (() => {
       let bulutSec = true;
       if(cakisan.length && sor) bulutSec = confirm('Bu cihazda da, hesabında da kayıt var: ' + cakisan.map(o => GORUNEN[o] || o).join(', ') +
         '.\n\nTamam: hesabındaki kayıtla devam et.\nİptal: bu cihazdakiyle devam et.\n\nSeçilmeyen kayıt silinmez, bu tarayıcıda yedek olarak saklanır.');
+      const acik = await acikOyunlar();
       for(const o of ADLAR){
         const c = b[o], yer = ham(o);
+        if(nesne(c) && c.v === yer && Array.isArray(c.od)) dahilYaz(o, [...dahil(o), ...c.od]);
         if(o === 'kusat'){ const n = Math.max(+yer || 0, nesne(c) ? +c.v || 0 : 0); if(n > (+yer || 0)) yaz_(KUSAT, n); continue; }   // rekor: büyük olan
         if(!nesne(c) || typeof c.v !== 'string' || c.v === yer) continue;
         const ilk = cakisan.includes(o), al = ilk ? bulutSec : !yer || (+c.t || 0) > (+z[o] || 0);
-        if(al && nesne(parse(c.v))){ if(yer) yedek[o] = yer; yaz_(anahtar(o), c.v); z[o] = +c.t || Date.now(); }
+        // oyun açıksa bellekteki kaydı nasılsa üstüne yazar: buluttaki yedeğe konur
+        if(al && yer && (acik.has(o) || (hazirOldu && o === SAYFA))) yedek[o + ':bulut'] = c.v;
+        else if(al && nesne(parse(c.v))){ if(yer) yedek[o] = yer; yaz_(anahtar(o), c.v); dahilYaz(o, Array.isArray(c.od) ? c.od : []); z[o] = +c.t || Date.now(); }
         else if(ilk && yer) yedek[o + ':bulut'] = c.v;
       }
       for(const o of ADLAR) z[o + ':bulut'] = 1;
@@ -136,37 +148,50 @@ const HESAP = (() => {
       bulutVeri = b; await odulAl(d); await gonder(true);
     }catch(e){ bulut.durum = 'hata'; bulut.hata = e && e.code === 'permission-denied' ? 'Bulut erişimi reddedildi.' : 'Bulutla bağlantı kurulamadı.'; bildir(); }
   }
-  // Yöneticinin verdiği ödülleri (oduller) ve kullanılan ödül kodlarını (kodlar alt koleksiyonu) bir kez uygular.
-  // "Alındı" bilgisi tek işlemde yazılır: iki cihaz aynı anda açılsa da ödül yalnızca birine eklenir.
-  // Oyunun kaydı bu cihazda yoksa ya da oyun açıksa ödül bekler.
+  // Yöneticinin verdiği ödülleri (oduller) ve kullanılan ödül kodlarını (kodlar alt koleksiyonu) uygular.
+  // Parası olan oyunlarda ödül yalnızca o oyunun kendi sayfasında, oyun kaydı okumadan önce eklenir: açık oyun eski kaydı
+  // üstüne yazamaz. Her kaydın içindeki ödüller DAHIL listesinde, buluta da kayıtla birlikte (od) gider. Buluttaki kayıt başka
+  // bir cihazın ödülsüz eski kaydıyla değişirse eksik ödül sonraki açılışta yeniden eklenir; listede olan ikinci kez eklenmez.
+  // alinan: kimlik = alındı; '+kimlik' = bu düzende alındı. '+' olmadan alınmış eski ödüller bitmiş sayılır.
   async function odulAl(d){
-    const acik = await acikOyunlar(), veri = {ad: bulut.ad, eposta: bulut.eposta};
-    const uygun = r => { const p = nesne(r) && para(r.oyun); return nesne(r) && Number.isFinite(+r.miktar) && !!(HAK[r.oyun] || (p && !acik.has(p[0]) && nesne(parse(ham(p[0]))))); };
-    let kodlar = [];
-    try{ kodlar = (await belge().collection('kodlar').where('alindi', '==', false).get()).docs.filter(k => { const v = k.data();
-      // ödülü kodun girildiği cihaz alır; orası bir gün içinde almazsa başka cihaz alabilir
-      return uygun(v) && (v.cihaz === cihaz() || !v.tarih || Date.now() - v.tarih.toMillis() > 864e5); }); }catch(e){}
-    const oduller = (Array.isArray(d.oduller) ? d.oduller : []).filter(r => uygun(r) && r.id && !(Array.isArray(d.alinan) ? d.alinan : []).includes(r.id));
+    const al = new Set(Array.isArray(d.alinan) ? d.alinan : []), oduller = (Array.isArray(d.oduller) ? d.oduller : []).filter(r => nesne(r) && r.id && Number.isFinite(+r.miktar));
+    let kodlar = []; try{ kodlar = (await belge().collection('kodlar').get()).docs.filter(k => Number.isFinite(+k.data().miktar)); }catch(e){}
+    await hakOdul(oduller.filter(r => HAK[r.oyun] && !al.has(r.id)), kodlar.filter(k => { const v = k.data();
+      // hak bu cihazda birikir: kodun girildiği cihaz alır; orası bir gün içinde almazsa başka cihaz alabilir
+      return HAK[v.oyun] && v.alindi === false && (v.cihaz === cihaz() || !v.tarih || Date.now() - v.tarih.toMillis() > 864e5); }));
+    const tum = [...oduller.map(r => ({r, im: r.id, alindi: al.has(r.id)})), ...kodlar.map(k => ({r: k.data(), im: 'kod:' + k.id, ref: k.ref, alindi: k.data().alindi === true}))]
+      .filter(x => para(x.r.oyun) && (!x.alindi || al.has('+' + x.im)));
+    const oy = x => para(x.r.oyun)[0], eksik = tum.filter(x => !dahil(oy(x)).includes(x.im) && nesne(parse(ham(oy(x)))));
+    const acik = await acikOyunlar(), bu = eksik.filter(x => oy(x) === SAYFA);   // buradan kayda yazılana kadar bekleme (await) yok
+    if(bu.length && !hazirOldu && !acik.has(SAYFA)){
+      const k = parse(ham(SAYFA));
+      for(const x of bu){ const y = para(x.r.oyun)[1]; alanYaz(k, y, Math.max(0, (+alanAl(k, y) || 0) + +x.r.miktar)); }
+      if(yaz_(anahtar(SAYFA), JSON.stringify(k))){ dahilYaz(SAYFA, [...dahil(SAYFA), ...bu.map(x => x.im)]); geldi(bu.map(x => x.r));
+        duyur(bu.map(({r}) => `🎁 ${+r.miktar > 0 ? '+' : ''}${sayi(r.miktar)} ${para(r.oyun)[2]} eklendi` + (r.not ? ' · ' + r.not : '')).join('\n')); }
+    } else if(bu.length) duyur('🎁 Ödülün geldi. Oyunu yenileyince eklenecek.');
+    else if(!SAYFA && eksik.length){ bulut.bekleyen = [...new Set(eksik.map(x => AD_(oy(x))))]; bildir(); }
+    // kayda eklendikten sonra "alındı" yazılır; burada kesilirse sonraki açılışta yalnızca bu adım tamamlanır
+    const biten = tum.filter(x => dahil(oy(x)).includes(x.im) && (!x.alindi || !al.has('+' + x.im))), veri = {ad: bulut.ad, eposta: bulut.eposta};
+    if(biten.length) veri.alinan = firebase.firestore.FieldValue.arrayUnion(...biten.flatMap(x => x.ref ? ['+' + x.im] : [x.im, '+' + x.im]));
+    await belge().set(veri, {merge: true});
+    for(const x of biten) if(x.ref && !x.alindi) await x.ref.update({alindi: true});
+  }
+  // Kuşat ve Takım Savaşı: ödül bu cihazda birikir. "Alındı" tek işlemde yazılır: iki cihaz aynı anda açılsa da yalnızca biri alır.
+  async function hakOdul(oduller, kodlar){
+    if(!oduller.length && !kodlar.length) return;
     let yeni = [];
-    if(!oduller.length && !kodlar.length) await belge().set(veri, {merge: true});
-    else await db.runTransaction(async tx => {
+    await db.runTransaction(async tx => {
       const p = await tx.get(belge()), al = new Set((p.exists && p.data().alinan) || []), ks = [];
       for(const k of kodlar){ const x = await tx.get(k.ref); if(x.exists && x.data().alindi === false) ks.push(x); }
       const os = oduller.filter(r => !al.has(r.id));
       yeni = [...os, ...ks.map(x => x.data())];
-      tx.set(belge(), os.length ? {...veri, alinan: firebase.firestore.FieldValue.arrayUnion(...os.map(r => r.id))} : veri, {merge: true});
+      if(os.length) tx.set(belge(), {alinan: firebase.firestore.FieldValue.arrayUnion(...os.map(r => r.id))}, {merge: true});
       for(const x of ks) tx.update(x.ref, {alindi: true});
     });
-    for(const r of yeni){
-      if(HAK[r.oyun]){ const h = haklar(); h[r.oyun] = Math.max(0, hak(r.oyun) + +r.miktar); yaz_(HAKLAR, JSON.stringify(h)); continue; }
-      const [o, y] = para(r.oyun), k = parse(ham(o));
-      alanYaz(k, y, Math.max(0, (+alanAl(k, y) || 0) + +r.miktar)); yaz_(anahtar(o), JSON.stringify(k));
-    }
-    if(!yeni.length) return;
-    damgala(); bulut.odul = yeni.map(r => { const p = para(r.oyun); return {...r, oyunAd: AD_(p ? p[0] : r.oyun), birim: p ? p[2] : HAK[r.oyun]}; }); bildir();
-    const bu = SAYFA ? yeni.filter(r => !HAK[r.oyun] && para(r.oyun)[0] === SAYFA) : [];
-    if(bu.length) duyur(bu.map(r => `🎁 ${+r.miktar > 0 ? '+' : ''}${sayi(r.miktar)} ${para(r.oyun)[2]} eklendi` + (r.not ? ' · ' + r.not : '')).join('\n'));
+    for(const r of yeni){ const h = haklar(); h[r.oyun] = Math.max(0, hak(r.oyun) + +r.miktar); yaz_(HAKLAR, JSON.stringify(h)); }
+    if(yeni.length) geldi(yeni);
   }
+  function geldi(l){ damgala(); bulut.odul = [...(bulut.odul || []), ...l.map(r => { const p = para(r.oyun); return {...r, oyunAd: AD_(p ? p[0] : r.oyun), birim: p ? p[2] : HAK[r.oyun]}; })]; bildir(); }
   const sayi = v => Math.floor(+v || 0).toLocaleString('tr');
   const AD_ = o => o === 'takimSavasi' ? 'Takım Savaşı' : GORUNEN[o] || o;
   function duyur(t){ const k = () => { const e = document.createElement('div'); e.setAttribute('role', 'status'); e.textContent = t;
@@ -239,7 +264,7 @@ const HESAP = (() => {
     if(!bulut.uid || !db) return;
     if(!hemen){ clearTimeout(gonderT); gonderT = setTimeout(() => gonder(true), 2500); return; }
     const z = zaman(), b = bulutVeri || {}, yeni = {};
-    for(const o of ADLAR){ const v = ham(o); if(v != null && (!b[o] || b[o].v !== v) && (+z[o] || 0) >= (+(b[o] && b[o].t) || 0)) yeni[o] = {v, t: +z[o] || Date.now()}; }
+    for(const o of ADLAR){ const v = ham(o); if(v != null && (!b[o] || b[o].v !== v) && (+z[o] || 0) >= (+(b[o] && b[o].t) || 0)) yeni[o] = {v, t: +z[o] || Date.now(), od: dahil(o)}; }
     if(!Object.keys(yeni).length){ bulut.durum = 'esit'; bildir(); return; }
     bulut.durum = 'esitleniyor'; bildir();
     try{ await belge().set({kayit: yeni, guncel: firebase.firestore.FieldValue.serverTimestamp()}, {merge: true}); bulutVeri = {...b, ...yeni}; bulut.durum = 'esit'; }
