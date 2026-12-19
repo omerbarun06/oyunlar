@@ -178,6 +178,7 @@ const HESAP = (() => {
     if(!BIRIM(oyun)) return hata('Bu oyunda ödül kodu kullanılamıyor.');
     if(kodSade(metin).length < 4) return hata('Kodu eksiksiz yaz.');
     if(!bulut.uid) return hata('Kod kullanmak için önce oyun listesinden Google ile giriş yap.');
+    if(PARA[oyun] && !nesne(parse(ham(oyun)))) return hata('Önce oyunu biraz oyna, sonra kodu gir. Kodun harcanmadı.');   // kayıt yokken ödül eklenecek yer yok
     if(navigator.onLine === false) return hata('İnternet bağlantısı yok. Bağlanınca yeniden dene.');
     try{
       await baslat();
