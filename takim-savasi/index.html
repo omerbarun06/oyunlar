@@ -182,7 +182,7 @@
     </div>
     <div class="set tekSet hide">
       <div><label for="tsSec" style="margin:0 0 3px">Takım boyutu</label><select id="tsSec"></select></div>
-      <div><label for="diffSec" style="margin:0 0 3px">Bot zorluğu</label><select id="diffSec"><option value="0">Kolay</option><option value="1">Normal</option><option value="2">Zor</option></select></div>
+      <div><label for="diffSec" style="margin:0 0 3px">Bot zorluğu</label><select id="diffSec"><option value="0">Kolay</option><option value="1">Normal</option><option value="2">Zor</option><option value="3">Çok zor</option></select></div>
       <div><label style="margin:0 0 3px">Skoru sıfırla</label><button id="bYeni" style="width:100%">Yeni oyun</button></div>
     </div>
     <div class="keys dokuz">
@@ -237,7 +237,7 @@ const ZONE_TR = {head:'kafa', chest:'göğüs', stomach:'karın', arm:'kol', leg
 // ============================================================ ayarlar
 const CFG = (() => { try{ return JSON.parse(localStorage.getItem('takimSavasi.ayar')) || {}; }catch(e){ return {}; } })();
 CFG.sens = CFG.sens || 1.2;
-CFG.ts = CFG.ts || 5; CFG.diff = CFG.diff ?? 1; // yalnızca tek kişilik sürümde kullanılır
+CFG.ts = CFG.ts || 5; CFG.diff = CFG.diff ?? (matchMedia('(pointer:coarse)').matches ? 0 : 1); // yalnızca tek kişilik sürümde kullanılır
 function saveCfg(){ try{ localStorage.setItem('takimSavasi.ayar', JSON.stringify(CFG)); }catch(e){} }
 
 // ============================================================ render
@@ -1015,7 +1015,14 @@ const MOTOR = (() => {
   const ZONE = {head:4, chest:1, arm:1, stomach:1.25, leg:0.75}, DEFSEC = {T:'glock', CT:'usp'};
   const ROUND_TIME = 115, END_TIME = 5, BUY_TIME = 20, MAX_MONEY = 16000, PICK_R = 0.9;
   const NAMES = ['Ahmet', 'Mehmet', 'Ayşe', 'Can', 'Deniz', 'Ece', 'Emre', 'Kaan', 'Mert', 'Selin', 'Burak', 'Zeynep', 'Cem', 'Elif', 'Onur', 'Ceren', 'Tolga', 'Arda'];
-  const DIFF = [[0.55, [0.55, 1.0], 4, 0.08], [0.8, [0.3, 0.6], 7, 0.16], [1.05, [0.15, 0.35], 11, 0.28]]; // isabet çarpanı, tepki, dönüş hızı, kafa oranı
+  // isabet çarpanı, tepki, dönüş hızı, kafa oranı, oyuncuya karşı isabet, oyuncuya aynı anda ateş edebilen bot
+  const DIFF = [[0.4, [1.0, 1.6], 3, 0.03, 0.5, 1], [0.5, [0.8, 1.3], 4, 0.05, 0.65, 1], [0.8, [0.3, 0.6], 7, 0.16, 1, 9], [1.05, [0.15, 0.35], 11, 0.28, 1, 9]];
+  // oyuncuyu daha önce görenler ateş eder, fazlası nişan alıp sırasını bekler
+  function sirasi(b, t, en){
+    if(t !== insan) return true;
+    let n = 0; for(const q of players.values()) if(q.bot && q.alive && q !== b && q.target === insan && (q.react < b.react || (q.react === b.react && q.id < b.id))) n++;
+    return n < en;
+  }
   function calcDamage(w, zone, dist, vic, stab){
     const q = WP[w]; let d = (w === 'knife' ? (stab ? 65 : 20) : q.dmg) * q.rm ** (dist / 12.7) * ZONE[zone], loss = 0;
     if(vic.armor > 0 && zone !== 'leg' && (zone !== 'head' || vic.helmet)){
@@ -1159,7 +1166,7 @@ const MOTOR = (() => {
     vic.hp -= dmg; vic.armor = Math.max(0, vic.armor - loss); const kill = vic.hp <= 0, now = zaman();
     to(att, {k:'hc', d:dmg, z:zone, x:kill ? 1 : 0});
     to(vic, {k:'hurt', f:[att.pos[0], att.pos[2]], hp:Math.max(0, vic.hp), ar:vic.armor, z:zone, d:dmg});
-    if(vic.bot && !kill){ vic.alert = [...att.pos]; vic.alertT = now; if(!vic.target && vic.react > now) vic.react = Math.min(vic.react, now + 0.15); }
+    if(vic.bot && !kill){ vic.alert = [...att.pos]; vic.alertT = now; if(!vic.target && vic.react > now) vic.react = Math.min(vic.react, now + DIFF[diff][1][0] * 0.5); }
     if(kill){
       vic.alive = false;
       const w2 = vic.prim || (vic.sec === 'deagle' ? vic.sec : null); if(w2){ addItem(w2, ...vic.pos); sendItems(); }
@@ -1216,7 +1223,7 @@ const MOTOR = (() => {
       case 'team': setTeam(p, m.t); break;
       case 'killbots': if(!p.alive) killBots(); break;
       case 'ping': to(p, {k:'pong', t:m.t}); break;
-      case 'cfg': teamSize = sinir(Math.trunc(sayi(m.ts)), 1, 8); diff = sinir(Math.trunc(sayi(m.diff)), 0, 2); yolla({k:'cfg', ts:teamSize, diff}); break;
+      case 'cfg': teamSize = sinir(Math.trunc(sayi(m.ts)), 1, 8); diff = sinir(Math.trunc(sayi(m.diff)), 0, 3); yolla({k:'cfg', ts:teamSize, diff}); break;
       case 'reset': if(phase !== 'wait') newRound(true); break;
     }
   }
@@ -1276,7 +1283,7 @@ const MOTOR = (() => {
     const sp = Math.min(d, hiz * dt); botMove(b, dx / d * sp, dz / d * sp); b.mv = 1; return [dx, dz];
   }
   function botThink(b, now, dt){
-    const [accMul, reactR, turn, headP] = DIFF[diff];
+    const [accMul, reactR, turn, headP, oyuncuya, enCok] = DIFF[diff];
     if(items.size) tryPickup(b);
     const w = WP[b.weapon];
     if(b.reloadUntil && now >= b.reloadUntil){ b.reloadUntil = 0; b.mag = w.mag; }
@@ -1303,13 +1310,13 @@ const MOTOR = (() => {
         if(now >= b.strafeT){ b.strafe = pick([-1, 1, 1, -1, 0]); b.strafeT = now + uni(0.35, 0.9); }
         if(b.strafe){ const sp = 2.2 * dt * b.strafe; botMove(b, Math.cos(b.yaw) * sp, -Math.sin(b.yaw) * sp); }
       }
-      if(now >= b.react && err < 0.18 && !b.reloadUntil) for(let n = 0; now >= b.nextFire && n < 2; n++){
+      if(now >= b.react && err < 0.18 && !b.reloadUntil && sirasi(b, t, enCok)) for(let n = 0; now >= b.nextFire && n < 2; n++){
         if(b.mag <= 0){ b.reloadUntil = now + w.reload; break; }
         b.mag--; b.burst++;
         let gap = w.rate * uni(1, 1.25);
         if(w.slot === 1 && b.weapon !== 'awp' && b.burst % (3 + Math.floor(Math.random() * 4)) === 0) gap += uni(0.25, 0.5);
         if(w.slot === 2) gap += uni(0.05, 0.25);
-        b.nextFire = now + gap; botFire(b, t, hd, accMul, headP);
+        b.nextFire = now + gap; botFire(b, t, hd, accMul * (t === insan ? oyuncuya : 1), headP);
         if(!t.alive){ b.target = null; break; }
       }
       return;
@@ -1952,7 +1959,7 @@ function showMenu(v){
   $('bResume').classList.toggle('hide', me.team === 'S' && !me.alive);
   if(typeof lockHint === 'function') lockHint();
 }
-function showBotInfo(){ if(!TEK) $('botInfo').textContent = `${game.ts} v ${game.ts} · ${['kolay', 'normal', 'zor'][game.diff] || ''}`; }
+function showBotInfo(){ if(!TEK) $('botInfo').textContent = `${game.ts} v ${game.ts} · ${['kolay', 'normal', 'zor', 'çok zor'][game.diff] || ''}`; }
 $('nm').value = (typeof HESAP !== 'undefined' && HESAP.current()) || CFG.name || ''; // hesap adı öncelikli
 $('sens').value = CFG.sens; $('sensV').textContent = (+CFG.sens).toFixed(2);
 $('sens').oninput = () => { CFG.sens = +$('sens').value; $('sensV').textContent = CFG.sens.toFixed(2); saveCfg(); };
@@ -2109,7 +2116,7 @@ function frame(){
     const z = me.zoom === 1 ? 0.45 : me.zoom === 2 ? 0.2 : 1;
     me.yaw -= tx * 2.6 * dt * z; me.pitch = clamp(me.pitch - ty * 2.6 * dt * z, -1.55, 1.55);
   }
-  if(MAP && me.alive && !durakladi()){ physics(dt); updateWeapon(dt); }
+  if(MAP && me.alive && !durakladi()){ if(TEK) nisanYardimi(dt); physics(dt); updateWeapon(dt); }
   updateRemotes(dt, t);
   updateCamera(dt, t);
   updateVM(dt, t);
@@ -2148,6 +2155,21 @@ function bakYavas(){
     if(yf < 0.035 + 0.45 / d && Math.abs(pf) < 0.04 + 1 / d && MOTOR.los([e.x, e.y, e.z], [p.x, p.y + 1.4, p.z])) return 0.55;
   }
   return 1;
+}
+// telefonda nişan yardımı: parmak ekrandayken nişan, yakınındaki görünen rakibin göğsüne doğru yumuşakça kayar (Kolay'da güçlü, Normal'de hafif, zorda yok)
+const YARDIM = [6, 3];
+function nisanYardimi(dt){
+  const guc = YARDIM[CFG.diff]; if(!guc || !dok || !me.alive || me.cur === 'knife' || ![...parmak.values()].some(p => p.tur === 'bak')) return;
+  const e = eyePos(); let en = 1, hy = 0, hp = 0;
+  for(const r of remotes.values()){
+    if(!r.alive || r.team === me.team || !r.model.visible) continue;
+    const p = r.model.position, dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz); if(d > 45 || d < 0.5) continue;
+    const ya = Math.atan2(-dx, -dz) - me.yaw, y = Math.atan2(Math.sin(ya), Math.cos(ya)), pi = Math.atan2(p.y + 1.25 - e.y, d) - me.pitch - me.punch;
+    const uz = Math.hypot(y / (0.08 + 0.7 / d), pi / (0.12 + 0.9 / d)); if(uz >= en) continue;
+    if(MOTOR.los([e.x, e.y, e.z], [p.x, p.y + 1.3, p.z])){ en = uz; hy = y; hp = pi; }
+  }
+  if(en >= 1) return;
+  const k = Math.min(1, guc * dt); me.yaw += hy * k; me.pitch = clamp(me.pitch + hp * k, -1.55, 1.55);
 }
 function bak(dx, dy){
   const z = me.zoom === 1 ? 0.45 : me.zoom === 2 ? 0.2 : 1 - (1 - (W[me.cur].ads || 74) / 74) * me.ads;
