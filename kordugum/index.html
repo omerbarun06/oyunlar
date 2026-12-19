@@ -70,7 +70,11 @@
   #oda input:not([type=checkbox]){font:inherit;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:9px 12px;margin:4px 0;max-width:190px} .al input{display:block}
   .uye{list-style:none;margin:10px 0;padding:0} .uye li{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)} .uye i,#takimH i{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block} .uye span{color:#ffd97a;font-size:14px} .uye em{margin-left:auto;font-style:normal;color:var(--muted);font-size:14px} .uye li.yok{opacity:.55} .uye button{padding:5px 11px;font-size:14px}
   #takimH{position:absolute;left:16px;top:14px;background:rgba(8,13,20,.55);border-radius:8px;padding:7px 12px;font-size:14px;line-height:1.65} #takimH:empty{display:none} #takimH em{font-style:normal;color:#ffd97a;font-size:13px} #takimH .kop{color:#ff9a8f} #takimH i{margin-right:7px} #takimH kbd{font:inherit;background:rgba(255,255,255,.18);border-radius:4px;padding:0 6px}
-  #tAt{font-size:14px;color:var(--muted)} .up .on{color:#ffd97a;font-size:13px} .up .on:empty{display:none} .sahne #hud>:not(#toast){visibility:hidden}
+  #tAt{font-size:14px;color:var(--muted)} .up .on{color:#ffd97a;font-size:13px} .up .on:empty{display:none}
+ body.rakip #menu .panel,body.rakip #oda .panel{width:min(820px,100%)} body.rakip .tk{display:none!important} body.rakip #menu .ctl{grid-template-columns:auto 1fr auto 1fr} #menu .row:has(#bPlay){position:sticky;bottom:-26px;background:#0c131d;padding:12px 0;margin-bottom:-14px} @media(max-width:700px){body.rakip #menu .ctl{grid-template-columns:auto 1fr}}
+ .iki{display:grid;grid-template-columns:1fr 1fr;gap:22px} .iki h3{margin-bottom:0} @media(max-width:560px){.iki{grid-template-columns:1fr}} #oda select{font:inherit;color:inherit;background:#17212c;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:8px 10px}
+ .yaris div{display:grid;grid-template-columns:46px 120px 48px;align-items:center;gap:8px} .yaris b{height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden} .yaris i,#takimH .yaris i{display:block;height:100%;width:0;border-radius:0;margin:0;background:var(--c)} #takimH .yaris em{color:#fff;font-variant-numeric:tabular-nums} .kp{color:#cfdae4;font-variant-numeric:tabular-nums} .kp.ac{color:#5ff0a0;font-weight:700}
+ .sahne #hud>:not(#toast){visibility:hidden}
  .tk{display:none} .takim .tk{display:block}
 </style>
 </head>
@@ -90,7 +94,7 @@
 
 <div id="show" class="hide"><button id="shG">Geç</button><div id="son" class="hide"><h2>Şehir yeniden birbirine bağlı</h2><p id="sonT"></p></div><div class="yz"><div id="shA"></div><div id="shB"></div></div></div>
 
-<div id="oda" class="veil hide"><div class="panel"><h1>Takım oyunu</h1><div id="odaG"></div></div></div>
+<div id="oda" class="veil hide"><div class="panel"><h1>Takımla oyna</h1><div id="odaG"></div></div></div>
 
 <div id="menu" class="veil"><div class="panel">
   <h1 id="mT">Kördüğüm</h1>
@@ -124,6 +128,6 @@
 <script>if(HESAP.kodGir && !/[?&](takim|oda)\b/.test(location.search)){ const b = document.getElementById('bKod'); b.classList.remove('hide'); b.onclick = () => HESAP.kodGir('kordugum'); }   // yalnız tek kişilik oyunda</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sehir.js?v=4"></script>
-<script src="oda.js?v=5"></script>
+<script src="oda.js?v=6"></script>
 </body>
 </html>
