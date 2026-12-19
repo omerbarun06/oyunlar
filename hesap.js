@@ -13,7 +13,7 @@ try{ if('serviceWorker' in navigator && (location.protocol === 'https:' || /^(lo
 const HESAP = (() => {
   const AD = 'Misafir', K = 'misafir';
   const OYUN = {zombiCati: 'zombiCati.save.', kuleSavunma: 'kuleSavunma.save.', sonHat: 'sonHat.save.', kordugum: 'kordugum.save.',
-    colunDibi: 'colunDibi.save.', fenerFilosu: 'fenerFilosu.save.'};
+    colunDibi: 'colunDibi.save.', fenerFilosu: 'fenerFilosu.save.', ayTozu: 'ayTozu.save.'};
   const KUSAT = 'kusat-best', TUR = 'oyunlar-kayit';
   const ZAMAN = 'oyunlar-zaman', YEDEK = 'oyunlar-yedek', BAGLI = 'oyunlar-bulut';
   const ukey = n => String(n || '').trim().toLocaleLowerCase('tr');

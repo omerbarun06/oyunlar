@@ -14,6 +14,7 @@ Tarayıcıda oynanan Türkçe oyunlar. Kurulum ve üyelik gerekmez. Aşağıda k
 | Kördüğüm | Dev kablo yığınını çöz, yerine tak, şehri yeniden bağla; klavye ve fare ister |
 | Çölün Dibi | Bir trilyon kum tanesini kaldır, çölün altındakini bul; klavye ve fare ister |
 | Fener Filosu | Altı haritada yaratık avla, gemini donat, korsan baskınlarına katıl; telefonda da oynanır |
+| Ay Tozu | Diş fırçasıyla başla, araçlar ve robotlarla Ay'ın tamamını temizle; telefonda da oynanır |
 
 ## İlerleme
 
