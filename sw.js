@@ -1,7 +1,7 @@
 // İnternetsiz oynamak için: sayfalar ağdan gelir ve önbelleğe yazılır; ağ yoksa önbellekteki açılır.
-const SURUM = 'oyunlar-v2';
+const SURUM = 'oyunlar-v3';
 const SAYFALAR = ['./', 'index.html', 'hesap.js', 'manifest.webmanifest', 'simge-192.png', 'simge-512.png',
-  'zombi-cati/', 'kule-savunma/', 'son-hat/', 'kusat/', 'takim-savasi/', 'kordugum/', 'kordugum/oyun.js?v=3', 'kordugum/sehir.js?v=3', 'colun-dibi/', 'yonetim/',
+  'zombi-cati/', 'kule-savunma/', 'son-hat/', 'kusat/', 'takim-savasi/', 'kordugum/', 'kordugum/oyun.js?v=3', 'kordugum/sehir.js?v=3', 'colun-dibi/', 'fener-filosu/', 'fener-filosu/motor.js?v=1', 'fener-filosu/oyun.js?v=1', 'yonetim/',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 const DIS = /^https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;   // değişmeyen kitaplık ve yazı tipleri
 

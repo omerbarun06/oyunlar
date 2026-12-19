@@ -13,7 +13,7 @@ try{ if('serviceWorker' in navigator && (location.protocol === 'https:' || /^(lo
 const HESAP = (() => {
   const AD = 'Misafir', K = 'misafir';
   const OYUN = {zombiCati: 'zombiCati.save.', kuleSavunma: 'kuleSavunma.save.', sonHat: 'sonHat.save.', kordugum: 'kordugum.save.',
-    colunDibi: 'colunDibi.save.'};
+    colunDibi: 'colunDibi.save.', fenerFilosu: 'fenerFilosu.save.'};
   const KUSAT = 'kusat-best', TUR = 'oyunlar-kayit';
   const ZAMAN = 'oyunlar-zaman', YEDEK = 'oyunlar-yedek', BAGLI = 'oyunlar-bulut';
   const ukey = n => String(n || '').trim().toLocaleLowerCase('tr');
@@ -63,9 +63,9 @@ const HESAP = (() => {
   const anahtar = o => EK[o] || OYUN[o] + K;
   const ham = o => o === 'kusat' ? (+oku_(KUSAT) ? String(+oku_(KUSAT)) : null) : oku_(anahtar(o));
   const ADLAR = [...Object.keys(OYUN), ...Object.keys(EK)];
-  const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi'};
+  const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu'};
   // yönetici ödülü verilebilen para birimleri: oyun -> [kayıttaki alan, görünen ad]
-  const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın']};
+  const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın'], fenerFilosu:['isik','ışık']};
   const alanAl = (o, y) => y.split('.').reduce((a, k) => a && a[k], o);
   const alanYaz = (o, y, v) => { const k = y.split('.'), s = k.pop(); let a = o; for(const x of k){ if(!nesne(a[x])) a[x] = {}; a = a[x]; } a[s] = v; };
   let son = {};                                   // en son görülen yerel metinler

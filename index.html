@@ -61,6 +61,11 @@ const $ = id => document.getElementById(id);
 const read = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 
 const GAMES = [
+  { url:'fener-filosu/', icon:'🚀', name:'Fener Filosu',
+    desc:'Işık yiyen güveler uzay fenerlerini söndürüyor. Gemini güçlendir, filonla fenerleri yeniden yak. Telefonda da oynanır.',
+    bg:'linear-gradient(135deg,#2a0f1e,#c4472a 55%,#ffb84d)',
+    progress:u => { const d = read('fenerFilosu.save.' + u); if(!d) return 'Henüz oynanmadı';
+      return `${(d.zafer || []).filter(z => z > 0).length} / 3 fener yanıyor · ${Math.floor(+d.isik || 0).toLocaleString('tr')} ışık`; } },
   { url:'zombi-cati/', icon:'🧟', name:'Çatıda Son Direniş',
     desc:'Bir çatıda mahsur kaldın. Akın akın gelen zombilere karşı silahını geliştir, hayatta kal.',
     bg:'linear-gradient(135deg,#1e3a1a,#0f1d0d 60%,#3a1414)',
@@ -107,7 +112,7 @@ function render(){
 }
 function mesaj(t, hata){ $('msg').textContent = t; $('msg').classList.toggle('hata', !!hata); }
 
-const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', colunDibi:'Çölün Dibi'};
+const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu'};
 $('bExp').onclick = () => {
   const d = HESAP.disaAktar();
   if(!Object.keys(d.saves).length && !d.kusat) return mesaj('Henüz kaydedilmiş ilerleme yok.', true);

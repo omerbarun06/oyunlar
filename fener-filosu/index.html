@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="../simge-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Saira:wght@400;500;600&display=swap">
+<title>Fener Filosu</title>
+<style>
+  :root{color-scheme:dark;--murekkep:#0b0d14;--kemik:#f1e8d8;--sonuk:#b3a997;--kehribar:#ffb84d;--kizil:#ff6a4a;--deniz:#6fe0d2;--cizgi:rgba(241,232,216,.16);--cam:rgba(11,13,20,.74);
+    --bas:"Saira Condensed","Arial Narrow",system-ui,sans-serif;--ya:env(safe-area-inset-left,0px);--yg:env(safe-area-inset-right,0px);--yu:env(safe-area-inset-top,0px);--yl:env(safe-area-inset-bottom,0px)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--murekkep);color:var(--kemik);font:500 15px/1.4 "Saira",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+  canvas{display:block} #k,#ust{position:fixed;inset:0;width:100%;height:100%;touch-action:none} #ust{pointer-events:none}
+  .gizli{display:none!important}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation} button:focus-visible,a:focus-visible{outline:2px solid var(--kehribar);outline-offset:3px}
+  h1,h2,h3,p{margin:0} h1,h2,h3,.bas{font-family:var(--bas);font-weight:800;letter-spacing:.01em;line-height:1}
+  a{color:var(--sonuk)}
+  /* açılış */
+  #yukle{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--murekkep);z-index:20;transition:opacity .7s;text-align:center;padding:20px}
+  #yukle h1{font-size:clamp(40px,9vw,84px)} #yukle p{color:var(--sonuk);max-width:34ch}
+  #yukle i{width:220px;height:3px;background:var(--cizgi);overflow:hidden;border-radius:2px} #yukle i::after{content:"";display:block;height:100%;width:40%;background:var(--kehribar);animation:yur 1.2s infinite ease-in-out}
+  @keyframes yur{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+  /* hangar */
+  #hangar{position:fixed;inset:0;display:grid;grid-template-columns:1fr minmax(340px,430px);pointer-events:none;padding:calc(22px + var(--yu)) calc(26px + var(--yg)) calc(22px + var(--yl)) calc(30px + var(--ya));gap:20px}
+  #hangar::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,9,15,.82),rgba(8,9,15,.28) 34%,transparent 52%),linear-gradient(0deg,rgba(8,9,15,.6),transparent 40%)}
+  #sol{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+  #sol>*{pointer-events:auto} #sol h1{font-size:clamp(44px,6.4vw,96px);text-shadow:0 4px 40px rgba(0,0,0,.6)}
+  #geri{align-self:flex-start;text-decoration:none;font-size:14px;margin-bottom:10px;display:inline-block;padding:6px 0} #geri:hover{color:var(--kemik)}
+  #gemiBilgi{max-width:430px} #gemiBilgi h2{font-size:38px;margin-bottom:4px} #gemiBilgi p{color:#d8cebd;text-shadow:0 1px 12px #000}
+  .olcu{display:grid;grid-template-columns:76px 1fr 58px;align-items:center;gap:10px;margin-top:8px;font-size:14px;text-shadow:0 1px 8px #000} .olcu s{height:4px;background:var(--cizgi);border-radius:2px;overflow:hidden;text-decoration:none} .olcu s b{display:block;height:100%;background:var(--kehribar);transition:width .4s} .olcu span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  #sag{pointer-events:auto;display:flex;flex-direction:column;background:var(--cam);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--cizgi);border-radius:18px;min-height:0;overflow:hidden}
+  #kasa{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 12px} #kasa b{font:800 30px/1 var(--bas);color:var(--kehribar);font-variant-numeric:tabular-nums}
+  #sekme{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--cizgi)} #sekme button{flex:1;padding:11px 4px 12px;font:700 18px var(--bas);color:var(--sonuk);border-bottom:3px solid transparent;margin-bottom:-1px} #sekme button.ac{color:var(--kemik);border-color:var(--kehribar)}
+  #liste{flex:1;overflow:auto;padding:6px 20px 10px;min-height:0;touch-action:pan-y}
+  .sat{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--cizgi)} .sat:last-child{border:0}
+  .sat h3{font-size:23px;font-weight:700} .sat p{grid-column:1;color:var(--sonuk);font-size:14px} .sat .yan{grid-column:2;grid-row:1/3}
+  .sat.sec h3{color:var(--kehribar)} .sat.kilit{opacity:.55}
+  .al{padding:10px 16px;border-radius:10px;border:1px solid rgba(255,184,77,.55);color:var(--kehribar);font-weight:600;min-width:96px;font-variant-numeric:tabular-nums;white-space:nowrap} .al:hover:not(:disabled){background:rgba(255,184,77,.16)} .al:disabled{border-color:var(--cizgi);color:var(--sonuk);cursor:default} .al.dolu{background:var(--kehribar);color:#1c1305}
+  .kad{display:flex;gap:3px;margin-top:7px} .kad i{flex:1;height:5px;max-width:22px;background:var(--cizgi);border-radius:1px} .kad i.d{background:var(--kehribar)}
+  #uc{margin:10px 18px 18px;padding:15px;border-radius:13px;background:var(--kehribar);color:#1c1305;font:800 27px/1 var(--bas);transition:filter .15s} #uc:hover{filter:brightness(1.12)}
+  /* uçuş */
+  #ucus{position:fixed;inset:0;pointer-events:none}
+  #durum{position:absolute;left:calc(22px + var(--ya));top:calc(18px + var(--yu));width:min(290px,42vw)}
+  .cubuk{height:9px;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden;margin-bottom:5px;box-shadow:0 0 0 1px var(--cizgi)} .cubuk b{display:block;height:100%;width:100%;transform-origin:0 50%;border-radius:5px} #cK b{background:var(--deniz)} #cC b{background:linear-gradient(90deg,#ff7a4a,#ffc063)}
+  #para{font:800 22px/1 var(--bas);color:var(--kehribar);margin-top:8px;text-shadow:0 1px 8px #000;font-variant-numeric:tabular-nums}
+  #gorev{margin-top:12px;font-size:14px;text-shadow:0 1px 6px #000,0 0 14px #000;max-width:250px} #gorev b{font:700 18px/1.15 var(--bas);display:block}
+  #baskin{pointer-events:auto;margin-top:10px;padding:11px 18px;border-radius:11px;background:var(--kehribar);color:#1c1305;font:800 20px/1 var(--bas);animation:nab 1.6s infinite} @keyframes nab{50%{box-shadow:0 0 0 9px rgba(255,184,77,.18)}}
+  #orta{position:absolute;left:50%;top:calc(16px + var(--yu));transform:translateX(-50%);width:min(440px,44vw);text-align:center;text-shadow:0 1px 8px #000} #orta h2{font-size:24px;margin-bottom:7px} #orta .cubuk{height:11px;margin-bottom:4px} #orta p{font-size:13px;color:#dcd2c1} #cB b{background:linear-gradient(90deg,#b3261e,#ff7b45)} #cF b{background:var(--kehribar)}
+  #haber{position:absolute;left:50%;top:19%;transform:translateX(-50%);text-align:center;width:min(760px,90vw);pointer-events:none} #haber h2{font-size:clamp(26px,3.6vw,46px);text-shadow:0 3px 30px #000,0 0 60px rgba(255,150,50,.35)} #haber p{font-size:clamp(14px,1.7vw,19px);margin-top:6px;text-shadow:0 1px 10px #000,0 0 5px #000} #haber.gel{animation:gel .45s cubic-bezier(.2,.9,.3,1)} #haber{transition:opacity .5s;opacity:0} @keyframes gel{from{transform:translateX(-50%) translateY(18px)}to{transform:translateX(-50%)}}
+  #sagust{position:absolute;right:calc(20px + var(--yg));top:calc(16px + var(--yu));display:flex;flex-direction:column;align-items:flex-end;gap:10px} #radar{width:168px;height:168px}
+  #dur{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:var(--cam);border:1px solid var(--cizgi);position:absolute;right:176px;top:0;display:grid;place-items:center} #dur svg{width:16px}
+  #sira{width:186px;font-size:13.5px;text-shadow:0 1px 6px #000,0 0 10px #000} #sira div{display:grid;grid-template-columns:20px 1fr auto;padding:1.5px 0;font-variant-numeric:tabular-nums} #sira .ben{color:var(--kehribar);font-weight:600}
+  #yet{position:absolute;left:50%;bottom:calc(18px + var(--yl));transform:translateX(-50%);display:flex;gap:14px} .yt{pointer-events:auto;position:relative;width:66px;height:66px;border-radius:50%;background:conic-gradient(rgba(255,184,77,.95) calc(var(--d,1)*1turn),rgba(241,232,216,.14) 0);display:grid;place-items:center;touch-action:none} .yt::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#12141d} .yt svg{width:30px;height:30px;position:relative;stroke:var(--sonuk);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .yt.hazir svg{stroke:var(--kehribar)} .yt small{position:absolute;bottom:-5px;background:#12141d;border:1px solid var(--cizgi);border-radius:5px;padding:0 6px;font-size:11px;line-height:16px}
+  #ipucu{position:absolute;left:50%;bottom:calc(104px + var(--yl));transform:translateX(-50%);text-align:center;font-size:15px;text-shadow:0 1px 8px #000,0 0 4px #000;width:min(560px,88vw);transition:opacity .4s}
+  .cbk{position:absolute;width:124px;height:124px;border-radius:50%;border:2px solid rgba(241,232,216,.28);margin:-62px 0 0 -62px;opacity:.5} .cbk i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,184,77,.55)} .cbk.ac{opacity:1}
+  /* pencereler */
+  .per{position:fixed;inset:0;background:rgba(7,8,13,.72);display:grid;place-items:center;padding:18px;z-index:5;overflow:auto} .pen{width:min(500px,100%);background:#11131c;border:1px solid var(--cizgi);border-radius:20px;padding:26px 28px} .pen h2{font-size:40px;margin-bottom:8px} .pen>p{color:#d0c6b5;margin-bottom:12px}
+  .pen table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} .pen td{padding:7px 0;border-bottom:1px solid var(--cizgi)} .pen td:last-child{text-align:right;color:var(--kehribar);font-weight:600} .pen tr.top td{font:800 25px var(--bas);border:0;padding-top:12px}
+  .dg{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap} .dg button{flex:1 1 150px;padding:13px;border-radius:11px;border:1px solid var(--cizgi);font:700 20px/1 var(--bas)} .dg button.bir{background:var(--kehribar);color:#1c1305;border:0}
+  .ayr{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--cizgi)} .ayr div{display:flex;gap:4px} .ayr button{padding:8px 13px;border-radius:8px;color:var(--sonuk)} .ayr button.ac{background:rgba(255,184,77,.18);color:var(--kehribar)} input[type=range]{accent-color:var(--kehribar);width:170px}
+  .tus{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;font-size:14px;margin-top:14px;color:#d0c6b5} .tus b{color:var(--kemik);font-weight:600}
+  @media (max-width:900px),(max-height:520px){ #radar{width:112px;height:112px} #dur{right:120px} #sira{width:140px;font-size:12px} #orta h2{font-size:19px;margin-bottom:4px} #hangar{padding:calc(12px + var(--yu)) calc(14px + var(--yg)) calc(12px + var(--yl)) calc(16px + var(--ya));grid-template-columns:1fr minmax(300px,46%)} #gemiBilgi h2{font-size:28px} #gemiBilgi p{font-size:13.5px} .olcu{margin-top:4px;font-size:13px} #kasa{padding:10px 16px 6px} #kasa b{font-size:24px} #liste{padding:2px 16px} .sat{padding:10px 0} .sat h3{font-size:20px} #uc{margin:8px 12px 12px;padding:12px;font-size:23px} #durum{left:calc(12px + var(--ya));top:calc(10px + var(--yu))} #sagust{right:calc(10px + var(--yg));top:calc(10px + var(--yu))} #orta{top:calc(8px + var(--yu))} .pen{padding:18px 20px} .pen h2{font-size:30px} #gorev{max-width:190px} }
+  @media (max-width:700px) and (orientation:portrait){ #hangar{grid-template-columns:1fr;grid-template-rows:1fr minmax(0,50%)} #sol h1{font-size:44px} #gemiBilgi p{display:none} #orta{top:calc(134px + var(--yu));width:min(360px,74vw)} #sira{display:none} #durum{width:46vw} }
+  .tch #yet{left:auto;right:calc(18px + var(--yg));transform:none;bottom:calc(176px + var(--yl));gap:10px} .tch .yt small{display:none} .tch #ipucu{bottom:calc(26px + var(--yl));width:min(340px,50vw);font-size:13.5px}
+  @media (max-height:520px){ .tch #yet{bottom:calc(158px + var(--yl))} .yt{width:56px;height:56px} }
+  @media (max-height:520px){ .tch #sira{display:none} #durum{width:24vw} #orta{width:34vw} #haber{top:27%} #haber h2{font-size:26px} #haber p{font-size:14px} }
+  @media (max-width:700px) and (orientation:portrait){ #haber{top:27%} #ipucu,.tch #ipucu{bottom:auto;top:38%} }
+  #liste{scrollbar-width:thin;scrollbar-color:rgba(241,232,216,.25) transparent}
+  @media (prefers-reduced-motion:reduce){ #baskin,#haber.gel,#yukle i::after{animation:none} }
+</style>
+</head>
+<body>
+<canvas id="k"></canvas><canvas id="ust"></canvas>
+
+<div id="hangar" class="gizli">
+  <div id="sol">
+    <div><a id="geri" href="../">← Oyun listesi</a><h1>Fener Filosu</h1></div>
+    <div id="gemiBilgi"></div>
+  </div>
+  <div id="sag">
+    <div id="kasa"><span>Toplanan ışık</span><b id="kPara">0</b></div>
+    <div id="sekme" role="tablist"><button data-s="bolge" role="tab">Bölgeler</button><button data-s="gemi" role="tab">Gemiler</button><button data-s="atolye" role="tab">Atölye</button></div>
+    <div id="liste"></div>
+    <button id="uc">Uçuşa çık</button>
+  </div>
+</div>
+
+<div id="ucus" class="gizli">
+  <div id="durum"><div class="cubuk" id="cK"><b></b></div><div class="cubuk" id="cC"><b></b></div><div id="para">0</div><div id="gorev"></div><button id="baskin" class="gizli">Feneri yak</button></div>
+  <div id="orta" class="gizli"><h2 id="oBas"></h2><div class="cubuk" id="cB"><b></b></div><div class="cubuk" id="cF"><b></b></div><p id="oAlt"></p></div>
+  <div id="sagust"><button id="dur" aria-label="Duraklat"><svg viewBox="0 0 16 16"><path d="M4 2v12M12 2v12" stroke="#f1e8d8" stroke-width="3.4"/></svg></button><canvas id="radar"></canvas><div id="sira"></div></div>
+  <div id="haber" role="status"><h2></h2><p></p></div>
+  <div id="ipucu"></div>
+  <div id="yet">
+    <button class="yt" data-y="ozel" aria-label="Gemi yeteneği"><svg viewBox="0 0 32 32" id="yOzel"></svg><small>Boşluk</small></button>
+    <button class="yt" data-y="roket" aria-label="Roket"><svg viewBox="0 0 32 32"><path d="M16 4c5 4 6 10 4 16h-8c-2-6-1-12 4-16zM12 18l-4 5 4-1M20 18l4 5-4-1M16 23v5"/><circle cx="16" cy="13" r="2"/></svg><small>Q</small></button>
+    <button class="yt" data-y="onar" aria-label="Onarım"><svg viewBox="0 0 32 32"><path d="M16 7v18M7 16h18"/><circle cx="16" cy="16" r="13"/></svg><small>E</small></button>
+  </div>
+  <div class="cbk gizli" id="cbS"><i></i></div><div class="cbk gizli" id="cbD"><i></i></div>
+</div>
+
+<div id="pencere" class="per gizli"><div class="pen" id="penIc"></div></div>
+<div id="yukle"><h1>Fener Filosu</h1><p id="yukYazi">Işıklar hazırlanıyor</p><i></i></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../hesap.js"></script>
+<script src="motor.js?v=1"></script>
+<script src="oyun.js?v=1"></script>
+</body>
+</html>
