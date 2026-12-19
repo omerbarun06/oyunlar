@@ -110,7 +110,7 @@
     <label for="rVol">Ses</label><input type="range" id="rVol" min="0" max="1" step="0.05">
     <label for="rSens">Fare hassasiyeti</label><input type="range" id="rSens" min="0.3" max="2.5" step="0.1">
   </div>
-  <div class="row"><button class="primary" id="bPlay">Başla</button><button id="bSehir" class="hide">Şehre bak</button><a class="dug" id="bTakim" href="?takim">Takımla oyna</a><a href="../">← Oyun listesi</a></div>
+  <div class="row"><button class="primary" id="bPlay">Başla</button><button id="bSehir" class="hide">Şehre bak</button><button id="bKod" class="hide">Ödül kodu</button><a class="dug" id="bTakim" href="?takim">Takımla oyna</a><a href="../">← Oyun listesi</a></div>
 </div></div>
 
 <div id="devre" class="veil hide"><div class="panel"><h2 id="dT"></h2><p>Parçalara tıklayıp döndür, akım soldan sağa ulaşsın.</p><svg id="dS" viewBox="0 0 480 240"></svg><button id="dX">Vazgeç (Esc)</button></div></div>
@@ -121,6 +121,7 @@
 </div></div>
 
 <script src="../hesap.js"></script>
+<script>if(HESAP.kodGir && !/[?&](takim|oda)\b/.test(location.search)){ const b = document.getElementById('bKod'); b.classList.remove('hide'); b.onclick = () => HESAP.kodGir('kordugum'); }   // yalnız tek kişilik oyunda</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sehir.js?v=4"></script>
 <script src="oda.js?v=5"></script>
