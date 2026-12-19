@@ -70,7 +70,8 @@
   #oda input:not([type=checkbox]){font:inherit;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:9px 12px;margin:4px 0;max-width:190px} .al input{display:block}
   .uye{list-style:none;margin:10px 0;padding:0} .uye li{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)} .uye i,#takimH i{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block} .uye span{color:#ffd97a;font-size:14px} .uye em{margin-left:auto;font-style:normal;color:var(--muted);font-size:14px} .uye li.yok{opacity:.55} .uye button{padding:5px 11px;font-size:14px}
   #takimH{position:absolute;left:16px;top:14px;background:rgba(8,13,20,.55);border-radius:8px;padding:7px 12px;font-size:14px;line-height:1.65} #takimH:empty{display:none} #takimH em{font-style:normal;color:#ffd97a;font-size:13px} #takimH .kop{color:#ff9a8f} #takimH i{margin-right:7px} #takimH kbd{font:inherit;background:rgba(255,255,255,.18);border-radius:4px;padding:0 6px}
-  #tAt{font-size:14px;color:var(--muted)} .up .on{color:#ffd97a;font-size:13px} .up .on:empty{display:none} .yerl #wallet,.yerl #keys,.yerl #sayac,.yerl #bolgeler,.yerl .ctl{display:none}
+  #tAt{font-size:14px;color:var(--muted)} .up .on{color:#ffd97a;font-size:13px} .up .on:empty{display:none} .sahne #hud>:not(#toast){visibility:hidden}
+ .tk{display:none} .takim .tk{display:block}
 </style>
 </head>
 <body>
@@ -101,6 +102,7 @@
     <b>Sol tık</b><span>kabloyu çek, tak; düğüm, onarım ve düzenlemede basılı tut</span>
     <b>Sağ tık</b><span>elindekini bırak</span>
     <b>E</b><span>dolaba soğutucu tak, klimayı yerinden al</span>
+    <b class="tk">F</b><span class="tk">dolabı taşı; kablosu varsa önce basılı tutup sök</span>
     <b>Tab</b><span>atölye: geliştirmeler ve klima</span>
     <b>Esc</b><span>duraklat</span>
   </div>
@@ -121,6 +123,6 @@
 <script src="../hesap.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sehir.js?v=4"></script>
-<script src="oda.js?v=4"></script>
+<script src="oda.js?v=5"></script>
 </body>
 </html>

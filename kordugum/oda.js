@@ -2,7 +2,7 @@
 /* Takım odası: oda kurma, katılma, lider oylaması ve yeniden bağlanma (Firebase Realtime Database).
    Tek kişilik oyunda bu dosya yalnızca oyunu yükler, Firebase'e hiç bağlanmaz. */
 const ODA = (() => {
-  const SUR = '?v=4', q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  const SUR = '?v=5', q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
   const yukle = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
   const oyunuAc = async takim => { for(const s of takim ? ['takim.js', 'oyun.js'] : ['oyun.js']) await yukle(s + SUR); };
   const O = {aktif:false};
@@ -42,7 +42,7 @@ const ODA = (() => {
       <label class="al">Görünen adın<input id="oAd" maxlength="16" value="${esc(ad())}"></label>
       <div class="row"><button class="primary" id="oKur">Yeni oda kur</button></div>
       <div class="row"><input id="oKod" maxlength="6" placeholder="Oda kodu" autocomplete="off"><button id="oGir">Odaya katıl</button></div>
-      ${odalarim.length ? '<h3>Odaların</h3><ul class="uye">' + odalarim.map(o => `<li><b>${o.kod}</b><span>${{lobi:'Lobide', yer:'Dolaplar yerleştiriliyor', oyun:'Oyun sürüyor'}[o.b.asama] || ''}</span><em></em><button data-gir="${o.kod}">Gir</button>${o.b.kurucu === O.uid ? `<button data-sil="${o.kod}">Sil</button>` : ''}</li>`).join('') + '</ul>' : ''}<div class="row">${geri}</div>`);
+      ${odalarim.length ? '<h3>Odaların</h3><ul class="uye">' + odalarim.map(o => `<li><b>${o.kod}</b><span>${{lobi:'Lobide', yer:'Oyun sürüyor', oyun:'Oyun sürüyor'}[o.b.asama] || ''}</span><em></em><button data-gir="${o.kod}">Gir</button>${o.b.kurucu === O.uid ? `<button data-sil="${o.kod}">Sil</button>` : ''}</li>`).join('') + '</ul>' : ''}<div class="row">${geri}</div>`);
       $('oAd').onchange = e => { try{ localStorage.setItem(ADK, e.target.value.trim()); }catch(x){} }; $('oKur').onclick = () => dene(kur); $('oKod').onkeydown = e => { if(e.key === 'Enter') $('oGir').click(); };
       $('oGir').onclick = () => { const k2 = $('oKod').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if(k2.length !== 6){ hata = 'Oda kodu 6 karakter olmalı.'; ciz(); } else location.search = '?oda=' + k2; }; };
     ciz(); }
@@ -66,12 +66,12 @@ const ODA = (() => {
       O.ref('bilgi').on('value', s => { const v = s.val(); if(!v){ O.kapat('Bu oda silindi.'); return; } const es = O.bilgi.asama; O.bilgi = v; ilkB = false; if(v.asama !== es){ O.kapali = true; setTimeout(() => location.reload(), 250); } bildir(); tamam(); });
       O.ref('uyeler').on('value', s => { O.uyeler = s.val() || {}; ilkU = false; const x = O.uyeler[O.uid]; if(x && x.s && x.s !== O.sekme && O.girdi) O.kapat('Bu oda aynı hesapla başka bir sekmede ya da cihazda açıldı.'); if(x && x.s === O.sekme){ O.girdi = true; if(!x.cev && O.bagli && !O.kapali) ben.child('cev').set(true); } bildir(); tamam(); }); });
     if(O.bilgi.asama === 'lobi'){ ciz = lobi; O.dinle(() => { if(!O.kapali) lobi(); }); lobi(); return; }
-    bekle('Salon hazırlanıyor…'); O.d = (await O.ref('d').get()).val() || {}; O.yer = (await O.ref('yer').get()).val() || {}; O.cap = O.bilgi.cap || 375; O.aktif = true; await oyunuAc(true); el.classList.add('hide'); }
+    bekle('Salon hazırlanıyor…'); O.d = (await O.ref('d').get()).val() || {}; O.yer = (await O.ref('yer').get()).val() || {}; O.cap = O.bilgi.cap || 375*Math.max(1,O.sirali().length); O.aktif = true; await oyunuAc(true); el.classList.add('hide'); }
   O.kapat = t => { if(O.kapali) return; O.kapali = true; try{ vt.goOffline(); }catch(e){} hata = ''; if(document.pointerLockElement) document.exitPointerLock(); el.classList.remove('hide'); govde.innerHTML = `<p>${esc(t)}</p><div class="row"><button class="primary" id="oYine">Yeniden gir</button><a href="?takim">Odalarım</a></div>`; $('oYine').onclick = () => location.reload(); bildir(); };
   function lobi(){ const l = O.lider(), say = O.sirali().filter(O.cevrimici).length; yaz(`<p>Arkadaşlarına bu kodu ya da bağlantıyı gönder.</p><div class="row"><span class="kod">${O.kod}</span><button id="oKop">Bağlantıyı kopyala</button></div>
       <h3>Takım (${O.sirali().length}/${KOLTUK})</h3><ul class="uye" id="oUye">${O.uyeListesi(true)}</ul><p>En çok oyu alan lider olur. Atölyede yalnızca lider harcar.</p>
-      <div class="row">${l === O.uid ? `<button class="primary" id="oBas">Yerleştirmeye başla (${say} kişi)</button>` : `<span>${esc(O.uyeler[l] ? O.uyeler[l].ad : 'Lider')} başlatınca dolapları birlikte yerleştireceksiniz.</span>`}<a href="?takim">Odalarım</a></div>`);
-    $('oKop').onclick = e => O.kopyala(e.target); if($('oBas')) $('oBas').onclick = () => O.ref('bilgi/asama').set('yer'); }
+      <div class="row">${l === O.uid ? `<button class="primary" id="oBas">Oyunu başlat (${say} kişi)</button>` : `<span>${esc(O.uyeler[l] ? O.uyeler[l].ad : 'Lider')} başlatınca oyun açılacak.</span>`}<a href="?takim">Odalarım</a></div>`);
+    $('oKop').onclick = e => O.kopyala(e.target); if($('oBas')) $('oBas').onclick = () => O.ref('bilgi').update({asama:'oyun', cap:375*Math.max(1,O.sirali().length)}); }
   O.oyDinle(govde);
 
   (async () => { bekle('Bağlanıyor…'); await HESAP.ready; const girdi = async () => { O.uid = HESAP.bulut.durum().uid; await dene(async () => { await yukle('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js'); vt = firebase.app().database(KOK); O.vt = vt; if(O.kod) await gir(); else await anaEkran(); });
