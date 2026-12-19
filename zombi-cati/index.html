@@ -156,6 +156,7 @@
     <div class="row">
       <button class="primary" id="bContinue" style="display:none">Devam Et</button>
       <button class="primary" id="bNew">Yeni Oyun</button>
+      <button id="bKod" style="display:none">🎁 Ödül kodu</button>
     </div>
   </div>
 
@@ -483,6 +484,8 @@ function setPhase(p){
     const d = load(), c = $('bContinue');
     c.style.display = d ? '' : 'none';
     if(d) c.textContent = `Devam Et (Aşama ${d.stage})`;
+    // ödül kayda eklenir: kayıt yokken ya da ortak pencere yüklenmemişken düğme görünmez
+    $('bKod').style.display = d && HESAP.kodGir ? '' : 'none';
   }
   updateHud();
 }
@@ -1242,6 +1245,7 @@ $('tree').addEventListener('click', e => {
 });
 $('bNew').onclick = () => { if(!load() || confirm('Kayıtlı ilerleme silinecek. Emin misin?')) newGame(); };
 $('bContinue').onclick = continueGame;
+$('bKod').onclick = () => HESAP.kodGir('zombiCati');   // yalnızca menüde: ödül için sayfa yenilenir, süren tur kaybolmasın
 $('bGo').onclick = startRun;
 $('bRespec').onclick = respec;
 $('bWipe').onclick = wipe;
