@@ -65,8 +65,9 @@ a{color:var(--blue);font-weight:600;text-decoration:none}
 .overlay{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #payOlcu{position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left)}
 @media (pointer:coarse){
-  .card .key{display:none} .up button{min-height:44px;min-width:62px} .panel{overscroll-behavior:contain}
+  .card .key{display:none} .up button,#bKod{min-height:44px;min-width:62px} .panel{overscroll-behavior:contain}
   .panel .row > a{padding:10px 0}
+  #oMenu .panel>.row:last-child{position:sticky;bottom:-22px;margin:0 -24px -22px;padding:8px 24px 14px;background:var(--panel)}
 }
 /* yatay telefon: kartlar ve göstergeler sürünün yürüdüğü şeritleri örtmeyecek kadar alçak */
 @media (max-height:500px) and (orientation:landscape){
@@ -107,7 +108,7 @@ a{color:var(--blue);font-weight:600;text-decoration:none}
 <div class="overlay" id="oMenu"><div class="panel">
   <div class="row sp"><h1>🪖 Son Hat</h1><span>👤 <b id="uName"></b> · <a href="#" id="bLogout">Çıkış</a></span></div>
   <p>Sürü durmadan üstüne yürüyor. Düşen altınla asker, roketçi ve tank al; hat aşılırsa tur biter. Her tur kazandığın yıldızlarla kalıcı güçlen.</p>
-  <div class="row sp"><span>En iyi: <b id="best">–</b></span><span class="star">⭐ <span id="stars">0</span></span></div>
+  <div class="row sp"><span>En iyi: <b id="best">–</b></span><span class="row"><button id="bKod" hidden>🎁 Ödül kodu</button><span class="star">⭐ <span id="stars">0</span></span></span></div>
   <div class="ups" id="ups"></div>
   <div class="row sp"><button class="primary" id="bStart" style="font-size:17px;padding:12px 26px">▶ Başla</button><a href="../">← Oyun listesi</a></div>
 </div></div>
@@ -468,6 +469,14 @@ $('ups').addEventListener('click', e => {
   STORE.stars -= c; STORE.up[u.id] = l + 1; save(); renderMenu();
 });
 $('bStart').onclick = newRun;
+if(HESAP.kodGir){
+  $('bKod').hidden = false;
+  $('bKod').onclick = () => {
+    // ödül var olan bir kayda eklenir: hiç oynamamış oyuncuya ilk kaydı aç. Bulutla eşitlenmeden açma, oradaki ilerlemenin yerine geçmesin
+    if(!localStorage.getItem(saveKey()) && HESAP.bulut.durum().durum === 'esit') save();
+    HESAP.kodGir('sonHat');
+  };
+}
 $('bPause').onclick = togglePause; $('bResume').onclick = togglePause;
 $('bSpeed').onclick = () => setSpeed(speed % 3 + 1);
 $('bQuit').onclick = () => { if(phase === 'pause'){ phase = 'play'; gameOver(); } };
