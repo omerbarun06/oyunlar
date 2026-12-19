@@ -67,6 +67,9 @@ const HESAP = (() => {
   const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu', ayTozu:'Ay Tozu'};
   // yönetici ödülü verilebilen para birimleri: oyun -> [kayıttaki alan, görünen ad]
   const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın'], fenerFilosu:['kredi','kredi'], ayTozu:['para','dolar']};
+  // aynı oyunun ikinci para birimi. Ödülde oyun değeri olarak yazılır; eski hesap.js bu değeri tanımaz, ödül kredi sanılmadan bekler
+  const EKPARA = {'fenerFilosu.kehribar': ['fenerFilosu', 'kehribar', 'kehribar']};
+  const para = id => EKPARA[id] || (PARA[id] && [id, ...PARA[id]]);   // ödüldeki oyun değeri -> [oyun, kayıttaki alan, görünen ad]
   // kalıcı parası olmayan oyunlar: ödül burada birikir, oyun yeni başlarken HESAP.hakAl(oyun) ile bir kez kullanır
   const HAK = {kusat:'ek can', takimSavasi:'başlangıç parası'}, HAKLAR = 'oyunlar-hak';
   const haklar = () => { const h = parse(oku_(HAKLAR)); return nesne(h) ? h : {}; };
@@ -138,7 +141,7 @@ const HESAP = (() => {
   // Oyunun kaydı bu cihazda yoksa ya da oyun açıksa ödül bekler.
   async function odulAl(d){
     const acik = await acikOyunlar(), veri = {ad: bulut.ad, eposta: bulut.eposta};
-    const uygun = r => nesne(r) && Number.isFinite(+r.miktar) && (HAK[r.oyun] || (PARA[r.oyun] && !acik.has(r.oyun) && nesne(parse(ham(r.oyun)))));
+    const uygun = r => { const p = nesne(r) && para(r.oyun); return nesne(r) && Number.isFinite(+r.miktar) && !!(HAK[r.oyun] || (p && !acik.has(p[0]) && nesne(parse(ham(p[0]))))); };
     let kodlar = [];
     try{ kodlar = (await belge().collection('kodlar').where('alindi', '==', false).get()).docs.filter(k => { const v = k.data();
       // ödülü kodun girildiği cihaz alır; orası bir gün içinde almazsa başka cihaz alabilir
@@ -156,17 +159,18 @@ const HESAP = (() => {
     });
     for(const r of yeni){
       if(HAK[r.oyun]){ const h = haklar(); h[r.oyun] = Math.max(0, hak(r.oyun) + +r.miktar); yaz_(HAKLAR, JSON.stringify(h)); continue; }
-      const k = parse(ham(r.oyun)), y = PARA[r.oyun][0];
-      alanYaz(k, y, Math.max(0, (+alanAl(k, y) || 0) + +r.miktar)); yaz_(anahtar(r.oyun), JSON.stringify(k));
+      const [o, y] = para(r.oyun), k = parse(ham(o));
+      alanYaz(k, y, Math.max(0, (+alanAl(k, y) || 0) + +r.miktar)); yaz_(anahtar(o), JSON.stringify(k));
     }
     if(!yeni.length) return;
-    damgala(); bulut.odul = yeni.map(r => ({...r, oyunAd: AD_(r.oyun), birim: BIRIM(r.oyun)})); bildir();
-    if(SAYFA) for(const r of yeni) if(r.oyun === SAYFA && !HAK[r.oyun]) duyur(`🎁 ${+r.miktar > 0 ? '+' : ''}${sayi(r.miktar)} ${BIRIM(r.oyun)} eklendi` + (r.not ? ' · ' + r.not : ''));
+    damgala(); bulut.odul = yeni.map(r => { const p = para(r.oyun); return {...r, oyunAd: AD_(p ? p[0] : r.oyun), birim: p ? p[2] : HAK[r.oyun]}; }); bildir();
+    const bu = SAYFA ? yeni.filter(r => !HAK[r.oyun] && para(r.oyun)[0] === SAYFA) : [];
+    if(bu.length) duyur(bu.map(r => `🎁 ${+r.miktar > 0 ? '+' : ''}${sayi(r.miktar)} ${para(r.oyun)[2]} eklendi` + (r.not ? ' · ' + r.not : '')).join('\n'));
   }
   const sayi = v => Math.floor(+v || 0).toLocaleString('tr');
   const AD_ = o => o === 'takimSavasi' ? 'Takım Savaşı' : GORUNEN[o] || o;
   function duyur(t){ const k = () => { const e = document.createElement('div'); e.setAttribute('role', 'status'); e.textContent = t;
-    e.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483647;background:#1d3a1f;color:#e6edf3;border:1px solid #2f6b34;border-radius:10px;padding:11px 18px;font:600 15px system-ui,sans-serif;pointer-events:none;max-width:90vw';
+    e.style.cssText = 'white-space:pre-line;position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483647;background:#1d3a1f;color:#e6edf3;border:1px solid #2f6b34;border-radius:10px;padding:11px 18px;font:600 15px system-ui,sans-serif;pointer-events:none;max-width:90vw';
     document.body.appendChild(e); setTimeout(() => e.remove(), 6000); }; document.body ? k() : addEventListener('DOMContentLoaded', k); }
 
   /* ---------- ödül kodu ---------- */
@@ -288,7 +292,7 @@ const HESAP = (() => {
   return {ukey, register: yok, login: yok, current: () => AD, logout(){}, ready, esitle: () => gonder(true),
     disaAktar, oku, geriYukle, kodGir, hak, hakAl,
     bulut: {durum: () => bulut, dinle: f => { dinleyen.add(f); f(bulut); }, girisGoogle, cikis,
-      baglanti: async () => { await baslat(); return {db, auth}; }, PARA, HAK, GORUNEN, kodSade, kodId,
+      baglanti: async () => { await baslat(); return {db, auth}; }, PARA, EKPARA, HAK, GORUNEN, kodSade, kodId,
       // yönetici kim olduğu sitede yazmaz: yalnızca Firestore kuralları bilir; listeyi okuyabilen yöneticidir
       yoneticiMi: () => yon || (yon = !bulut.uid ? Promise.resolve(false) : db.collection('oyuncular').limit(1).get().then(() => true, () => false))}};
 })();
