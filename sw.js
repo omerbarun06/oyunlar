@@ -1,7 +1,7 @@
 // İnternetsiz oynamak için: sayfalar ağdan gelir ve önbelleğe yazılır; ağ yoksa önbellekteki açılır.
-const SURUM = 'oyunlar-v9';
+const SURUM = 'oyunlar-v10';
 const SAYFALAR = ['./', 'index.html', 'hesap.js', 'manifest.webmanifest', 'simge-192.png', 'simge-512.png',
-  'zombi-cati/', 'kule-savunma/', 'son-hat/', 'kusat/', 'takim-savasi/', 'kordugum/', 'kordugum/oyun.js?v=5', 'kordugum/sehir.js?v=4', 'kordugum/oda.js?v=5', 'colun-dibi/', 'fener-filosu/', 'fener-filosu/motor.js?v=2', 'fener-filosu/veri.js?v=3', 'fener-filosu/ses.js?v=2', 'fener-filosu/dunya.js?v=2', 'fener-filosu/menu.js?v=3', 'fener-filosu/oyun.js?v=2', 'ay-tozu/', 'ay-tozu/veri.js?v=1', 'ay-tozu/dunya.js?v=1', 'ay-tozu/tesis.js?v=1', 'ay-tozu/grafik.js?v=1', 'ay-tozu/model.js?v=1', 'ay-tozu/model2.js?v=1', 'ay-tozu/ses.js?v=1', 'ay-tozu/oyun.js?v=1', 'ay-tozu/arayuz.js?v=2', 'yonetim/',
+  'zombi-cati/', 'kule-savunma/', 'son-hat/', 'kusat/', 'takim-savasi/', 'kordugum/', 'kordugum/oyun.js?v=6', 'kordugum/sehir.js?v=4', 'kordugum/oda.js?v=6', 'colun-dibi/', 'fener-filosu/', 'fener-filosu/motor.js?v=2', 'fener-filosu/veri.js?v=3', 'fener-filosu/ses.js?v=2', 'fener-filosu/dunya.js?v=2', 'fener-filosu/menu.js?v=3', 'fener-filosu/oyun.js?v=2', 'ay-tozu/', 'ay-tozu/veri.js?v=1', 'ay-tozu/dunya.js?v=1', 'ay-tozu/tesis.js?v=1', 'ay-tozu/grafik.js?v=1', 'ay-tozu/model.js?v=1', 'ay-tozu/model2.js?v=1', 'ay-tozu/ses.js?v=1', 'ay-tozu/oyun.js?v=1', 'ay-tozu/arayuz.js?v=2', 'yonetim/',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 const DIS = /^https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;   // değişmeyen kitaplık ve yazı tipleri
 
