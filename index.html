@@ -111,7 +111,7 @@ const GAMES = [
       if(d.v !== 2) return 'Yeni büyük salon seni bekliyor';
       return d.bitti ? 'Bütün şehir çevrimiçi' : `${(+d.kablo || 0).toLocaleString('tr')} / 720.000 kablo takılı`; } },
   { url:'colun-dibi/', icon:'🏜️', name:'Çölün Dibi',
-    desc:'Bir trilyon kum tanesini kaşıktan dev makinelere uzanarak kaldır, dipte ne olduğunu bul. Klavye ve fare gerekir.',
+    desc:'Bir trilyon kum tanesini kaşıktan dev makinelere uzanarak kaldır, dipte ne olduğunu bul. Telefonda da oynanır.',
     bg:'linear-gradient(135deg,#f0c47a,#cf7a4e 55%,#178f92)',
     progress:u => { const d = read('colunDibi.save.' + u); return d ? (d.asama === 5 ? 'Göl geri geldi · %100' : `%${((1 - d.kalan / 1e12) * 100).toLocaleString('tr', {maximumFractionDigits:2})} temiz · ${(d.buluntu || []).length} eşya`) : 'Henüz oynanmadı'; } },
 ];

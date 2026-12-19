@@ -12,7 +12,7 @@ Tarayıcıda oynanan Türkçe oyunlar. Kurulum ve üyelik gerekmez. Aşağıda k
 | Kuşat | Çizgi çekerek alanın %75'ini kapat |
 | Takım Savaşı | Botlarla takım takıma 3D nişancı; telefonda yatay ekranda, bilgisayarda klavye ve fareyle |
 | Kördüğüm | Dev kablo yığınını çöz, yerine tak, şehri yeniden bağla; klavye ve fare ister |
-| Çölün Dibi | Bir trilyon kum tanesini kaldır, çölün altındakini bul; klavye ve fare ister |
+| Çölün Dibi | Bir trilyon kum tanesini kaldır, çölün altındakini bul; telefonda da oynanır. Grafikler kodla çizilir, dışarıdan model ya da görsel kullanılmaz |
 | Fener Filosu | Altı haritada yaratık avla, gemini donat, korsan baskınlarına katıl; telefonda da oynanır |
 | Ay Tozu | Diş fırçasıyla başla, araçlar ve robotlarla Ay'ın tamamını temizle; telefonda da oynanır |
 
