@@ -287,6 +287,8 @@ addEventListener('pointermove',e=>{
   const k=a>b?(dx<0?'ArrowLeft':'ArrowRight'):(dy<0?'ArrowUp':'ArrowDown');
   if(k!==cub.k){cub.k=k;held=[k];queued=k;}
 });
+// tarayıcı sürüklemeyi kaydırma sanmasın: yoksa hemen ardından basılan düğmenin tıklaması yutuluyor
+addEventListener('touchstart',e=>{if(state==='play'&&!e.target.closest('button'))e.preventDefault();},{passive:false});
 for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>{if(cub&&e.pointerId===cub.id)cubukBirak();});
 
 // ---- Oyun mantığı ----

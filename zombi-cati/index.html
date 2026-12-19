@@ -1288,6 +1288,8 @@ function aimAt(e){
 }
 addEventListener('pointermove', aimAt);
 addEventListener('pointerdown', aimAt);
+// tarayıcı sürüklemeyi kaydırma sanmasın: yoksa hemen ardından basılan düğmenin tıklaması yutuluyor
+$('wrap').addEventListener('touchstart', e => e.preventDefault(), {passive:false});
 addEventListener('gesturestart', e => e.preventDefault()); // iPhone'da iki parmakla yakınlaşmasın
 document.addEventListener('visibilitychange', () => { if(document.hidden && S.phase === 'play') setPhase('pause'); });
 

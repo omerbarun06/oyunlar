@@ -1127,6 +1127,8 @@ function dokunSurukle(ev){
 cv.addEventListener('pointerup',ev=>{ if(!dokun||ev.pointerId!==dokun.id) return; const d=dokun; dokun=null;
   if(d.t&&!d.oynadi&&G&&G.placing&&TASLAK){ if(!canBuild(TASLAK.gx,TASLAK.gy)) toast(G.obs.has(TASLAK.gx+','+TASLAK.gy)?'Önce engeli yık: menzildeki boştaki kuleler onu vurur':'Buraya kule kurulamaz'); else if(G.gold<placeCost(G.placing,G.placeLvl)) toast('Yeterli altın yok'); else taslakKur(); } });
 cv.addEventListener('pointercancel',()=>{ dokun=null; });
+// tarayıcı sürüklemeyi kaydırma sanmasın: yoksa hemen ardından basılan düğmenin tıklaması yutuluyor
+cv.addEventListener('touchstart',ev=>ev.preventDefault(),{passive:false});
 cv.addEventListener('pointermove',ev=>{ if(ev.pointerType==='touch') return dokunSurukle(ev); if(G) G.hover=tileOf(ev); });
 cv.addEventListener('pointerleave',ev=>{ if(G&&ev.pointerType!=='touch') G.hover=null; });
 cv.addEventListener('pointerdown',ev=>{
