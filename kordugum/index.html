@@ -30,7 +30,7 @@
   #held b{font-size:20px;font-variant-numeric:tabular-nums}
   #held small{font-size:14px;color:var(--muted);padding-right:4px}
   #keys{position:absolute;left:20px;bottom:20px;font-size:15px;font-weight:600}
-  #keys kbd{font:inherit;background:rgba(255,255,255,.16);border-radius:5px;padding:1px 8px;margin-right:6px}
+  #keys div{margin-top:6px} #tip kbd{font:inherit;background:rgba(255,255,255,.18);border-radius:4px;padding:0 6px} #keys kbd{font:inherit;background:rgba(255,255,255,.16);border-radius:5px;padding:1px 8px;margin-right:6px}
   #keys .new{color:var(--sig)}
   #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .4s;white-space:nowrap;background:rgba(8,13,20,.78);border-radius:12px;padding:12px 26px}
   #toast b{display:block;font-size:34px} #toast span{font-size:17px;color:#dbe6ee}
@@ -47,18 +47,25 @@
   .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}
   a{color:#8fd8ff;font-weight:600;text-decoration:none} a:hover{text-decoration:underline}
   #away{color:var(--sig);font-weight:600}
-  #shop .panel{width:min(1120px,100%);padding:20px 22px}
+  #shop .panel{width:min(1320px,100%);padding:20px 22px}
   #shop header{display:flex;align-items:center;gap:18px;margin-bottom:14px} #shop header .sp{flex:1}
   #sMoney{font-size:24px;font-weight:800;color:var(--sig);font-variant-numeric:tabular-nums}
-  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px} .cols.c4{grid-template-columns:repeat(4,1fr)} @media(max-width:820px){.cols,.cols.c4{grid-template-columns:1fr}}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:14px} @media(max-width:820px){.cols{grid-template-columns:1fr}}
   .cols h3{margin:0 0 8px;font-size:16px;color:var(--muted);font-weight:600}
-  .up{display:block;width:100%;text-align:left;padding:10px 13px;margin-bottom:8px;font-weight:500}
+  .up{display:block;width:100%;text-align:left;padding:8px 12px;margin-bottom:6px;font-weight:500}
   .up .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
   .up .t em{font-style:normal;color:var(--sig);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .up .d{font-size:14px;color:#b9c7d3;margin:3px 0 6px;line-height:1.35}
-  .up .l{display:flex;gap:4px} .up .l i{height:5px;flex:1;max-width:26px;border-radius:2px;background:rgba(255,255,255,.17)} .up .l i.f{background:var(--sig)}
+  .up .d{font-size:14px;color:#b9c7d3;margin:2px 0 3px;line-height:1.3}
+  .up .l{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums} .up .l:empty{display:none} .up.kil{opacity:.6}
   .up.can{background:rgba(42,168,133,.2);border-color:#2aa885}
   .up.no{cursor:default} .up.no .t em{color:var(--muted)} .up.no:hover{border-color:var(--line)}
+  #sayac{display:block;font-size:14px;color:#cfdae4;font-weight:500;margin-top:3px;font-variant-numeric:tabular-nums}
+  #bolgeler{display:flex;gap:4px;margin-top:7px} #bolgeler i{flex:1;height:5px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden} #bolgeler u{display:block;height:100%;width:0;background:var(--c)}
+  #devre .panel{padding:22px 24px;text-align:center} #dS{display:block;width:min(480px,86vw);margin:16px auto 14px} .pr{cursor:pointer} .pr:hover rect{stroke:#8fd8ff}
+  #show{position:fixed;inset:0;pointer-events:none;z-index:4;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+  #show .yz{position:absolute;left:0;right:0;bottom:9vh} #shA{font-size:clamp(26px,4vw,46px);font-weight:800} #shB{font-size:clamp(16px,1.8vw,21px);margin-top:6px;color:#e3edf5}
+  #shG{position:absolute;right:20px;top:18px;pointer-events:auto;background:rgba(8,13,20,.75)}
+  #son{position:absolute;left:50%;top:13vh;transform:translateX(-50%);width:min(680px,92vw);background:rgba(8,13,20,.84);border-radius:14px;padding:20px 26px} #son h2{font-size:30px}
 </style>
 </head>
 <body>
@@ -66,7 +73,7 @@
   <div id="cross"></div>
   <svg id="ring" class="hide" viewBox="0 0 64 64"><circle class="a" cx="32" cy="32" r="26"/><circle class="b" cx="32" cy="32" r="26"/></svg>
   <div id="tip"></div>
-  <div id="goal"><div class="bar"><i></i></div><span></span></div>
+  <div id="goal"><div class="bar"><i></i></div><span id="gorev"></span><span id="sayac"></span><div id="bolgeler"></div></div>
   <div id="wallet"><b></b><span></span><div id="warn"></div></div>
   <div id="rhythm"><span></span><i></i></div>
   <div id="held"></div>
@@ -74,23 +81,28 @@
   <div id="toast"><b></b><span></span></div>
 </div>
 
+<div id="show" class="hide"><button id="shG">Geç</button><div id="son" class="hide"><h2>Şehir yeniden birbirine bağlı</h2><p id="sonT"></p></div><div class="yz"><div id="shA"></div><div id="shB"></div></div></div>
+
 <div id="menu" class="veil"><div class="panel">
   <h1 id="mT">Kördüğüm</h1>
-  <p id="mStory">Fırtına gecesi ana santralin bütün kabloları yerinden söküldü ve tek bir yığına dönüştü. Şehrin altı bölgesi karanlıkta. Nöbetçi teknisyen sensin: kabloları çöz, yerine tak, ışıkları geri getir.</p>
+  <p id="mStory">Fırtına gecesi ana santralin 720.000 kablosu yerinden söküldü ve tek bir dağa dönüştü. Şehrin sekiz semti karanlıkta. Nöbetçi teknisyen sensin: kabloları çek, iki ucunu da yerine tak, ışıkları geri getir.</p>
   <p id="away" class="hide"></p>
   <div class="ctl">
     <b>W A S D</b><span>yürü, fare ile bak</span>
-    <b>Sol tık</b><span>kabloyu al, porta tak; düğümde basılı tut</span>
-    <b>Sağ tık</b><span>son aldığın kabloyu bırak</span>
-    <b>Tab</b><span>atölye: geliştirmeler</span>
+    <b>Sol tık</b><span>kabloyu çek, tak; düğüm, onarım ve düzenlemede basılı tut</span>
+    <b>Sağ tık</b><span>elindekini bırak</span>
+    <b>E</b><span>dolaba soğutucu tak, klimayı yerinden al</span>
+    <b>Tab</b><span>atölye: geliştirmeler ve klima</span>
     <b>Esc</b><span>duraklat</span>
   </div>
   <div class="set">
     <label for="rVol">Ses</label><input type="range" id="rVol" min="0" max="1" step="0.05">
     <label for="rSens">Fare hassasiyeti</label><input type="range" id="rSens" min="0.3" max="2.5" step="0.1">
   </div>
-  <div class="row"><button class="primary" id="bPlay">Başla</button><button id="bNext" class="hide">Sonraki santrale geç</button><a href="../">← Oyun listesi</a></div>
+  <div class="row"><button class="primary" id="bPlay">Başla</button><button id="bSehir" class="hide">Şehre bak</button><a href="../">← Oyun listesi</a></div>
 </div></div>
+
+<div id="devre" class="veil hide"><div class="panel"><h2 id="dT"></h2><p>Parçalara tıklayıp döndür, akım soldan sağa ulaşsın.</p><svg id="dS" viewBox="0 0 480 240"></svg><button id="dX">Vazgeç (Esc)</button></div></div>
 
 <div id="shop" class="veil hide"><div class="panel">
   <header><h2>Atölye</h2><div id="sMoney"></div><div class="sp"></div><button id="bShopX">Kapat (Tab)</button></header>
@@ -99,674 +111,7 @@
 
 <script src="../hesap.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-if(!window.THREE){ $('mStory').textContent = 'Oyunun 3D kitaplığı yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.'; $('bPlay').remove(); throw new Error('three.js yok'); }
-
-/* ================== VERİ ================== */
-const BOLGE = [
-  {h:'A', ad:'Acil Hatlar', renk:0xff4658, cevap:'Ambulans ve itfaiye hatları açıldı.'},
-  {h:'E', ad:'Evler',       renk:0xff8f2a, cevap:'Mahallelerde pencereler aydınlandı.'},
-  {h:'O', ad:'Okullar',     renk:0xffdc3d, cevap:'Sınıflar yeniden birbirini görüyor.'},
-  {h:'H', ad:'Haberleşme',  renk:0x3fdc74, cevap:'Bekleyen mesajlar yerine ulaştı.'},
-  {h:'U', ad:'Ulaşım',      renk:0x2fb9ff, cevap:'Raylar ve trafik ışıkları çalışıyor.'},
-  {h:'M', ad:'Medya',       renk:0xb565ff, cevap:'Radyolar yeniden şarkı çalıyor.'},
-];
-const DOLAP = 5, PORT = 24, BP = DOLAP*PORT, N = BOLGE.length*BP;      // 6 x 5 x 24 = 720 kablo
-const TUR = [ {ad:'Bakır', pay:1, r:.030}, {ad:'Zırhlı', pay:2.5, r:.040}, {ad:'Fiber', pay:7, r:.026}, {ad:'Omurga', pay:25, r:.062} ];
-const UP = [
-  {id:'bot',   g:0, ad:'Hafif Botlar',    max:8,  c:40, k:3, d:'Yürüme hızı seviye başına %10 artar.'},
-  {id:'aski',  g:0, ad:'Kablo Askısı',    max:7,  c:220, k:6,  d:'Aynı anda bir kablo daha taşırsın.'},
-  {id:'demet', g:0, ad:'Demetleme',       max:5,  c:4000, k:6,  d:'Kablo alırken aynı renkten yakındaki bir kablo daha gelir.', req:['aski',1]},
-  {id:'yag',   g:0, ad:'Düğüm Yağı',      max:5,  c:300, k:3.8,    d:'Düğümler %40 daha hızlı çözülür.'},
-  {id:'isik',  g:0, ad:'Dolap Feneri',    max:1,  c:500, k:1,    d:'Elindeki kabloların dolabı uzaktan ışık sütunuyla görünür.'},
-  {id:'bant',  g:1, ad:'Bant Genişliği',  max:14, c:120, k:3.6, d:'Bütün kablolar %25 daha çok sinyal taşır.'},
-  {id:'ritim', g:1, ad:'Ritim',           max:5,  c:700, k:5,  d:'Art arda takışların ödülü ve süresi artar.'},
-  {id:'sig',   g:1, ad:'Sağlam Sigorta',  max:3,  c:5000, k:7,    d:'Dolaplar daha seyrek arızalanır.'},
-  {id:'or',    g:2, ad:'Kablo Örümceği',  max:5,  c:20000, k:9,    d:'Düğümsüz kabloları kendi başına taşıyıp takan bir robot.'},
-  {id:'motor', g:2, ad:'Örümcek Motoru',  max:5,  c:60000, k:5,  d:'Örümcekler %25 daha hızlı yürür.', req:['or',1]},
-  {id:'cene',  g:2, ad:'Çözücü Çene',     max:1,  c:300000, k:1,    d:'Örümcekler düğümlü kabloları da çözer.', req:['or',2]},
-  {id:'sirt',  g:2, ad:'Geniş Sırt',      max:2,  c:500000, k:9,    d:'Örümcekler aynı dolaba bir kablo daha taşır.', req:['or',2]},
-  {id:'usta',  g:2, ad:'Bakım Örümceği',  max:1,  c:900000, k:1,    d:'Arızalı dolapları örümcekler onarır.', req:['or',3]},
-  {id:'fan',   g:3, ad:'Güçlü Fan',       max:5,  c:200000, k:3,   d:'Soğutucular %20 daha çok ısı atar.'},
-  {id:'macun', g:3, ad:'Termal Macun',    max:4,  c:150000, k:3,   d:'Dolaplar %15 daha yavaş ısınır.'},
-  {id:'filtre',g:3, ad:'Toz Filtresi',    max:3,  c:300000, k:4,   d:'Soğutucular %40 daha geç tozlanır.'},
-  {id:'temiz', g:3, ad:'Temizlikçi Örümcek', max:1, c:2000000, k:1, d:'Örümcekler tozlanan soğutucuları temizler.', req:['or',1]},
-];
-const UPI = Object.fromEntries(UP.map(u => [u.id, u]));
-const HEDEF = [[1,'İlk sinyal'],[5,'Kısa mesajlar geçiyor'],[10,'Sesli aramalar açıldı'],[20,'Haritalar yükleniyor'],[35,'Görüntülü görüşme mümkün'],[50,'Şehrin yarısı çevrimiçi'],[70,'Gece yayını başladı'],[85,'Son mahalleler'],[100,'Bütün şehir çevrimiçi']];
-
-const fmt = v => { v = Math.floor(v*10)/10;
-  if(v < 100 && v % 1) return v.toLocaleString('tr', {maximumFractionDigits:1});
-  if(v < 1e4) return Math.floor(v).toLocaleString('tr');
-  const [d, s] = v < 1e6 ? [1e3,' bin'] : v < 1e9 ? [1e6,' mn'] : v < 1e12 ? [1e9,' mr'] : [1e12,' tn'];
-  const x = v/d; return (Math.floor(x*(x < 100 ? 10 : 1))/(x < 100 ? 10 : 1)).toLocaleString('tr') + s; };
-function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
-const clamp = (v,a,b) => v < a ? a : v > b ? b : v, TAU = Math.PI*2;
-const angd = (a,b) => { let d = (a-b) % TAU; if(d > Math.PI) d -= TAU; if(d < -Math.PI) d += TAU; return d; };
-
-/* ================== KAYIT ================== */
-let USER = null, S = null, saveOff = false;
-const saveKey = () => 'kordugum.save.' + HESAP.ukey(USER);
-function yeni(){ return {v:1, sinyal:0, toplam:0, santral:1, takili:'', fan:'', tamir:'', up:{}, adet:0, sure:0, bitti:0, ses:.7, hassas:1, t:Date.now()}; }
-const say = (v,d) => Number.isFinite(+v) && +v >= 0 ? +v : d;
-function load(){
-  const s = yeni(); let ham = null;
-  try{ ham = localStorage.getItem(saveKey()); }catch(e){ return s; }
-  if(!ham) return s;
-  let d; try{ d = JSON.parse(ham); }catch(e){ d = null; }
-  if(!d || typeof d !== 'object'){ try{ localStorage.setItem('kordugum.bozuk', ham); }catch(e){} return s; }   // okunamayan kaydı silme, kenara koy
-  for(const k of ['sinyal','toplam','adet','sure','bitti','hassas','ses','t']) s[k] = say(d[k], s[k]);
-  s.santral = Math.max(1, Math.floor(say(d.santral, 1)));
-  s.takili = typeof d.takili === 'string' && /^[0-9a-f]*$/.test(d.takili) ? d.takili : '';
-  s.fan = typeof d.fan === 'string' && /^[01]*$/.test(d.fan) ? d.fan : '';
-  s.tamir = typeof d.tamir === 'string' && /^[01]*$/.test(d.tamir) ? d.tamir : '';
-  for(const u of UP) s.up[u.id] = clamp(Math.floor(say(d.up && d.up[u.id], 0)), 0, u.max);
-  return s;
-}
-function bitsToHex(a){ let o = ''; for(let i = 0; i < N; i += 4) o += (a[i] | a[i+1]<<1 | a[i+2]<<2 | a[i+3]<<3).toString(16); return o; }
-function hexToBits(h){ const a = new Uint8Array(N); for(let i = 0; i < h.length && i*4 < N; i++){ const v = parseInt(h[i], 16); for(let b = 0; b < 4; b++) a[i*4+b] = v>>b & 1; } return a; }
-function save(){
-  if(window.__nosave || !USER || !S || saveOff) return;
-  S.takili = bitsToHex(done); S.fan = FAN.map(f => f.on ? 1 : 0).join(''); S.tamir = RAF.map(r => r.bozuk && !r.hasar ? 1 : 0).join(''); S.t = Date.now();
-  try{ localStorage.setItem(saveKey(), JSON.stringify(S)); }catch(e){}
-}
-const lv = id => S.up[id] || 0;
-const lvl2 = () => S.santral >= 2;                        // 2. seviyeden itibaren dolaplar ısınır
-const cost = u => Math.round(u.c*Math.pow(u.k, lv(u.id)));
-
-/* ================== SAHNE ================== */
-const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-let PR = Math.min(devicePixelRatio || 1, 1.75);
-renderer.setPixelRatio(PR); renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
-document.body.prepend(renderer.domElement);
-const canvas = renderer.domElement;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a121c); scene.fog = new THREE.Fog(0x0a121c, 22, 62);
-const cam = new THREE.PerspectiveCamera(72, 1, .05, 90); cam.rotation.order = 'YXZ'; scene.add(cam);
-const hemi = new THREE.HemisphereLight(0xb9d4ee, 0x2a2f3c, .55); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0dc, 1.15); sun.position.set(7, 22, 9); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left:-13, right:13, top:13, bottom:-13, near:4, far:40}); sun.shadow.bias = -.0012; sun.shadow.normalBias = .03;
-scene.add(sun);
-function resize(){ renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
-
-const lin = h => new THREE.Color(h).convertSRGBToLinear();
-const V = (x,y,z) => new THREE.Vector3(x,y,z);
-function ctex(w, h, draw, rep){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; if(rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; }
-const css = h => '#' + h.toString(16).padStart(6, '0');
-
-const HR = 27, RR = 19, MAXR = 17.7, TRAY = 7.4, DH = 4.3, DR = 10.4;
-/* --- salon --- */
-{
-  const fl = ctex(512, 512, (g,w) => { g.fillStyle = '#56626f'; g.fillRect(0,0,w,w);
-    for(let y = 0; y < 2; y++) for(let x = 0; x < 2; x++){ const X = x*256, Y = y*256; g.fillStyle = (x+y)%2 ? '#5b6874' : '#515d69'; g.fillRect(X+3, Y+3, 250, 250);
-      if(x === y){ g.fillStyle = '#2d363f'; for(let a = 0; a < 9; a++) for(let b = 0; b < 5; b++) g.fillRect(X+26+a*23, Y+30+b*42, 13, 26); } }
-  }, [14,14]);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), new THREE.MeshPhongMaterial({map:fl, shininess:70, specular:0x141a20}));
-  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
-
-  const wt = ctex(512, 512, (g,w) => { g.fillStyle = '#3a4756'; g.fillRect(0,0,w,w); g.strokeStyle = '#2a3542'; g.lineWidth = 5;
-    for(const [x,y,a,b] of [[0,0,256,300],[256,0,256,300],[0,300,512,212]]) g.strokeRect(x,y,a,b);
-    g.fillStyle = '#e0a23e'; g.fillRect(0, 296, w, 7); }, [4,1]);
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(HR, HR, 13, 6, 1, true), new THREE.MeshLambertMaterial({map:wt, side:THREE.BackSide}));
-  wall.position.y = 6.5; wt.repeat.set(24, 1); scene.add(wall);          // köşeler bölgelerin arasına gelir
-  const roof = new THREE.Mesh(new THREE.CircleGeometry(HR+1, 6), new THREE.MeshLambertMaterial({color:lin(0x1b2530)})); roof.rotation.x = Math.PI/2; roof.position.y = 13; scene.add(roof);
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.1, 13, 24), new THREE.MeshPhongMaterial({color:lin(0x4a5a6b), shininess:40})); core.position.y = 6.5; core.castShadow = true; scene.add(core);
-  const ringM = new THREE.MeshPhongMaterial({color:lin(0x2b3642), shininess:30});
-  for(const y of [4.9, 6.75, 8.6]){ const r = new THREE.Mesh(new THREE.TorusGeometry(2.05, .14, 10, 40), ringM); r.rotation.x = Math.PI/2; r.position.y = y; scene.add(r); }
-  for(let i = 0; i < 6; i++){ const a = (i+.5)*TAU/6;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(.75, .95, 13, 12), ringM); col.position.set(Math.cos(a)*22, 6.5, Math.sin(a)*22); scene.add(col);
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(7.6, .9, .25), ringM); rail.position.set(Math.cos(a)*18.6, .45, Math.sin(a)*18.6); rail.rotation.y = Math.PI/2 - a; scene.add(rail);
-    const rl = new THREE.Mesh(new THREE.BoxGeometry(7.6, .06, .27), new THREE.MeshBasicMaterial({color:lin(0xe0a23e)})); rl.position.set(rail.position.x, .8, rail.position.z); rl.rotation.y = rail.rotation.y; scene.add(rl); }
-}
-/* --- merkez göstergesi --- */
-const coreCv = document.createElement('canvas'); coreCv.width = 1536; coreCv.height = 192;
-const coreTex = new THREE.CanvasTexture(coreCv); coreTex.encoding = THREE.sRGBEncoding;
-{ const m = new THREE.Mesh(new THREE.CylinderGeometry(2.12, 2.12, 1.6, 48, 1, true), new THREE.MeshBasicMaterial({map:coreTex})); m.position.y = 5.82; scene.add(m); }
-
-/* --- hasarlı dolap şeridi (2. seviye) --- */
-const tapeMat = new THREE.MeshBasicMaterial({map:ctex(512, 150, (c,w,h) => { for(let x = -h; x < w+h; x += 52){ c.fillStyle = (x/52|0)%2 ? '#111' : '#ffb300'; c.beginPath(); c.moveTo(x,0); c.lineTo(x+52,0); c.lineTo(x+52-h,h); c.lineTo(x-h,h); c.fill(); }
-  c.fillStyle = '#111'; c.fillRect(110, 34, 292, 82); c.fillStyle = '#ffcf4a'; c.font = '900 62px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HASARLI', w/2, h/2+3); }), side:THREE.DoubleSide});
-const tapeGeo = new THREE.PlaneGeometry(1.95, .42), kivGeo = new THREE.SphereGeometry(.05, 8, 6), kivMat = new THREE.MeshBasicMaterial({color:0xfff0a0});
-/* --- soğutucu modeli (2. seviye) --- */
-const FAN = [], DEPO = [];
-const fanHouse = new THREE.BoxGeometry(.64, .2, .64).translate(0, .1, 0), fanHole = new THREE.CircleGeometry(.27, 28), fanBlade = new THREE.BoxGeometry(.5, .014, .1);
-const fanHouseMat = new THREE.MeshPhongMaterial({color:lin(0x8b98a6), shininess:70}), fanHoleMat = new THREE.MeshBasicMaterial({color:0x05080c});
-const barGeo = new THREE.BoxGeometry(.06, 1, .04).translate(0, .5, 0), barBgGeo = new THREE.BoxGeometry(.1, 2.55, .03), hazeGeo = new THREE.BoxGeometry(1.98, 2.96, .98);
-function fanModel(kanat){ const g = new THREE.Group(); g.add(new THREE.Mesh(fanHouse, fanHouseMat)); const h = new THREE.Mesh(fanHole, fanHoleMat); h.rotation.x = -Math.PI/2; h.position.y = .202; g.add(h);
-  if(kanat){ g.m = new THREE.MeshPhongMaterial({color:lin(0xc9d3dc), shininess:40}); g.bl = new THREE.Group(); g.bl.position.y = .19; for(let i = 0; i < 3; i++){ const b = new THREE.Mesh(fanBlade, g.m); b.position.x = .12; const p = new THREE.Group(); p.rotation.y = i*TAU/3; b.rotation.x = .35; p.add(b); g.bl.add(p); } g.add(g.bl); }
-  return g; }
-/* --- bölgeler ve dolaplar --- */
-const RAF = [], REG = [];
-const ledGeo = new THREE.CircleGeometry(.032, 10), leds = new THREE.InstancedMesh(ledGeo, new THREE.MeshBasicMaterial(), N); scene.add(leds); leds.frustumCulled = false;
-const rackGeo = new THREE.BoxGeometry(1.8, 2.8, .8), rackMat = new THREE.MeshPhongMaterial({color:lin(0x222b36), shininess:35});
-const portPos = new Float32Array(N*3), portX = i => ((i%PORT)%4 - 1.5)*.38, portY = i => 1.98 - Math.floor((i%PORT)/4)*.29;
-const etiket = i => BOLGE[Math.floor(i/BP)].h + (Math.floor(i%BP/PORT)+1) + '-' + (i%PORT+1);
-for(let b = 0; b < BOLGE.length; b++){
-  const B = BOLGE[b], al = b*TAU/6, d = V(Math.cos(al),0,Math.sin(al)), rot = Math.atan2(-d.x, -d.z);
-  // şehir penceresi: her takılan kablo bir pencereyi yakar
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 340;
-  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 4.8), new THREE.MeshBasicMaterial({map:tex, fog:false})); scr.position.copy(d).multiplyScalar(22.6); scr.position.y = 5.5; scr.rotation.y = rot; scene.add(scr);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(15, 5.3, .3), rackMat); frame.position.copy(d).multiplyScalar(22.8); frame.position.y = 5.5; frame.rotation.y = rot; scene.add(frame);
-  const yol = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), new THREE.MeshBasicMaterial({color:lin(B.renk), transparent:true, opacity:.10, blending:THREE.AdditiveBlending, depthWrite:false}));
-  yol.rotation.set(-Math.PI/2, 0, Math.PI/2 - al, 'YXZ'); yol.rotation.set(-Math.PI/2, 0, -al + Math.PI/2); yol.position.copy(d).multiplyScalar(14.4); yol.position.y = .02; scene.add(yol);
-  const tray = new THREE.Mesh(new THREE.BoxGeometry(2.6, .06, 15.6), new THREE.MeshPhongMaterial({color:lin(0x5d6d7d)})); tray.position.copy(d).multiplyScalar(10); tray.position.y = TRAY-.09; tray.rotation.y = rot; scene.add(tray);
-  REG.push({cv, tex, yol, al, d});
-  for(let k = 0; k < DOLAP; k++){
-    const a = al + (k-2)*.112, g = new THREE.Group(); g.position.set(Math.cos(a)*RR, 0, Math.sin(a)*RR); g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
-    const box = new THREE.Mesh(rackGeo, rackMat); box.position.y = 1.4; g.add(box);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.7), new THREE.MeshLambertMaterial({emissive:0xffffff, emissiveIntensity:.42,
-      map:ctex(432, 686, (c,w,h) => { c.fillStyle = '#0d1219'; c.fillRect(0,0,w,h); c.fillStyle = css(B.renk); c.fillRect(0,0,w,12);
-        c.font = '800 92px system-ui,sans-serif'; c.textBaseline = 'middle'; c.fillText(B.h + (k+1), 22, 66); c.font = '600 32px system-ui,sans-serif'; c.fillStyle = '#c9d6e1'; c.textAlign = 'right'; c.fillText(B.ad, w-20, 70);
-        c.textAlign = 'center';
-        for(let p = 0; p < PORT; p++){ const x = w/2 + portX(p)/1.7*w, y = h - (portY(p)-.05)/2.7*h; c.strokeStyle = '#4c5b69'; c.lineWidth = 4; c.strokeRect(x-18, y-16, 36, 32); c.fillStyle = '#04070b'; c.fillRect(x-16, y-14, 32, 28);
-          c.fillStyle = '#b7c5d1'; c.font = '700 23px system-ui,sans-serif'; c.fillText(p+1, x-34, y); } })}));
-    face.material.emissiveMap = face.material.map; face.position.set(0, 1.4, .405); g.add(face);
-    const lampM = new THREE.MeshBasicMaterial({color:0x333c46}), lamp = new THREE.Mesh(new THREE.BoxGeometry(1.5, .07, .07), lampM); lamp.position.set(0, 2.85, .34); g.add(lamp);
-    scene.add(g); g.updateMatrixWorld(true);
-    const ri = RAF.length;
-    const bar = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({color:0x45ffb0})); bar.position.set(.865, .18, .43); const barBg = new THREE.Mesh(barBgGeo, rackMat); barBg.position.set(.865, 1.43, .415); g.add(bar, barBg);
-    const haze = new THREE.Mesh(hazeGeo, new THREE.MeshBasicMaterial({color:0xff3a1a, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false})); haze.position.y = 1.4; haze.visible = false; g.add(haze);
-    for(const sx of [-.45, .45]){ const f = fanModel(true); f.position.set(sx, 2.8, -.04); f.visible = false; g.add(f); FAN.push({g:f, bl:f.bl, m:f.m, ri, on:false, toz:0, bot:false, pos:V(sx, 3, -.04)}); }
-    const tape = new THREE.Group(); for(const z of [.13, -.13]){ const t = new THREE.Mesh(tapeGeo, tapeMat); t.rotation.z = z; t.position.z = .43 + (z > 0 ? .004 : 0); tape.add(t); } tape.position.y = 1.45; tape.visible = false; g.add(tape);
-    const kiv = new THREE.Mesh(kivGeo, kivMat); kiv.position.set(.55, 2.55, .44); kiv.visible = false; g.add(kiv);
-    RAF.push({b, k, a, g, lampM, face, tape, kiv, hasar:false, bozuk:false, bar, barBg, haze, isi:0, sicak:false, n:0, pay:0, ariza:false, pos:g.position.clone()});
-    for(let p = 0; p < PORT; p++){ const i = ri*PORT+p, w = V(portX(p), portY(p), .42).applyMatrix4(g.matrixWorld); w.toArray(portPos, i*3);
-      const m = new THREE.Matrix4().makeTranslation(portX(p)+.1, portY(p)+.085, .412).premultiply(g.matrixWorld); leds.setMatrixAt(i, m); leds.setColorAt(i, new THREE.Color(0x1c242d)); }
-  }
-}
-const P = i => V(portPos[i*3], portPos[i*3+1], portPos[i*3+2]);
-/* --- soğutucu depoları: bölgelerin arasında, duvar dibinde --- */
-{ const tab = ctex(512, 128, (c,w,h) => { c.fillStyle = '#0b2a3a'; c.fillRect(0,0,w,h); c.fillStyle = '#58d6ff'; c.fillRect(0,0,w,8); c.fillStyle = '#e9f6ff'; c.font = '800 58px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SOĞUTUCU', w/2, h/2+4); });
-  const pal = new THREE.Mesh(new THREE.BoxGeometry(1.3, .14, 1.3), new THREE.MeshLambertMaterial({color:lin(0x8a6a44)}));
-  for(let i = 0; i < 6; i++){ const a = (i+.5)*TAU/6, g = new THREE.Group(); g.position.set(Math.cos(a)*16.7, 0, Math.sin(a)*16.7); g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
-    const p = pal.clone(); p.position.y = .07; g.add(p); for(let k = 0; k < 3; k++){ const f = fanModel(false); f.position.y = .14 + k*.21; f.rotation.y = k*.25; g.add(f); }
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .35), new THREE.MeshBasicMaterial({map:tab})); t.position.set(0, 1.35, .3); g.add(t);
-    const st = new THREE.Mesh(new THREE.BoxGeometry(.06, 1.3, .06), rackMat); st.position.set(0, .7, .25); g.add(st);
-    g.visible = false; scene.add(g); DEPO.push({g, pos:g.position.clone().setY(.6)}); } }
-/* --- bağlantı panelleri: kablonun ikinci ucu buraya takılır (2. seviye) --- */
-const PANEL = REG.map((R, b) => { const a = R.al - .37, g = new THREE.Group(); g.position.set(Math.cos(a)*16.9, 0, Math.sin(a)*16.9); g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
-  const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.3, .3), rackMat); box.position.y = 1.35; g.add(box);
-  const cv = document.createElement('canvas'); cv.width = 400; cv.height = 600; const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
-  const f = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.1), new THREE.MeshBasicMaterial({map:tex})); f.position.set(0, 1.35, .155); g.add(f);
-  g.visible = false; scene.add(g); g.updateMatrixWorld(true); return {g, cv, tex, b, pos:g.localToWorld(V(0, 1.35, .3))}; });
-function drawPanel(b){ const P_ = PANEL[b], c = P_.cv.getContext('2d'), B = BOLGE[b], n = regN[b]; c.fillStyle = '#0b1118'; c.fillRect(0,0,400,600); c.fillStyle = css(B.renk); c.fillRect(0,0,400,14);
-  c.font = '800 96px system-ui,sans-serif'; c.textBaseline = 'middle'; c.fillText(B.h, 24, 80); c.fillStyle = '#dfe9f1'; c.font = '700 34px system-ui,sans-serif'; c.fillText('BAĞLANTI', 112, 62); c.fillText('PANELİ', 112, 102);
-  for(let i = 0; i < BP; i++){ const x = 26 + (i%10)*35, y = 158 + Math.floor(i/10)*30; c.fillStyle = '#04070b'; c.fillRect(x, y, 28, 22); if(i < n){ c.fillStyle = css(B.renk); c.fillRect(x+6, y+5, 16, 12); } }
-  c.fillStyle = '#9fb0bf'; c.font = '700 30px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(n + ' / ' + BP, 200, 560); c.textAlign = 'left'; P_.tex.needsUpdate = true; }
-
-/* ================== KABLO GEOMETRİSİ ================== */
-const _t = V(), _n = V(), _b = V(), _p = V();
-// merkez çizgisi c (n nokta) boyunca boru köşeleri yazar
-function tube(c, co, n, r, rad, pos, nor, o){
-  _n.set(0,1,0);
-  for(let i = 0; i < n; i++){
-    const a = co + Math.max(0,i-1)*3, b = co + Math.min(n-1,i+1)*3;
-    _t.set(c[b]-c[a], c[b+1]-c[a+1], c[b+2]-c[a+2]); if(_t.lengthSq() < 1e-10) _t.set(0,0,1); _t.normalize();
-    _n.addScaledVector(_t, -_n.dot(_t)); if(_n.lengthSq() < 1e-4){ _n.set(_t.y, _t.z, _t.x); _n.addScaledVector(_t, -_n.dot(_t)); } _n.normalize(); _b.crossVectors(_t, _n);
-    for(let k = 0; k < rad; k++){ const an = k/rad*TAU, cs = Math.cos(an), sn = Math.sin(an), j = o + (i*rad+k)*3;
-      const x = _n.x*cs+_b.x*sn, y = _n.y*cs+_b.y*sn, z = _n.z*cs+_b.z*sn; nor[j] = x; nor[j+1] = y; nor[j+2] = z;
-      pos[j] = c[co+i*3]+x*r; pos[j+1] = c[co+i*3+1]+y*r; pos[j+2] = c[co+i*3+2]+z*r; }
-  }
-}
-function tubeIndex(count, n, rad){ const ix = new Uint32Array(count*(n-1)*rad*6); let q = 0;
-  for(let c = 0; c < count; c++){ const o = c*n*rad; for(let i = 0; i < n-1; i++) for(let k = 0; k < rad; k++){ const a = o+i*rad+k, b = o+i*rad+(k+1)%rad, d = a+rad, e = b+rad; ix[q++]=a; ix[q++]=b; ix[q++]=d; ix[q++]=b; ix[q++]=e; ix[q++]=d; } } return ix; }
-function catmull(pts, n, out, o){ const m = pts.length-1;
-  for(let i = 0; i < n; i++){ const u = i/(n-1)*m, k = Math.min(m-1, Math.floor(u)), t = u-k, a = pts[Math.max(0,k-1)], b = pts[k], c = pts[k+1], d = pts[Math.min(m,k+2)], t2 = t*t, t3 = t2*t;
-    for(let q = 0; q < 3; q++) out[o+i*3+q] = .5*(2*b[q] + (c[q]-a[q])*t + (2*a[q]-5*b[q]+4*c[q]-d[q])*t2 + (3*b[q]-a[q]-3*c[q]+d[q])*t3); } }
-
-// uçlarda sabit, arada hep yumuşak eğri (kübik B-spline)
-function bspline(pts, n, out, o){ const p = [pts[0], pts[0], ...pts, pts[pts.length-1], pts[pts.length-1]], m = p.length-3;
-  for(let i = 0; i < n; i++){ const u = i/(n-1)*m, k = Math.min(m-1, Math.floor(u)), t = u-k, w = 1-t, t2 = t*t, t3 = t2*t;
-    for(let q = 0; q < 3; q++) out[o+i*3+q] = (w*w*w*p[k][q] + (3*t3-6*t2+4)*p[k+1][q] + (-3*t3+3*t2+3*t+1)*p[k+2][q] + t3*p[k+3][q])/6; } }
-
-/* --- yığın --- */
-const HN = 60, HRD = 6, hV = N*HN*HRD;
-const hc = new Float32Array(N*HN*3);                       // merkez çizgileri
-const done = new Uint8Array(N), gone = new Uint8Array(N), knot = new Uint8Array(N), kind = new Uint8Array(N), busy = new Uint8Array(N);
-const plugR = new Float32Array(N), plugA = new Float32Array(N);
-const col = []; for(let i = 0; i < N; i++) col.push(new THREE.Color());
-const uH = {value:1}, uT = {value:0};
-const heapGeo = new THREE.BufferGeometry();
-const hPos = new Float32Array(hV*3), hNor = new Float32Array(hV*3), hCol = new Float32Array(hV*3), hCy = new Float32Array(hV), hHide = new Uint8Array(hV);
-heapGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3)); heapGeo.setAttribute('normal', new THREE.BufferAttribute(hNor, 3)); heapGeo.setAttribute('color', new THREE.BufferAttribute(hCol, 3));
-heapGeo.setAttribute('cy', new THREE.BufferAttribute(hCy, 1)); heapGeo.setAttribute('hid', new THREE.BufferAttribute(hHide, 1)); heapGeo.setIndex(new THREE.BufferAttribute(tubeIndex(N, HN, HRD), 1));
-function heapShader(s){ s.uniforms.uH = uH; s.vertexShader = 'attribute float cy; attribute float hid; uniform float uH;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, position.y + cy*(uH-1.0), position.z); if(hid > 0.5) transformed = vec3(0.0,-5.0,0.0);'); }
-const heapMat = new THREE.MeshPhongMaterial({vertexColors:true, shininess:55, specular:0x3a3a3a}); heapMat.onBeforeCompile = heapShader;
-const heap = new THREE.Mesh(heapGeo, heapMat); heap.castShadow = heap.receiveShadow = true; heap.frustumCulled = false;
-heap.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}); heap.customDepthMaterial.onBeforeCompile = heapShader; scene.add(heap);
-
-const plugGeo = (() => { // gövde + boğaz, uç +z yönünde
-  const gs = [[.12,.10,.17,.0],[.075,.065,.12,-.14]].map(([x,y,z,o]) => new THREE.BoxGeometry(x,y,z).translate(0,0,o)); return mergeBoxes(gs); })();
-const tipGeo = new THREE.BoxGeometry(.088, .07, .08).translate(0, 0, .122);
-function mergeBoxes(gs){ const pos = [], nor = [], ix = []; let o = 0; for(const g of gs){ pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for(const i of g.index.array) ix.push(i+o); o += g.attributes.position.count; }
-  const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3)); m.setIndex(ix); return m; }
-const plugMat = new THREE.MeshPhongMaterial({shininess:60, specular:0x444444}), tipMat = new THREE.MeshPhongMaterial({color:lin(0xe8dcc0), shininess:90, emissive:0x2a251c});
-const plugs = new THREE.InstancedMesh(plugGeo, plugMat, N), tips = new THREE.InstancedMesh(tipGeo, tipMat, N);
-const knots = new THREE.InstancedMesh(new THREE.TorusKnotGeometry(.088, .03, 48, 6, 2, 3), new THREE.MeshPhongMaterial({shininess:50}), N);
-for(const m of [plugs, tips, knots]){ m.frustumCulled = false; scene.add(m); } plugs.castShadow = true;
-const ZERO = new THREE.Matrix4().makeScale(0,0,0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), ONE = V(1.1,1.1,1.1);
-function plugWorld(i, out){ const o = i*HN*3; return out.set(hc[o], hc[o+1]*uH.value + .04, hc[o+2]); }
-function placePlug(i){
-  if(done[i]) return;                                       // takılı fiş dolapta durur
-  if(gone[i]){ plugs.setMatrixAt(i, ZERO); tips.setMatrixAt(i, ZERO); knots.setMatrixAt(i, ZERO); return; }
-  const o = i*HN*3, dx = hc[o]-hc[o+6], dz = hc[o+2]-hc[o+8]; plugWorld(i, _p);
-  _e.set(.12, Math.atan2(dx, dz), 0, 'YXZ'); _m.compose(_p, _q.setFromEuler(_e), ONE); plugs.setMatrixAt(i, _m); tips.setMatrixAt(i, _m);
-  if(knot[i]){ _p.set(hc[o+6], hc[o+7]*uH.value+.1, hc[o+8]); _m.compose(_p, _q.setFromEuler(_e), ONE); knots.setMatrixAt(i, _m); } else knots.setMatrixAt(i, ZERO);
-}
-let plugDirty = true, hideDirty = true;
-function setGone(i, g){ gone[i] = g; hHide.fill(g, i*HN*HRD, (i+1)*HN*HRD); placePlug(i); plugDirty = hideDirty = true; }
-
-function buildHeap(){ // santral numarası tohumdur: kayıt yalnızca hangi kabloların takıldığını tutar
-  const rnd = mulberry(7919*S.santral + 11), pts = [], tmp = new THREE.Color(), hsl = {};
-  const dugum = Math.min(.36, .2 + S.santral*.02);
-  for(let i = 0; i < N; i++){
-    const u = rnd(); kind[i] = u < .62 ? 0 : u < .87 ? 1 : u < .975 ? 2 : 3; knot[i] = rnd() < dugum ? 1 : 0;
-    let a = rnd()*TAU, r = Math.sqrt(50 + rnd()*(112-50)); plugA[i] = a; plugR[i] = r;
-    const dome = r => Math.max(0, 1 - Math.pow(r/DR, 2))*DH, lay = .25 + .8*Math.pow(rnd(), .6), rr = TUR[kind[i]].r;
-    pts.length = 0; const put = (r, a, y) => pts.push([Math.cos(a)*r, Math.max(rr, y), Math.sin(a)*r]);
-    put(r, a, dome(r)*1.02 + .03); put(r-.28, a+(rnd()-.5)*.03, dome(r-.28)*1.02 + .06);
-    let dir = rnd() < .5 ? -1 : 1; const n = 7 + Math.floor(rnd()*3);
-    for(let k = 0; k < n; k++){ a += dir*(.18 + rnd()*.5); if(rnd() < .25) dir = -dir; r = clamp(r + (rnd()-.56)*5.5, 2.6, 10.6); put(r, a, dome(r)*lay*(.8+rnd()*.3) + (rnd() < .22 ? rnd()*.55 : 0) + rr); }
-    put(1.95, a, .3 + rnd()*3.4);
-    bspline(pts, HN, hc, i*HN*3); for(let k = 0; k < HN; k++) if(hc[(i*HN+k)*3+1] < rr) hc[(i*HN+k)*3+1] = rr;
-    tube(hc, i*HN*3, HN, rr, HRD, hPos, hNor, i*HN*HRD*3);
-    tmp.setHex(BOLGE[Math.floor(i/BP)].renk).getHSL(hsl); col[i].setHSL((hsl.h + (rnd()-.5)*.035 + 1)%1, clamp(hsl.s*(.85+rnd()*.15),0,1), clamp(hsl.l*(.78+rnd()*.38),0,.8)).convertSRGBToLinear();
-    for(let k = 0; k < HN; k++){ const q = (i*HN+k), x = hc[q*3], y = hc[q*3+1], z = hc[q*3+2], top = dome(Math.hypot(x,z)), ao = clamp(.22 + .78*(y+.12)/(top+.14), .22, 1);
-      const serit = kind[i] === 1 && k%4 < 1 ? .45 : kind[i] === 2 ? 1.5 : 1;
-      for(let v = 0; v < HRD; v++){ const j = q*HRD+v; hCy[j] = y; hCol[j*3] = col[i].r*ao*serit; hCol[j*3+1] = col[i].g*ao*serit; hCol[j*3+2] = col[i].b*ao*serit; } }
-    plugs.setColorAt(i, col[i]); knots.setColorAt(i, col[i]);
-  }
-  for(const k of ['position','normal','color','cy']) heapGeo.attributes[k].needsUpdate = true;
-  plugs.instanceColor.needsUpdate = knots.instanceColor.needsUpdate = true;
-}
-
-/* --- takılı, düzenli kablolar --- */
-const TN = 32, TRD = 5, tV = N*TN*TRD, tc = new Float32Array(TN*3);
-const tGeo = new THREE.BufferGeometry(), tPos = new Float32Array(tV*3), tNor = new Float32Array(tV*3), tCol = new Float32Array(tV*3), tA = new Float32Array(tV), tB = new Float32Array(tV).fill(1e9);
-for(const [n,a,s] of [['position',tPos,3],['normal',tNor,3],['color',tCol,3],['aT',tA,1],['aB',tB,1]]) tGeo.setAttribute(n, new THREE.BufferAttribute(a, s));
-tGeo.setIndex(new THREE.BufferAttribute(tubeIndex(N, TN, TRD), 1));
-const tMat = new THREE.MeshPhongMaterial({vertexColors:true, shininess:50, specular:0x333333});
-tMat.onBeforeCompile = s => { s.uniforms.uT = uT;
-  s.vertexShader = 'attribute float aT; attribute float aB; varying float vT; varying float vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vT = aT; vB = aB; if(aB > 1e8) transformed = vec3(0.0,-5.0,0.0);');
-  s.fragmentShader = 'uniform float uT; varying float vT; varying float vB;\n' + s.fragmentShader
-    .replace('void main() {', 'void main() { float bs = (uT - vB)/0.8; if(1.0 - vT > bs) discard;')
-    .replace('#include <emissivemap_fragment>', 'float w = fract(vT*1.2 - uT*0.28 + fract(vB*7.31)); totalEmissiveRadiance += diffuseColor.rgb*(0.16 + 1.9*smoothstep(0.94, 0.985, w)*(1.0 - smoothstep(0.985, 1.0, w)) + 1.6*(1.0 - smoothstep(0.0, 2.2, bs)));'); };
-const tidy = new THREE.Mesh(tGeo, tMat); tidy.frustumCulled = false; scene.add(tidy);
-function chaikin(p){ const o = [p[0]]; for(let i = 0; i < p.length-1; i++){ const a = p[i], b = p[i+1]; o.push([0,1,2].map(q => a[q]*.75+b[q]*.25), [0,1,2].map(q => a[q]*.25+b[q]*.75)); } o.push(p[p.length-1]); return o; }
-let tLo = 1e9, tHi = 0;                                     // ekran kartına yalnızca değişen aralık gönderilir
-function layTidy(i, born){
-  const b = Math.floor(i/BP), s = i%BP, d = REG[b].d, rx = -d.z, rz = d.x, w = (s%40-19.5)*.058, y = TRAY + Math.floor(s/40)*.06, raf = RAF[Math.floor(i/PORT)], M = raf.g.matrixWorld;
-  const at = (r, l, y) => [d.x*r + rx*l, y, d.z*r + rz*l], loc = (x,y,z) => V(x,y,z).applyMatrix4(M).toArray(), px = portX(i), py = portY(i), z = .46 + (i%PORT>>2)*.012;
-  let p = [at(1.9, w*.35, y), at(3.2, w, y), at(17.2, w, y), loc(px+.1, y-.1, .8), loc(px+.11, 3, z+.04), loc(px+.11, py+.22, z+.04), loc(px, py+.02, .66), loc(px, py, .5)];
-  p = chaikin(chaikin(p)); for(let k = 0; k < TN; k++) for(let q = 0; q < 3; q++) tc[k*3+q] = p[k][q];
-  const o = i*TN*TRD, r = TUR[kind[i]].r*.62; tube(tc, 0, TN, r, TRD, tPos, tNor, o*3);
-  for(let k = 0; k < TN; k++) for(let v = 0; v < TRD; v++){ const j = o+k*TRD+v; tA[j] = k/(TN-1); tB[j] = born; tCol[j*3] = col[i].r; tCol[j*3+1] = col[i].g; tCol[j*3+2] = col[i].b; }
-  tLo = Math.min(tLo, o); tHi = Math.max(tHi, o+TN*TRD);
-  // fişi porta yerleştir
-  _m.compose(V(px, py, .5), _q.setFromEuler(_e.set(0, Math.PI, 0)), V(1,1,1)).premultiply(M); plugs.setMatrixAt(i, _m); tips.setMatrixAt(i, ZERO); knots.setMatrixAt(i, ZERO); plugDirty = true;
-}
-/* --- tavandan sarkan dağınık kablolar: bölge bitince toplanır --- */
-{ const rnd = mulberry(42), c = new Float32Array(20*3);
-  REG.forEach((R, b) => { const K = 16, pos = new Float32Array(K*20*5*3), nor = new Float32Array(K*20*5*3);
-    for(let i = 0; i < K; i++){ const a = R.al + (rnd()-.5)*.8, r = 12 + rnd()*5, a2 = a + (rnd()-.5)*.35, r2 = r + (rnd()-.5)*5, dip = 8 + rnd()*3;
-      catmull([[Math.cos(a)*r,13,Math.sin(a)*r],[Math.cos(a)*r,dip+1,Math.sin(a)*r],[Math.cos((a+a2)/2)*(r+r2)/2,dip-.4,Math.sin((a+a2)/2)*(r+r2)/2],[Math.cos(a2)*r2,dip+1.3,Math.sin(a2)*r2],[Math.cos(a2)*r2,13,Math.sin(a2)*r2]], 20, c, 0); tube(c, 0, 20, .03, 5, pos, nor, i*20*5*3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('normal', new THREE.BufferAttribute(nor,3)); g.setIndex(new THREE.BufferAttribute(tubeIndex(K,20,5),1));
-    R.sark = new THREE.Mesh(g, new THREE.MeshPhongMaterial({color:lin(BOLGE[b].renk)})); scene.add(R.sark); }); }
-
-/* ================== HALAT (elde taşınan kablo) ================== */
-const RN = 18, RS = 44;
-class Rope{
-  constructor(){ this.x = new Float32Array(RN*3); this.o = new Float32Array(RN*3); this.c = new Float32Array(RS*3); this.pts = Array.from({length:RN}, () => [0,0,0]);
-    const g = this.geo = new THREE.BufferGeometry(); this.p = new Float32Array(RS*6*3); this.n = new Float32Array(RS*6*3);
-    g.setAttribute('position', new THREE.BufferAttribute(this.p,3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n,3)); g.setIndex(new THREE.BufferAttribute(tubeIndex(1,RS,6),1));
-    this.mesh = new THREE.Mesh(g, new THREE.MeshPhongMaterial({shininess:55, specular:0x3a3a3a})); this.mesh.frustumCulled = false; this.mesh.visible = false; scene.add(this.mesh); }
-  start(i){ this.anc = null; this.i = i; this.r = TUR[kind[i]].r; this.mesh.material.color.copy(col[i]); this.mesh.visible = true;
-    for(let k = 0; k < RN; k++){ const s = (i*HN + Math.round(k/(RN-1)*(HN-1)))*3; this.x[k*3] = hc[s]; this.x[k*3+1] = hc[s+1]*uH.value; this.x[k*3+2] = hc[s+2]; } this.o.set(this.x); }
-  step(h, dt){ const x = this.x, o = this.o, g = 9*dt*dt, e = (RN-1)*3;
-    for(let k = 1; k < RN-1; k++) for(let q = 0; q < 3; q++){ const j = k*3+q, v = (x[j]-o[j])*.9; o[j] = x[j]; x[j] += v - (q === 1 ? g : 0); }
-    x[0] = h.x; x[1] = h.y; x[2] = h.z; if(this.anc){ x[e] = this.anc.x; x[e+1] = this.anc.y; x[e+2] = this.anc.z; }
-    const L = (Math.hypot(h.x-x[e], h.z-x[e+2])*1.06 + 1.6)/(RN-1);
-    for(let it = 0; it < 7; it++) for(let k = 0; k < RN-1; k++){ const a = k*3, b = a+3, dx = x[b]-x[a], dy = x[b+1]-x[a+1], dz = x[b+2]-x[a+2], l = Math.hypot(dx,dy,dz)||1e-6, f = (l-L)/l, wa = k === 0 ? 0 : k === RN-2 ? 1 : .5, wb = k === RN-2 ? 0 : k === 0 ? 1 : .5;
-      x[a] += dx*f*wa; x[a+1] += dy*f*wa; x[a+2] += dz*f*wa; x[b] -= dx*f*wb; x[b+1] -= dy*f*wb; x[b+2] -= dz*f*wb; }
-    for(let k = 1; k < RN-1; k++){ const j = k*3, r = Math.hypot(x[j], x[j+2]), y = this.r + (r < DR ? (1-r*r/(DR*DR))*DH*uH.value*heapFill : 0); if(x[j+1] < y){ x[j+1] = y; o[j] += (x[j]-o[j])*.35; o[j+2] += (x[j+2]-o[j+2])*.35; } }
-    for(let k = 0; k < RN; k++){ const p = this.pts[k]; p[0] = x[k*3]; p[1] = x[k*3+1]; p[2] = x[k*3+2]; }
-    catmull(this.pts, RS, this.c, 0); tube(this.c, 0, RS, this.r, 6, this.p, this.n, 0); this.geo.attributes.position.needsUpdate = this.geo.attributes.normal.needsUpdate = true; }
-  stop(){ this.mesh.visible = false; }
-}
-const ropes = []; const getRope = () => { const r = ropes.find(r => !r.mesh.visible) || (ropes.push(new Rope()), ropes[ropes.length-1]); return r; };
-let heapFill = 1;
-
-/* ================== SES ================== */
-let AC = null, master = null, noiseB = null, hum = null;
-function audioOn(){ if(AC){ if(AC.state === 'suspended') AC.resume(); return; }
-  try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
-  master = AC.createGain(); master.gain.value = S.ses; master.connect(AC.destination);
-  noiseB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseB.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
-  hum = AC.createGain(); hum.gain.value = .05; hum.connect(master);
-  const n = AC.createBufferSource(); n.buffer = noiseB; n.loop = true; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 190; n.connect(f); f.connect(hum); n.start();
-  [[98,.10],[146.8,.07],[220,.035]].forEach(([fr,v],i) => { const o = AC.createOscillator(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.value = v; l.frequency.value = .05+i*.031; lg.gain.value = v*.7; l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(hum); o.start(); l.start(); }); }
-function noise(dur, type, f0, f1, vol, t = 0){ if(!AC) return; const T = AC.currentTime+t, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseB; f.type = type; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(f1, T+dur);
-  g.gain.setValueAtTime(vol, T); g.gain.exponentialRampToValueAtTime(.0008, T+dur); s.connect(f); f.connect(g); g.connect(master); s.start(T, Math.random()*.5, dur+.02); }
-function tone(fr, dur, vol, type = 'sine', t = 0){ if(!AC) return; const T = AC.currentTime+t, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = fr; g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(vol, T+.008); g.gain.exponentialRampToValueAtTime(.0005, T+dur); o.connect(g); g.connect(master); o.start(T); o.stop(T+dur+.03); }
-const GAM = [0,2,4,7,9], nota = n => 293.66*Math.pow(2, (GAM[n%5] + 12*Math.floor(n/5))/12);
-const ses = { al(){ noise(.22,'bandpass',500,1700,.22); tone(180,.07,.1,'triangle'); },
-  tak(n, vol = 1){ noise(.035,'highpass',2600,4200,.35*vol); noise(.05,'bandpass',900,500,.4*vol,.03); tone(nota(Math.min(n,14)),.75,.13*vol,'sine',.04); tone(nota(Math.min(n,14))*2,.4,.035*vol,'sine',.04); },
-  birak(){ noise(.14,'lowpass',900,200,.3); }, cozul(){ noise(.07,'bandpass',500+Math.random()*700,300,.1); }, coz(){ noise(.2,'bandpass',700,2400,.25); tone(440,.2,.09,'triangle'); },
-  adim(){ noise(.07,'lowpass',420,140,.12); }, satin(){ [0,2,4].forEach((n,i) => tone(nota(n+3),.3,.09,'triangle',i*.07)); }, yok(){ tone(140,.12,.08,'triangle'); },
-  ariza(){ [0,.18].forEach(t => tone(330,.13,.06,'square',t)); }, onar(){ noise(.1,'highpass',2000,5000,.2); [4,7].forEach((n,i) => tone(nota(n),.4,.1,'sine',i*.09)); },
-  dolap(){ [0,2,4,5].forEach((n,i) => tone(nota(n),.9,.08,'triangle',i*.08)); }, bolge(){ [0,2,4,5,7,9,10].forEach((n,i) => { tone(nota(n),2,.09,'sine',i*.12); tone(nota(n)/2,2.4,.06,'triangle',i*.12); }); } };
-
-/* ================== OYUN DURUMU ================== */
-const pl = {x:0, z:13, yaw:0, pitch:-.12, bob:0, step:0};
-let elFan = false, isiUyari = false, temizP = 0, tamirP = 0;
-let held = [], bots = [], phase = 'menu', target = null, pressing = false, tik = false, shake = 0, knotP = 0, fixP = 0, combo = 0, comboT = 0, faultT = 60, gelir = 0, kalan = N, hTarget = 1, saveT = 0, tutor = 0;
-const regN = new Uint8Array(6), regDone = () => regN.reduce((a,n) => a + (n === BP), 0);
-const bantC = () => Math.pow(1.25, lv('bant'))*Math.pow(1.3, regDone())*Math.pow(3, S.santral-1);
-const cap = () => 1 + lv('aski');
-function recalc(){ let g = 0; for(const r of RAF) if(!r.ariza && !r.sicak) g += r.pay*(r.n === PORT ? 1.2 : 1); gelir = g*bantC(); }
-// yığının bel hizasını geçen kısmına girilmez; yığın eridikçe merkeze yaklaşılır
-const heapLimit = () => Math.max(2.9, DR*Math.sqrt(Math.max(0, 1 - .6/(DH*uH.value))));
-
-function rebuild(){ // sahneyi kayıttan kurar
-  held.forEach(h => h.rope.stop()); held = []; bots.forEach(b => b.drop()); tB.fill(1e9); tLo = 0; tHi = tV; gone.fill(0); busy.fill(0); hHide.fill(0);
-  buildHeap(); done.set(hexToBits(S.takili)); regN.fill(0); RAF.forEach(r => { r.n = 0; r.pay = 0; r.ariza = false; r.isi = 0; r.sicak = false; r.haze.visible = false; }); kalan = N;
-  elFan = false; FAN.forEach((f,j) => { f.on = lvl2() && S.fan[j] === '1'; f.toz = 0; f.bot = false; f.g.visible = f.on; });
-  DEPO.forEach(d => { d.g.visible = lvl2(); }); PANEL.forEach(p => { p.g.visible = lvl2(); });
-  { const rnd = mulberry(331*S.santral + 7); RAF.forEach(r => { r.bozuk = false; }); if(lvl2()) for(let b = 0; b < 6; b++){ const a = Math.floor(rnd()*DOLAP); let c = Math.floor(rnd()*(DOLAP-1)); if(c >= a) c++; RAF[b*DOLAP+a].bozuk = RAF[b*DOLAP+c].bozuk = true; }
-    RAF.forEach((r, ri) => { r.hasar = r.bozuk && S.tamir[ri] !== '1'; hasarGoster(r); }); } RAF.forEach(r => { r.bar.visible = r.barBg.visible = lvl2(); }); isiUyari = FAN.some(f => f.on);
-  for(let i = 0; i < N; i++){ if(done[i]){ gone[i] = 1; hHide.fill(1, i*HN*HRD, (i+1)*HN*HRD); book(i); layTidy(i, -10-Math.random()*9); } }
-  uH.value = hTarget = heapH(); heapFill = Math.pow(kalan/N, .7); for(let i = 0; i < N; i++) if(!done[i]) placePlug(i);
-  plugDirty = hideDirty = true; for(let i = 0; i < N; i++) led(i); RAF.forEach(lamp); for(let b = 0; b < 6; b++) drawCity(b); drawCore(); recalc(); syncBots();
-}
-const heapH = () => .10 + .90*Math.pow(kalan/N, .55);
-function book(i){ const r = RAF[Math.floor(i/PORT)]; r.n++; r.pay += TUR[kind[i]].pay; regN[r.b]++; kalan--; }
-const _c = new THREE.Color();
-function led(i){ const r = RAF[Math.floor(i/PORT)]; leds.setColorAt(i, _c.set(done[i] ? (r.sicak ? 0xff3b2f : r.ariza ? 0xff9a1f : 0x45ffb0) : 0x26303a).convertSRGBToLinear()); leds.instanceColor.needsUpdate = true; }
-function lamp(r){ r.lampM.color.set(r.hasar ? 0x5a1010 : r.sicak ? 0xff2a1a : r.ariza ? 0xffa01f : r.n === PORT ? BOLGE[r.b].renk : 0x333c46).convertSRGBToLinear(); }
-function drawCity(b){
-  const {cv, tex, yol, sark} = REG[b], g = cv.getContext('2d'), B = BOLGE[b], n = regN[b], f = n/BP, rnd = mulberry(b*97+5), W = 1024, H = 340;
-  const sky = g.createLinearGradient(0,0,0,H); sky.addColorStop(0, '#070d18'); sky.addColorStop(1, f === 1 ? '#24466b' : '#101e31'); g.fillStyle = sky; g.fillRect(0,0,W,H);
-  g.fillStyle = 'rgba(255,255,255,.5)'; for(let i = 0; i < 40; i++) g.fillRect(rnd()*W, rnd()*130, 2, 2);
-  const win = []; let x = 0; while(x < W){ const w = 46+rnd()*60, h = 60+rnd()*125; g.fillStyle = '#04080f'; g.fillRect(x, H-h, w-5, h); for(let wx = x+9; wx < x+w-17; wx += 15) for(let wy = H-h+12; wy < H-14; wy += 21) win.push([wx,wy,rnd()]); x += w; }
-  win.sort((a,b) => a[2]-b[2]); const on = Math.round(f*win.length); win.forEach((w,i) => { g.fillStyle = i < on ? (w[2]*7%1 < .7 ? '#ffd98a' : css(B.renk)) : '#141c28'; g.fillRect(w[0], w[1], 8, 12); });
-  g.fillStyle = css(B.renk); g.font = '800 84px system-ui,sans-serif'; g.textBaseline = 'middle'; g.fillText(B.h, 28, 62); g.fillStyle = '#eef4f9'; g.font = '700 50px system-ui,sans-serif'; g.fillText(B.ad, 108, 62);
-  g.textAlign = 'right'; g.font = '700 44px system-ui,sans-serif'; g.fillText(f === 1 ? 'çevrimiçi' : n + ' / ' + BP, W-28, 62); g.textAlign = 'left';
-  g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(28, 112, W-56, 9); g.fillStyle = css(B.renk); g.fillRect(28, 112, (W-56)*f, 9);
-  tex.needsUpdate = true; yol.material.opacity = .07 + .2*f; sark.visible = f < 1; if(lvl2()) drawPanel(b);
-}
-const yuzde = () => (N-kalan)/N*100;
-function drawCore(){ const g = coreCv.getContext('2d'), p = yuzde(); g.fillStyle = '#07111a'; g.fillRect(0,0,1536,192); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 120px system-ui,sans-serif'; g.fillStyle = '#6ff0c8';
-  for(let i = 0; i < 4; i++) g.fillText('%' + (p < 10 ? p.toLocaleString('tr',{maximumFractionDigits:1}) : Math.floor(p)), 192+i*384, 102); coreTex.needsUpdate = true; hemi.intensity = .8 + .45*p/100; }
-
-/* --- kablo işlemleri --- */
-function take(i){ setGone(i, 1); busy[i] = 1; const rope = getRope(); rope.start(i); return {i, rope}; }
-function giveBack(h){ h.rope.stop(); busy[h.i] = 0; knot[h.i] = 0; setGone(h.i, 0); }
-function connect(i, byBot){
-  done[i] = 1; busy[i] = 0; layTidy(i, uT.value); book(i); led(i); const r = RAF[Math.floor(i/PORT)], pay = TUR[kind[i]].pay; S.adet++;
-  let carp = 1;
-  if(!byBot){ combo = comboT > 0 ? combo+1 : 0; comboT = 5 + lv('ritim'); carp = 1 + Math.min(combo, 12)*.1*(1+lv('ritim')*.6); ses.tak(combo); } else { const d = Math.hypot(r.pos.x-pl.x, r.pos.z-pl.z); if(d < 14) ses.tak(Math.floor(Math.random()*6), .45*(1-d/14)); }
-  const odul = pay*12*bantC()*carp; kazan(odul);
-  const once = yuzde()-100/N, sonra = yuzde(); hTarget = heapH(); lamp(r); recalc(); drawCity(r.b); drawCore();
-  const bolgeTam = regN[r.b] === BP, hed = HEDEF.find(h => once < h[0]-1e-6 && sonra >= h[0]-1e-6);
-  if(kalan === 0) bitir(); else if(bolgeTam){ ses.bolge(); toast(BOLGE[r.b].ad + ' çevrimiçi', BOLGE[r.b].cevap + ' Bütün gelir %30 arttı.', 6); }
-  else if(hed){ ses.dolap(); kazan(gelir*30); toast(hed[1], 'Ödül: ' + fmt(gelir*30) + ' sinyal', 4); }
-  else if(r.n === PORT){ ses.dolap(); kazan(gelir*15); toast(BOLGE[r.b].h + (r.k+1) + ' dolabı tamam', 'Bu dolabın geliri %20 arttı.', 3); }
-  saveT = Math.min(saveT, 1.5);
-  return odul;
-}
-function kazan(v){ S.sinyal += v; S.toplam += v; }
-function bitir(){ S.bitti = Math.max(S.bitti, S.santral); ses.bolge(); toast('Bütün şehir çevrimiçi', S.santral === 1 ? '720 kablonun hepsi yerinde. Duraklatınca 2. seviyeye geçebilirsin.' : '720 kablonun hepsi yerinde. Duraklatınca sonraki salona geçebilirsin.', 12); save(); }
-
-/* ================== ÖRÜMCEKLER ================== */
-class Bot{
-  constructor(n){ this.n = n; const g = this.g = new THREE.Group(), m = new THREE.MeshPhongMaterial({color:lin(0xdfe7ee), shininess:80}), k = new THREE.MeshPhongMaterial({color:lin(0x2a333d)});
-    const b = new THREE.Mesh(new THREE.SphereGeometry(.27, 18, 12), m); b.scale.set(1,.62,1.2); b.position.y = .42; g.add(b);
-    this.eye = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8), new THREE.MeshBasicMaterial({color:0x6ff0c8})); this.eye.position.set(0,.46,.3); g.add(this.eye);
-    this.legs = []; for(let i = 0; i < 6; i++){ const s = i%2 ? 1 : -1, l = new THREE.Group(); l.position.set(s*.2, .42, (Math.floor(i/2)-1)*.2);
-      const up = new THREE.Mesh(new THREE.BoxGeometry(.34,.045,.045), k); up.position.x = s*.15; up.rotation.z = s*.5; const dn = new THREE.Mesh(new THREE.BoxGeometry(.045,.5,.045), k); dn.position.set(s*.33,-.16,0); dn.rotation.z = s*.18; l.add(up, dn); g.add(l); this.legs.push(l); }
-    const a = n*1.3; this.x = Math.cos(a)*11.5; this.z = Math.sin(a)*11.5; this.yaw = 0; this.ph = n; this.load = []; this.st = 'ara'; this.w = 0; this.tgt = null; scene.add(g); }
-  drop(){ this.load.forEach(giveBack); this.load = []; if(this.want != null) busy[this.want] = 0; this.want = null; if(this.st === 'temiz' && FAN[this.tgt]) FAN[this.tgt].bot = false; this.st = 'ara'; }
-  go(tx, tz, dt){ // yığının çevresinden dolaşarak yürü
-    const a = Math.atan2(this.z,this.x), r = Math.hypot(this.x,this.z), ta = Math.atan2(tz,tx), da = angd(ta,a); let gx = tx, gz = tz;
-    if(Math.abs(da) > .5){ const ring = 12.4, na = a + Math.sign(da)*.3; gx = Math.cos(na)*ring; gz = Math.sin(na)*ring; }
-    const dx = gx-this.x, dz = gz-this.z, d = Math.hypot(dx,dz), v = 1.5*(1+.25*lv('motor'))*dt; if(Math.hypot(tx-this.x, tz-this.z) < .12+v) return true;
-    this.x += dx/d*Math.min(v,d); this.z += dz/d*Math.min(v,d); this.yaw += angd(Math.atan2(dx,dz), this.yaw)*Math.min(1,dt*7); this.ph += v*5; return false; }
-  pick(near, rack){ let best = -1, bd = 1e9; const ok = lv('cene') > 0, a = Math.atan2(this.z,this.x);
-    for(let i = 0; i < N; i++){ if(gone[i] || busy[i] || (knot[i] && !ok) || (rack != null && Math.floor(i/PORT) !== rack) || RAF[Math.floor(i/PORT)].hasar) continue; const d = Math.abs(angd(plugA[i],a))*9 + Math.abs(plugR[i]-9)*.6; if(d < bd){ bd = d; best = i; } } return best; }
-  upd(dt){ this.w -= dt;
-    if(this.st === 'ara'){ if(this.w <= 0){
-        if(lv('usta')){ const r = RAF.findIndex(r => r.ariza && !r.bot); if(r >= 0){ RAF[r].bot = true; this.tgt = r; this.st = 'onar'; } }
-        if(this.st === 'ara' && lvl2() && lv('temiz')){ const j = FAN.findIndex(f => f.on && f.toz > .5 && !f.bot); if(j >= 0){ FAN[j].bot = true; this.tgt = j; this.st = 'temiz'; } }
-        if(this.st === 'ara'){ const i = this.pick(); if(i < 0) this.w = 2; else { this.want = i; busy[i] = 1; this.st = 'al'; this.w = 0; this.hz = 0; } } } }
-    else if(this.st === 'al'){ const i = this.want, R = Math.max(heapLimit()+1.2, plugR[i]+.3); if(this.go(Math.cos(plugA[i])*R, Math.sin(plugA[i])*R, dt)){ if(!this.hz){ this.hz = 1; this.w = knot[i] ? 2.2 : .5; } else if(this.w <= 0){ this.hz = 0; this.want = null; this.load.push(take(i));
-          const n = this.load.length < 1+lv('sirt') ? this.pick(0, Math.floor(this.load[0].i/PORT)) : -1; if(n >= 0){ this.want = n; busy[n] = 1; } else this.st = 'tak'; } } }
-    else if(this.st === 'tak'){ const r = RAF[Math.floor(this.load[0].i/PORT)], R = RR-1.25; if(this.go(Math.cos(r.a)*R, Math.sin(r.a)*R, dt)){ this.yaw += angd(Math.atan2(Math.cos(r.a),Math.sin(r.a)), this.yaw)*Math.min(1,dt*9); if(!this.hz){ this.hz = 1; this.w = .7; } else if(this.w <= 0){ this.hz = 0; const h = this.load.shift(); h.rope.stop(); connect(h.i, true); if(!this.load.length) this.st = 'ara'; } } }
-    else if(this.st === 'onar'){ const r = RAF[this.tgt], R = RR-1.25; if(!r.ariza){ r.bot = false; this.st = 'ara'; } else if(this.go(Math.cos(r.a)*R, Math.sin(r.a)*R, dt)){ if(!this.hz){ this.hz = 1; this.w = 1.5; } else if(this.w <= 0){ this.hz = 0; onar(this.tgt, true); this.st = 'ara'; } } }
-    else if(this.st === 'temiz'){ const f = FAN[this.tgt], r = RAF[f.ri], R = RR-1.25; if(!f.on){ f.bot = false; this.st = 'ara'; } else if(this.go(Math.cos(r.a)*R, Math.sin(r.a)*R, dt)){ if(!this.hz){ this.hz = 1; this.w = 1.2; } else if(this.w <= 0){ this.hz = 0; temizle(this.tgt, true); this.st = 'ara'; } } }
-    this.g.position.set(this.x, Math.abs(Math.sin(this.ph*2))*.02, this.z); this.g.rotation.y = this.yaw; this.legs.forEach((l,i) => { const s = Math.sin(this.ph*2 + (i%2 ? 0 : Math.PI) + Math.floor(i/2)*2); l.rotation.y = s*.3; });
-    this.eye.material.color.setHex(this.load.length ? BOLGE[Math.floor(this.load[0].i/BP)].renk : 0x6ff0c8);
-    this.load.forEach((h,k) => h.rope.step(_p.set(this.x + Math.sin(this.yaw)*.1, .68+k*.09, this.z + Math.cos(this.yaw)*.1), dt)); }
-}
-function syncBots(){ while(bots.length < lv('or')) bots.push(new Bot(bots.length)); }
-
-/* ================== ARIZA ================== */
-function arizaTick(dt){ faultT -= dt; if(faultT > 0) return; faultT = (75 + Math.random()*50)*(1 + .5*lv('sig'));
-  const a = RAF.filter(r => r.n >= 6 && !r.ariza); if(!a.length || RAF.filter(r => r.ariza).length >= 2) return;
-  const r = a[Math.floor(Math.random()*a.length)]; r.ariza = true; r.bot = false; lamp(r); for(let p = 0; p < PORT; p++) led(RAF.indexOf(r)*PORT+p); recalc(); ses.ariza(); }
-function onar(ri, byBot){ const r = RAF[ri]; r.ariza = false; r.bot = false; lamp(r); for(let p = 0; p < PORT; p++) led(ri*PORT+p); recalc(); const o = Math.max(30, gelir*12); kazan(o); if(!byBot){ ses.onar(); pop('+' + fmt(o)); } }
-
-/* ================== ISI VE SOĞUTUCULAR (2. seviye) ================== */
-const fanN = () => FAN.reduce((a,f) => a + f.on, 0), bosSlot = ri => FAN.findIndex(f => f.ri === ri && !f.on);
-const fanFiyat = () => Math.round(5000*Math.pow(3, S.santral-2)*Math.pow(1.07, fanN()));
-const _ic = new THREE.Color(), SOGUK = new THREE.Color(0x45ffb0), SICAK = new THREE.Color(0xff3b2f), TOZ = new THREE.Color(0x6b5a44), TEMIZ = new THREE.Color(0xc9d3dc);
-function isiTick(dt){
-  if(!lvl2()) return; const mac = Math.pow(.85, lv('macun')), guc = 1 + .2*lv('fan'), tz = Math.pow(.6, lv('filtre'));
-  RAF.forEach((r, ri) => { let sog = .002;
-    for(const f of FAN) if(f.ri === ri && f.on){ f.toz = Math.min(1, f.toz + dt/240*tz); sog += .0075*guc*(1 - .8*f.toz); }
-    const yuk = r.sicak || r.ariza ? 0 : r.n/PORT; r.isi = clamp(r.isi + (.012*yuk*mac - sog - (r.sicak ? .008 : 0))*dt, 0, 1);
-    if(!r.sicak && r.isi >= 1){ r.sicak = true; lamp(r); for(let p = 0; p < PORT; p++) led(ri*PORT+p); recalc(); ses.ariza(); toast(BOLGE[r.b].h + (r.k+1) + ' aşırı ısındı', 'Soğuyana kadar gelir vermez. Üstüne soğutucu tak.', 4); }
-    else if(r.sicak && r.isi < .45){ r.sicak = false; lamp(r); for(let p = 0; p < PORT; p++) led(ri*PORT+p); recalc(); }
-    if(!isiUyari && r.isi > .5){ isiUyari = true; toast('Dolaplar ısınıyor', 'Duvar dibindeki depodan soğutucu al, dolabın üstüne tak.', 7); }
-    r.bar.scale.y = Math.max(.001, r.isi*2.5); r.bar.material.color.copy(SOGUK).lerp(SICAK, clamp((r.isi-.3)/.6, 0, 1));
-    const o = r.sicak ? .2 + .12*Math.sin(uT.value*8) : clamp((r.isi-.7)/.3, 0, 1)*.16; r.haze.visible = o > .005; r.haze.material.opacity = o; });
-  for(const f of FAN) if(f.on){ f.bl.rotation.y += dt*16*(1 - .75*f.toz); f.m.color.copy(TEMIZ).lerp(TOZ, f.toz); }
-}
-const tamirFiyat = () => Math.round(20000*Math.pow(3, S.santral-2));
-function hasarGoster(r){ r.tape.visible = r.hasar; r.kiv.visible = false; r.face.material.emissiveIntensity = r.hasar ? .07 : .42; lamp(r); }
-function tamirEt(ri){ const r = RAF[ri], c = tamirFiyat(); if(S.sinyal < c){ ses.yok(); return; } S.sinyal -= c; r.hasar = false; hasarGoster(r); ses.dolap(); toast(BOLGE[r.b].h + (r.k+1) + ' tamir edildi', 'Artık kablolarını takabilirsin.', 3); saveT = Math.min(saveT, 1.5); }
-function ilkUc(h){ const r = RAF[Math.floor(h.i/PORT)]; h.uc = 1; h.rope.anc = P(h.i); ses.tak(0, .6); heldChanged(); pop('1. uç takıldı'); }
-function fanTak(ri){ const j = bosSlot(ri), c = fanFiyat(); if(j < 0) return; if(S.sinyal < c){ ses.yok(); return; }
-  S.sinyal -= c; FAN[j].on = true; FAN[j].toz = 0; FAN[j].g.visible = true; elFan = false; heldChanged(); ses.satin(); pop('Soğutucu takıldı'); saveT = Math.min(saveT, 1.5); }
-function temizle(j, byBot){ const f = FAN[j]; f.toz = 0; f.bot = false; if(!byBot){ const o = Math.max(20, gelir*3); kazan(o); ses.onar(); pop('+' + fmt(o)); } }
-
-/* ================== ELDEKİLER VE İŞARETLER ================== */
-const hand = new THREE.Group(); cam.add(hand); hand.position.set(.34, -.3, -.62);
-const vPlugs = []; for(let i = 0; i < 8; i++){ const g = new THREE.Group(), m = new THREE.MeshPhongMaterial({shininess:60, specular:0x444444}); g.add(new THREE.Mesh(plugGeo, m), new THREE.Mesh(tipGeo, tipMat)); g.m = m; g.visible = false; hand.add(g); vPlugs.push(g); }
-const glove = new THREE.Group(); { const m = new THREE.MeshPhongMaterial({color:lin(0x33424f), shininess:20}), m2 = new THREE.MeshPhongMaterial({color:lin(0xe0a23e)}); const s = (x,y,z,a,b,c,mm = m) => { const e = new THREE.Mesh(new THREE.SphereGeometry(1,14,10), mm); e.position.set(x,y,z); e.scale.set(a,b,c); glove.add(e); };
-  s(.01,-.09,.06,.085,.07,.10); for(let i = 0; i < 4; i++) s(-.055,-.055-i*.004,-.015+i*.036,.045,.026,.021); s(.06,-.035,-.01,.026,.028,.06); s(.035,-.15,.17,.065,.065,.09,m2); s(.055,-.21,.3,.07,.075,.16); } hand.add(glove);
-const hFan = fanModel(true); hFan.scale.setScalar(.42); hFan.position.set(-.06, -.17, -.02); hFan.rotation.x = .5; hFan.visible = false; hand.add(hFan);
-hand.traverse(o => { o.frustumCulled = false; });
-const marks = [], beams = [];
-for(let i = 0; i < 8; i++){ const r = new THREE.Mesh(new THREE.RingGeometry(.085, .125, 24), new THREE.MeshBasicMaterial({transparent:true, depthTest:false, side:THREE.DoubleSide})); r.visible = false; r.renderOrder = 3; scene.add(r); marks.push(r);
-  const b = new THREE.Mesh(new THREE.CylinderGeometry(.5, .75, 4.6, 20, 1, true), new THREE.MeshBasicMaterial({transparent:true, opacity:.28, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false})); b.visible = false; scene.add(b); beams.push(b); }
-const hi = new THREE.Mesh(new THREE.BoxGeometry(.2,.18,.42), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.4, depthTest:false})); hi.visible = false; hi.renderOrder = 4; scene.add(hi);
-function heldChanged(){
-  $('held').innerHTML = held.map(h => { const B = BOLGE[Math.floor(h.i/BP)]; return `<div style="--c:${css(B.renk)}"><small>${h.uc ? 'öbür ucu: ' + B.ad + ' paneli' : B.ad + ' · ' + TUR[kind[h.i]].ad}</small><b>${etiket(h.i)}</b></div>`; }).join('');
-  vPlugs.forEach((g,k) => { g.visible = k < held.length; if(g.visible){ g.m.color.copy(col[held[k].i]); const t = held.length > 1 ? k/(held.length-1)-.5 : 0; g.position.set(t*.2-.01, .02-Math.abs(t)*.05+(k%2)*.025, -.07); g.rotation.set(1.05, -t*.9, 0, 'YXZ'); g.rotation.x = .95; g.rotation.y = Math.PI-t*.8; } });
-  glove.visible = held.length > 0 || elFan; hFan.visible = elFan;
-  const rk = [...new Set(held.map(h => Math.floor(h.i/PORT)))]; beams.forEach((b,k) => { b.visible = lv('isik') > 0 && k < rk.length; if(b.visible){ const r = RAF[rk[k]]; b.position.set(r.pos.x, 5.1, r.pos.z); b.material.color.setHex(BOLGE[r.b].renk); } });
-  marks.forEach((m,k) => { m.visible = k < held.length; if(m.visible){ const i = held[k].i, r = RAF[Math.floor(i/PORT)], pn = PANEL[r.b]; if(held[k].uc){ m.position.copy(pn.pos).setY(1.35+.25*k); m.rotation.y = pn.g.rotation.y; } else { m.position.copy(P(i)); m.rotation.y = r.g.rotation.y; } m.material.color.setHex(BOLGE[r.b].renk); } });
-}
-
-/* ================== HEDEFLEME VE ELLE İŞ ================== */
-const _d = V(), _v = V();
-const rayDist = p => { _v.copy(p).sub(cam.position); const t = _v.dot(_d); return t <= 0 ? [1e9,1e9] : [Math.sqrt(Math.max(0,_v.lengthSq()-t*t)), _v.length()]; };
-function aim(){
-  cam.getWorldDirection(_d); let best = null, bs = 1e9;
-  for(const h of held){ if(h.uc || (lvl2() && RAF[Math.floor(h.i/PORT)].hasar)) continue; const [m,d] = rayDist(P(h.i)); if(d < 3.6 && m < .42 && m < bs){ bs = m; best = {t:'tak', i:h.i}; } }
-  if(best) return best;
-  for(const h of held){ if(!h.uc) continue; const b = Math.floor(h.i/BP), [m,d] = rayDist(PANEL[b].pos); if(d < 4.4 && m < .95) return {t:'panel', i:h.i}; }
-  if(lvl2()) for(let r = 0; r < RAF.length; r++) if(RAF[r].hasar){ const [m,d] = rayDist(_p.copy(RAF[r].pos).setY(1.5)); if(d < 4 && m < .95) return {t:'tamir', r}; }
-  if(best) return best;
-  for(let r = 0; r < RAF.length; r++) if(RAF[r].ariza){ const [m,d] = rayDist(_p.copy(RAF[r].pos).setY(1.5)); if(d < 4 && m < .95) return {t:'onar', r}; }
-  if(lvl2()){
-    if(elFan) for(let r = 0; r < RAF.length; r++){ if(bosSlot(r) < 0) continue; const [m,d] = rayDist(_p.copy(RAF[r].pos).setY(2.3)); if(d < 4.4 && m < 1.1 && m < bs){ bs = m; best = {t:'fan', r}; } }
-    if(best) return best;
-    for(let j = 0; j < FAN.length; j++){ const f = FAN[j]; if(!f.on || f.toz < .35 || f.bot) continue; f.g.getWorldPosition(_p); _p.y += .15; const [m,d] = rayDist(_p); if(d < 4.6 && m < .5 && m < bs){ bs = m; best = {t:'temiz', j}; } }
-    if(best) return best;
-    if(!elFan) for(const D of DEPO){ const [m,d] = rayDist(D.pos); if(d < 4 && m < .9) return {t:'depo'}; }
-  }
-  for(let i = 0; i < N; i++){ if(gone[i] || busy[i]) continue; plugWorld(i, _p); const [m,d] = rayDist(_p); if(d > 4.5) continue; const s = m/d + d*.004; if(m/d < .085 && s < bs){ bs = s; best = {t:'al', i}; } }
-  return best;
-}
-function grab(i){
-  if(held.length >= cap()){ ses.yok(); return; }
-  held.push(take(i)); ses.al(); const b = Math.floor(i/BP), o = plugWorld(i, V());
-  let ek = lv('demet'); if(ek){ const c = []; for(let j = b*BP; j < (b+1)*BP; j++) if(!gone[j] && !busy[j] && !knot[j]){ const d = plugWorld(j, _p).distanceTo(o); if(d < 6) c.push([d,j]); } c.sort((a,b) => a[0]-b[0]); for(const [,j] of c){ if(!ek-- || held.length >= cap()) break; held.push(take(j)); } }
-  heldChanged();
-}
-function dropLast(){ if(!held.length && elFan){ elFan = false; ses.birak(); heldChanged(); return; } const h = held.pop(); if(!h) return; giveBack(h); ses.birak(); heldChanged(); }
-let repT = 0;
-function act(dt){
-  target = aim(); const T = target; repT -= dt; let ringP = 0;
-  if((pressing || tik) && T){   // tik: bir kareden kısa süren tıklama da sayılır
-    if(T.t === 'tak' && repT <= 0){ const k = held.findIndex(h => h.i === T.i); if(lvl2()) ilkUc(held[k]); else { const h = held.splice(k,1)[0]; h.rope.stop(); heldChanged(); pop('+' + fmt(connect(h.i))); } repT = .2; }
-    else if(T.t === 'panel' && repT <= 0){ const k = held.findIndex(h => h.i === T.i), h = held.splice(k,1)[0]; h.rope.stop(); heldChanged(); pop('+' + fmt(connect(h.i))); repT = .2; }
-    else if(T.t === 'tamir'){ if(S.sinyal < tamirFiyat()){ if(repT <= 0){ ses.yok(); repT = .6; } } else { tamirP += dt/2.5; ringP = tamirP; if(Math.floor((tamirP-dt/2.5)*8) !== Math.floor(tamirP*8)) ses.cozul(); if(tamirP >= 1){ tamirP = 0; tamirEt(T.r); pressing = false; } } }
-    else if(T.t === 'al' && knot[T.i]){ if(held.length < cap()){ if(knotP === 0 || act.k !== T.i){ knotP = 0; act.k = T.i; } const e = knotP; knotP += dt*(1 + Math.min(2, shake*.05))/1.5*Math.pow(1.4, lv('yag')); if(Math.floor(e*6) !== Math.floor(knotP*6)) ses.cozul(); ringP = knotP;
-        if(knotP >= 1){ knot[T.i] = 0; knotP = 0; ses.coz(); grab(T.i); pressing = false; } } else if(repT <= 0){ ses.yok(); repT = .5; } }
-    else if(T.t === 'al' && repT <= 0 && !act.once){ grab(T.i); repT = .3; act.once = true; }
-    else if(T.t === 'onar'){ fixP += dt; ringP = fixP/1; if(fixP >= 1){ fixP = 0; onar(T.r); pressing = false; } }
-    else if(T.t === 'temiz'){ temizP += dt/.8; ringP = temizP; if(Math.floor((temizP-dt/.8)*5) !== Math.floor(temizP*5)) ses.cozul(); if(temizP >= 1){ temizP = 0; temizle(T.j); pressing = false; } }
-    else if(T.t === 'fan' && repT <= 0){ fanTak(T.r); repT = .3; }
-    else if(T.t === 'depo' && repT <= 0 && !act.once){ act.once = true; repT = .3; if(fanN() >= FAN.length) ses.yok(); else { elFan = true; ses.al(); heldChanged(); } }
-  }
-  tik = false; if(!pressing){ knotP = 0; act.once = false; } if(!pressing || !T || T.t !== 'onar') fixP = 0; if(!pressing || !T || T.t !== 'temiz') temizP = 0; if(!pressing || !T || T.t !== 'tamir') tamirP = 0;
-  shake *= Math.pow(.02, dt);
-  $('ring').classList.toggle('hide', !ringP); if(ringP) $('ring').lastElementChild.style.strokeDashoffset = 163.4*(1-Math.min(1,ringP));
-  // ipucu
-  let s = ''; hi.visible = false;
-  if(T){ if(T.t === 'al'){ const B = BOLGE[Math.floor(T.i/BP)], dolu = held.length >= cap(); s = `<span style="color:${css(B.renk)}">${etiket(T.i)}</span> ${B.ad}<small>${dolu ? 'Elin dolu: önce tak ya da sağ tıkla bırak' : knot[T.i] ? 'Düğümlü: basılı tut, fareyi salla' : TUR[kind[T.i]].ad + (kind[T.i] ? ' kablo, ' + TUR[kind[T.i]].pay.toLocaleString('tr') + ' kat gelir' : ' kablo')}</small>`;
-      plugWorld(T.i, hi.position); const o = T.i*HN*3; hi.rotation.y = Math.atan2(hc[o]-hc[o+6], hc[o+2]-hc[o+8]); hi.visible = true; }
-    else if(T.t === 'tak') s = lvl2() ? `${etiket(T.i)} portuna tak<small>1. uç · sonra öbür ucu ${BOLGE[Math.floor(T.i/BP)].ad} paneline</small>` : `${etiket(T.i)} portuna tak`;
-    else if(T.t === 'panel') s = `${BOLGE[Math.floor(T.i/BP)].ad} paneline tak<small>2. uç · ${etiket(T.i)} hattı açılır</small>`;
-    else if(T.t === 'tamir'){ const r = RAF[T.r], c = tamirFiyat(); s = `${BOLGE[r.b].h}${r.k+1} hasarlı<small>${S.sinyal >= c ? 'Tamir için basılı tut · ' + fmt(c) + ' sinyal' : 'Tamir için ' + fmt(c) + ' sinyal gerekir'}</small>`; }
-    else if(T.t === 'fan'){ const r = RAF[T.r], c = fanFiyat(); s = `${BOLGE[r.b].h}${r.k+1} dolabına soğutucu tak<small>${S.sinyal >= c ? fmt(c) + ' sinyal' : 'Yetersiz sinyal: ' + fmt(c) + ' gerekir'}</small>`; }
-    else if(T.t === 'temiz') s = 'Soğutucu tozlandı<small>Temizlemek için basılı tut</small>';
-    else if(T.t === 'depo') s = fanN() >= FAN.length ? 'Bütün dolaplarda soğutucu var' : `Soğutucu deposu<small>Sol tıkla al · takınca ${fmt(fanFiyat())} sinyal ödenir</small>`;
-    else s = 'Sigorta attı<small>Onarmak için basılı tut</small>'; }
-  if(s !== act.s) $('tip').innerHTML = act.s = s; $('cross').classList.toggle('on', !!T);
-}
-let popT = 0; function pop(t){ popT = 1.1; const r = $('rhythm'); r.style.opacity = 1; r.firstElementChild.textContent = t + (combo > 0 && t[0] === '+' ? '   ritim ' + (combo+1) : ''); }
-let toastT = 0; function toast(a, b, s){ $('toast').children[0].textContent = a; $('toast').children[1].textContent = b; $('toast').style.opacity = 1; toastT = s; }
-
-/* ================== GİRDİ ================== */
-const keys = {}; let locked = false, freeLook = false, mx = null;
-function wantLock(){ if(locked) return; freeLook = !canvas.requestPointerLock; if(freeLook) return; try{ const p = canvas.requestPointerLock(); if(p && p.catch) p.catch(() => { freeLook = true; }); }catch(e){ freeLook = true; } }
-document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === canvas; if(locked) freeLook = false; if(was && !locked && phase === 'play') setPhase('menu'); });
-document.addEventListener('pointerlockerror', () => { freeLook = true; });
-addEventListener('mousemove', e => { if(phase !== 'play') return; let dx = e.movementX || 0, dy = e.movementY || 0; if(!locked && !freeLook) return; if(Math.abs(dx) > 400 || Math.abs(dy) > 400) return;
-  if(freeLook) mx = e.clientX/innerWidth; const k = .0021*S.hassas; pl.yaw -= dx*k; pl.pitch = clamp(pl.pitch - dy*k, -1.45, 1.45); if(pressing) shake = Math.min(60, shake + Math.hypot(dx,dy)*.25); });
-canvas.addEventListener('mousedown', e => { if(phase !== 'play') return; if(!locked && !freeLook) wantLock(); if(e.button === 0) pressing = tik = true; if(e.button === 2) dropLast(); });
-addEventListener('mouseup', e => { if(e.button === 0) pressing = false; });
-addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('keydown', e => {
-  if(e.code === 'Tab'){ e.preventDefault(); if(e.repeat) return; if(phase === 'play') setPhase('shop'); else if(phase === 'shop') setPhase('play'); return; }
-  if(e.code === 'Escape' && (phase === 'shop' || (phase === 'play' && !locked))){ setPhase('menu'); return; }
-  if(phase === 'play' && /^(Key[WASD]|Arrow|Space)/.test(e.code)) e.preventDefault(); keys[e.code] = true; });
-addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for(const k in keys) keys[k] = false; pressing = false; if(phase === 'play') setPhase('menu'); });
-document.addEventListener('visibilitychange', () => { if(document.hidden){ if(phase === 'play') setPhase('menu'); save(); } });
-addEventListener('pagehide', save);
-
-/* ================== EKRANLAR ================== */
-const baslik = () => lvl2() ? 'Kördüğüm · Seviye ' + S.santral : 'Kördüğüm';
-function setPhase(p){
-  const once = phase; phase = p; pressing = tik = false; for(const k in keys) keys[k] = false;
-  $('menu').classList.toggle('hide', p !== 'menu'); $('shop').classList.toggle('hide', p !== 'shop'); $('hud').classList.toggle('hide', p !== 'play');
-  if(p === 'play'){ audioOn(); wantLock(); $('away').classList.add('hide'); }
-  else if(document.pointerLockElement) document.exitPointerLock();
-  if(p === 'menu'){ const bas = S && !S.adet && !S.sure; $('mT').textContent = once === 'play' || once === 'shop' ? 'Duraklatıldı · ' + baslik() : baslik(); $('mStory').classList.toggle('hide', !bas); $('bPlay').textContent = bas ? 'Başla' : 'Devam et'; $('bNext').classList.toggle('hide', kalan > 0); $('bNext').textContent = S.santral === 1 ? '2. seviyeye geç: Sunucu Salonu' : 'Sonraki salona geç'; if(once === 'menu' || !once) $('mT').textContent = baslik(); save(); }
-  if(p === 'shop') renderShop(); if(AC && hum) hum.gain.setTargetAtTime(p === 'menu' ? 0 : .05, AC.currentTime, .2);
-}
-const GRP = ['Sen', 'Hat', 'Otomasyon', 'Soğutma'];
-$('cols').innerHTML = GRP.map((g,i) => `<div><h3>${g}</h3>${UP.filter(u => u.g === i).map(u => `<button class="up" data-u="${u.id}"><div class="t"><span>${u.ad}</span><em></em></div><div class="d"></div><div class="l">${'<i></i>'.repeat(u.max)}</div></button>`).join('')}</div>`).join('');
-const gizli = u => u.g === 3 && !lvl2(), kilit = u => u.req && lv(u.req[0]) < u.req[1], alinir = u => !gizli(u) && lv(u.id) < u.max && !kilit(u) && S.sinyal >= cost(u);
-function renderShop(){ $('sMoney').textContent = fmt(S.sinyal) + ' sinyal'; $('cols').classList.toggle('c4', lvl2()); $('cols').children[3].classList.toggle('hide', !lvl2());
-  for(const el of document.querySelectorAll('.up')){ const u = UPI[el.dataset.u], l = lv(u.id), k = kilit(u), can = alinir(u); el.classList.toggle('can', can); el.classList.toggle('no', !can); el.setAttribute('aria-disabled', !can);
-    el.querySelector('em').textContent = l >= u.max ? 'Tamam' : k ? 'Kilitli' : fmt(cost(u)); el.querySelector('.d').textContent = k && l < u.max ? `Önce ${UPI[u.req[0]].ad} ${u.req[1]}. seviye gerekir.` : u.d; el.querySelectorAll('.l i').forEach((x,i) => x.classList.toggle('f', i < l)); } }
-$('cols').onclick = e => { const el = e.target.closest('.up'); if(!el) return; const u = UPI[el.dataset.u]; if(!alinir(u)){ ses.yok(); return; } S.sinyal -= cost(u); S.up[u.id] = lv(u.id)+1; ses.satin(); recalc(); syncBots(); heldChanged(); renderShop(); save(); };
-$('bShopX').onclick = () => setPhase('play'); $('bPlay').onclick = () => { if(S) setPhase('play'); };
-$('bNext').onclick = () => { if(kalan > 0) return;
-  const m = S.santral === 1 ? '2. seviye: Sunucu Salonu. 720 yeni kablo var ve dolaplar artık yük altında ısınıyor; soğutucu takman gerekecek.' : 'Yeni bir sunucu salonuna geçilecek: 720 karışık kablo seni bekliyor.';
-  if(!confirm(m + ' Sinyalin ve geliştirmelerin kalır, gelir 3 katına çıkar; bu salonun takılı kabloları ve soğutucuları sıfırlanır. Geçilsin mi?')) return;
-  S.santral++; S.takili = ''; S.fan = ''; S.tamir = ''; rebuild(); heldChanged(); save(); setPhase('menu');
-  $('mStory').textContent = 'Sunucu salonu da fırtınadan nasibini almış. Kabloları yerine taktıkça dolaplar ısınacak: duvar dibindeki depolardan soğutucu al, dolapların üstüne tak. Tozlanan soğutucuyu basılı tutarak temizle; aşırı ısınan dolap soğuyana kadar gelir vermez. Bu salonda kabloların iki ucu var: biri dolaba, öbürü bölgenin bağlantı paneline. Hasarlı dolapları kullanmadan önce tamir etmen gerek.'; $('mStory').classList.remove('hide'); };
-$('rVol').oninput = e => { S.ses = +e.target.value; if(master) master.gain.value = S.ses; }; $('rSens').oninput = e => { S.hassas = +e.target.value; };
-$('rVol').onchange = $('rSens').onchange = save;
-
-/* ================== DÖNGÜ ================== */
-let hudT = 0, dispM = 0;
-function hud(dt){
-  dispM += (S.sinyal-dispM)*Math.min(1,dt*10); if(Math.abs(S.sinyal-dispM) < 1) dispM = S.sinyal;
-  comboT = Math.max(0, comboT-dt); popT -= dt; if(comboT <= 0 && combo) combo = 0; $('rhythm').lastElementChild.style.transform = `scaleX(${comboT/(5+lv('ritim'))})`; if(popT <= 0 && comboT <= 0) $('rhythm').style.opacity = 0;
-  if(toastT > 0 && (toastT -= dt) <= 0) $('toast').style.opacity = 0;
-  if((hudT -= dt) > 0) return; hudT = .1;
-  $('wallet').children[0].textContent = fmt(dispM); $('wallet').children[1].textContent = fmt(gelir) + ' sinyal / sn';
-  const ar = RAF.filter(r => r.ariza), sc = RAF.filter(r => r.sicak), tozlu = FAN.filter(f => f.on && f.toz > .6).length;
-  const hs = RAF.filter(r => r.hasar).length;
-  $('warn').textContent = [hs ? hs + ' dolap hasarlı' : '', ar.length ? ar.map(r => BOLGE[r.b].h+(r.k+1)).join(', ') + ' arızalı' : '', sc.length ? sc.map(r => BOLGE[r.b].h+(r.k+1)).join(', ') + ' aşırı ısındı' : '', tozlu ? tozlu + ' soğutucu tozlu' : ''].filter(Boolean).join(' · ');
-  const p = yuzde(), k = HEDEF.findIndex(h => p < h[0]-1e-6), lo = k > 0 ? HEDEF[k-1][0] : 0; $('goal').querySelector('i').style.width = k < 0 ? '100%' : (p-lo)/(HEDEF[k][0]-lo)*100 + '%';
-  const yu = held.find(h => h.uc); let t; if(yu) t = `Kablonun öbür ucunu ${BOLGE[Math.floor(yu.i/BP)].ad} paneline tak`; else if(elFan) t = 'Soğutucuyu ısınan bir dolabın üstüne tak (sağ tık: geri bırak)'; else if(S.adet === 0) t = !held.length ? 'Yığına yaklaş, bir fişe bak ve sol tıkla' : `${BOLGE[Math.floor(held[0].i/BP)].ad} tabelasını bul, ${etiket(held[0].i)} portuna tak`;
-  else if(k < 0) t = 'Bütün şehir çevrimiçi'; else { const n = Math.ceil(HEDEF[k][0]/100*N - 1e-6) - (N-kalan); t = `${HEDEF[k][1]}: ${n} kablo kaldı`; }
-  $('goal').lastElementChild.textContent = t;
-  const c = UP.filter(alinir).length; $('keys').innerHTML = `<kbd>Tab</kbd><span class="${c ? 'new' : ''}">Atölye${c ? ': ' + c + ' geliştirme alınabilir' : ''}</span>`;
-}
-function move(dt){
-  if(freeLook && mx != null){ if(mx < .06) pl.yaw += dt*1.8; if(mx > .94) pl.yaw -= dt*1.8; }
-  let f = (keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0), s = (keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0); const l = Math.hypot(f,s);
-  const v = 4.3*(1+.1*lv('bot')), sy = Math.sin(pl.yaw), cy = Math.cos(pl.yaw); let tx = 0, tz = 0; if(l){ f /= l; s /= l; tx = (-sy*f + cy*s)*v; tz = (-cy*f - sy*s)*v; }
-  const k = Math.min(1, dt*12); pl.vx = (pl.vx||0) + (tx-(pl.vx||0))*k; pl.vz = (pl.vz||0) + (tz-(pl.vz||0))*k; pl.x += pl.vx*dt; pl.z += pl.vz*dt;
-  let r = Math.hypot(pl.x, pl.z)||1; const lo = heapLimit(), q = r < lo ? lo : r > MAXR ? MAXR : r; pl.x *= q/r; pl.z *= q/r;
-  const sp = Math.hypot(pl.vx, pl.vz); pl.bob += sp*dt*1.9; if(Math.floor(pl.bob/Math.PI) !== pl.step){ pl.step = Math.floor(pl.bob/Math.PI); if(sp > 1) ses.adim(); }
-  cam.position.set(pl.x, 1.68 + Math.sin(pl.bob*2)*.018*Math.min(1,sp/4), pl.z); cam.rotation.set(pl.pitch, pl.yaw, 0);
-  hand.position.set(.34 + Math.sin(pl.bob)*.008, -.3 + Math.abs(Math.cos(pl.bob))*.01, -.62); cam.updateMatrixWorld(true);
-}
-let last = 0, shDirty = true, shT = -1e4, frames = 0, fpsT = 0;
-function loop(now){
-  requestAnimationFrame(loop); const raw = (now-last)/1000; last = now; const dt = Math.min(.05, raw); if(!S) return;
-  if(phase !== 'menu'){ // atölyede zaman akar, menüde durur
-    uT.value += dt; kazan(gelir*dt); S.sure += dt; arizaTick(dt); isiTick(dt); for(const b of bots) b.upd(dt);
-    if(phase === 'play'){ move(dt); act(dt); } else if((renderShop.t = (renderShop.t||0)-dt) < 0){ renderShop.t = .25; renderShop(); }
-    for(let k = 0; k < held.length; k++) held[k].rope.step(hand.localToWorld(_p.set(vPlugs[k].position.x*.8+.01, -.1, .06)), dt);
-    hud(dt); if((saveT -= dt) <= 0){ saveT = 10; save(); }
-    const pu = .5+.5*Math.sin(uT.value*6); marks.forEach(m => { if(m.visible){ m.material.opacity = .55+.45*pu; m.scale.setScalar(1+.22*pu); } }); beams.forEach(b => { if(b.visible) b.material.opacity = (.2+.12*pu)*clamp((Math.hypot(b.position.x-pl.x, b.position.z-pl.z)-3)/4, 0, 1); });  // yaklaşınca söner
-    RAF.forEach(r => { if(r.ariza) r.lampM.color.set(pu > .5 ? 0xffa01f : 0x402000); if(r.hasar){ r.kiv.visible = Math.random() < .06; if(r.kiv.visible) r.kiv.position.set(.3 + Math.random()*.5, 2.2 + Math.random()*.5, .44); } });
-  } else if(!S.adet && !S.sure){ const a = now*.00006; cam.position.set(Math.cos(a)*15.5, 4.4, Math.sin(a)*15.5); cam.lookAt(0, 2.4, 0); hand.visible = false; }
-  if(phase !== 'menu') hand.visible = true;
-  if(Math.abs(uH.value-hTarget) > .0004){ uH.value += (hTarget-uH.value)*Math.min(1,dt*2.5); heapFill = Math.pow(kalan/N,.7); for(let i = 0; i < N; i++) if(!gone[i]) placePlug(i); plugDirty = true; }
-  if(plugDirty){ plugs.instanceMatrix.needsUpdate = tips.instanceMatrix.needsUpdate = knots.instanceMatrix.needsUpdate = true; plugDirty = false; shDirty = true; }
-  if(tHi){ for(const k in tGeo.attributes){ const a = tGeo.attributes[k]; a.updateRange = {offset:tLo*a.itemSize, count:(tHi-tLo)*a.itemSize}; a.needsUpdate = true; } tLo = 1e9; tHi = 0; }
-  if(shDirty && now-shT > 350){ shDirty = false; shT = now; renderer.shadowMap.needsUpdate = true; }
-  if(hideDirty){ heapGeo.attributes.hid.needsUpdate = true; hideDirty = false; }
-  renderer.render(scene, cam);
-  // yavaş bilgisayarda çözünürlüğü kendiliğinden düşür
-  if(phase === 'play' && raw < .5){ frames++; fpsT += raw; if(fpsT > 3){ if(frames/fpsT < 42 && PR > .75){ PR = Math.max(.75, PR*.8); renderer.setPixelRatio(PR); resize(); } frames = fpsT = 0; } }
-}
-
-HESAP.ready.then(() => {
-  USER = HESAP.current() || 'misafir'; S = load(); const ilk = !S.adet && !S.sure; rebuild(); pl.yaw = 0; heldChanged();
-  const gecen = clamp((Date.now()-S.t)/1000, 0, 2*3600), uzak = gecen > 120 ? gelir*gecen*.1 : 0;   // sen yokken: 2 saate kadar gelirin onda biri
-  if(uzak >= 1){ kazan(uzak); $('away').textContent = `Sen yokken hatlar çalıştı: +${fmt(uzak)} sinyal`; $('away').classList.remove('hide'); }
-  dispM = S.sinyal; $('rVol').value = S.ses; $('rSens').value = S.hassas; if(!ilk){ move(0); } setPhase('menu'); $('mT').textContent = baslik(); if(uzak >= 1) save();
-  requestAnimationFrame(loop);
-});
-</script>
+<script src="sehir.js?v=3"></script>
+<script src="oyun.js?v=3"></script>
 </body>
 </html>

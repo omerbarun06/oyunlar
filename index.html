@@ -85,11 +85,11 @@ const GAMES = [
     bg:'linear-gradient(135deg,#9fc8e6,#3e6b9a 55%,#1c2f45)',
     progress:() => 'Tek kişilik · botlara karşı' },
   { url:'kordugum/', icon:'🔌', name:'Kördüğüm',
-    desc:'Şehrin bütün kabloları tek bir yığında. Çöz, yerine tak, ışıkları bölge bölge geri getir. Klavye ve fare gerekir.',
+    desc:'Şehrin 720.000 kablosu tek bir dağda. Çek, iki ucunu yerine tak, semtlerin ışıklarını geri getir. Klavye ve fare gerekir.',
     bg:'linear-gradient(135deg,#0f3d3a,#1f4f7a 55%,#5b2f7d)',
     progress:u => { const d = read('kordugum.save.' + u); if(!d) return 'Henüz oynanmadı';
-      let n = 0; for(const c of String(d.takili || '')) for(let v = parseInt(c, 16) || 0; v; v >>= 1) n += v & 1;
-      return `${d.santral > 1 ? d.santral + '. santral · ' : ''}${n}/720 kablo takılı`; } },
+      if(d.v !== 2) return 'Yeni büyük salon seni bekliyor';
+      return d.bitti ? 'Bütün şehir çevrimiçi' : `${(+d.kablo || 0).toLocaleString('tr')} / 720.000 kablo takılı`; } },
   { url:'colun-dibi/', icon:'🏜️', name:'Çölün Dibi',
     desc:'Bir trilyon kum tanesini kaşıktan dev makinelere uzanarak kaldır, dipte ne olduğunu bul. Klavye ve fare gerekir.',
     bg:'linear-gradient(135deg,#f0c47a,#cf7a4e 55%,#178f92)',
