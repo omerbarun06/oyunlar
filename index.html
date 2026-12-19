@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d1117"><link rel="icon" href="simge-192.png">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Oyunlar</title>
 <style>
   :root{ color-scheme:dark;
@@ -37,6 +37,17 @@
   #msg{margin:0 0 14px;color:var(--green);font-size:14px} #msg:empty{display:none} #msg.hata{color:var(--red)}
   .hide{display:none!important}
   #bulut{font-size:14px;color:var(--muted)} #bulut b{color:var(--text)} #bulut .ok{color:var(--green)} #bulut .hata{color:var(--red)}
+  /* telefon: çentik payı, parmakla basılır düğmeler, dikeyde kısa yatay kartlar */
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:max(28px,env(safe-area-inset-top));padding-bottom:max(40px,env(safe-area-inset-bottom))}
+  body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){ .who button{min-height:44px} }
+  @media (max-width:560px){
+    .wrap{padding-top:max(14px,env(safe-area-inset-top))}
+    header{margin-bottom:14px;gap:8px} header h1{font-size:25px} .who{flex-wrap:wrap;gap:8px} .who button{font-size:13px;padding:8px 11px}
+    .games{grid-template-columns:1fr;gap:12px} .game{flex-direction:row} .game:hover{transform:none}
+    .art{width:92px;height:auto;flex:none;font-size:46px} .body{padding:11px 13px 12px;gap:5px;min-width:0} .body h2{font-size:18px} .body p{font-size:13.5px;line-height:1.4}
+  }
+  @media (max-height:500px) and (orientation:landscape){ .wrap{padding-top:max(12px,env(safe-area-inset-top))} header{margin-bottom:12px} .art{height:92px;font-size:52px} }
   footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
@@ -86,7 +97,7 @@ const GAMES = [
     bg:'linear-gradient(135deg,#1b1f4a,#0c5c73 55%,#5a4632)',
     progress:() => { const b = +localStorage.getItem('kusat-best') || 0; return b ? `Rekor: ${b.toLocaleString('tr')}` : 'Henüz oynanmadı'; } },
   { url:'takim-savasi/', icon:'🎯', name:'Takım Savaşı',
-    desc:'Buzla kaplı bir arenada botlarla takım takıma 3D çatışma. Klavye ve fare gerekir.',
+    desc:'Buzla kaplı bir arenada botlarla takım takıma 3D çatışma. Telefonda yatay tutarak, bilgisayarda klavye ve fareyle oynanır.',
     bg:'linear-gradient(135deg,#9fc8e6,#3e6b9a 55%,#1c2f45)',
     progress:() => 'Tek kişilik · botlara karşı' },
   { url:'kordugum/', icon:'🔌', name:'Kördüğüm',

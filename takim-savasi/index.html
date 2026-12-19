@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Takım Savaşı</title>
 <style>
   :root{ color-scheme:dark; --hud:#ffc24a; --hudd:rgba(255,194,74,.85); --t:#e8a23c; --ct:#6aa8ff; --red:#ff5a4f; --green:#7bd651;
@@ -80,6 +80,51 @@
   #lan{font-size:13px;color:#b8e0a0;margin-top:12px;word-break:break-all}
   #status{font-size:13px;color:var(--muted);margin-top:8px}
   a.back{color:var(--muted);font-size:13px;text-decoration:none} a.back:hover{color:var(--text)}
+
+  /* ---------- dokunmatik (telefon, tablet): body.dok ---------- */
+  .dokuz,#dok,#cevir{display:none}
+  .dok .fareli{display:none!important} .dok .dokuz{display:block} .dok span.dokuz{display:inline}
+  html:has(.dok),.dok{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .dok{--sol:max(10px,env(safe-area-inset-left));--sag:max(10px,env(safe-area-inset-right));--alt:max(8px,env(safe-area-inset-bottom));--ust:max(6px,env(safe-area-inset-top))}
+  .dok.oyunda #dok{display:block;position:fixed;inset:0;z-index:1;touch-action:none}
+  .dk{position:absolute;display:flex;align-items:center;justify-content:center;width:54px;height:54px;padding:0;border-radius:50%;background:rgba(10,18,28,.42);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:22px;line-height:1;touch-action:none}
+  .dk small{position:absolute;bottom:5px;font-size:9.5px;font-weight:700;opacity:.9} .dk:has(small){padding-bottom:9px}
+  .dk.bas{background:rgba(255,194,74,.55);border-color:#fff} .dk.acik{border-color:var(--hud);color:var(--hud);background:rgba(60,45,10,.6)}
+  #dAtes{width:82px;height:82px;font-size:34px;right:calc(var(--sag) + 62px);bottom:calc(var(--alt) + 60px);background:rgba(190,45,30,.5)}
+  #dZip{right:var(--sag);bottom:calc(var(--alt) + 82px)}
+  #dCom{right:var(--sag);bottom:calc(var(--alt) + 18px)}
+  #dNis{right:calc(var(--sag) + 152px);bottom:calc(var(--alt) + 62px)}
+  #dSar{right:calc(var(--sag) + 128px);bottom:calc(var(--alt) + 2px)}
+  #dSil{right:calc(var(--sag) + 4px);bottom:calc(var(--alt) + 150px)}
+  #dMenu{left:var(--sol);top:var(--ust);width:46px;height:46px} #dSkor{left:calc(var(--sol) + 54px);top:var(--ust);width:46px;height:46px}
+  #dAl,#dYelek,#dBitir{width:auto;height:46px;padding:0 18px;border-radius:23px;font-size:15px;left:50%;transform:translateX(-50%);white-space:nowrap;border-color:var(--hud)}
+  #dAl{bottom:calc(var(--alt) + 92px)} #dYelek{bottom:calc(var(--alt) + 40px)} #dBitir{bottom:calc(var(--alt) + 62px)}
+  #dCubuk{position:absolute;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,18,28,.25);pointer-events:none}
+  #dCubuk i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
+  #dCubuk.bos{opacity:.55}
+  .dok #bFull{display:none}
+  .dok #top{top:var(--ust);gap:8px} .dok #top .sc{font-size:17px;padding:1px 9px} .dok #timer{font-size:21px;min-width:60px} .dok #alive{top:calc(var(--ust) + 32px);font-size:12px}
+  .dok #feed{top:var(--ust);right:var(--sag)} .dok #feed div{font-size:11.5px;padding:2px 7px} .dok #feed div:nth-child(n+4){display:none}
+  .dok #hpBox{left:50%;bottom:var(--alt);transform:translateX(-108%);gap:12px} .dok #hpBox .num{font-size:23px} .dok #hpBox small{font-size:13px;margin-right:3px}
+  .dok #ammo{left:50%;right:auto;bottom:var(--alt);transform:translateX(12%);font-size:23px;white-space:nowrap} .dok #ammo small{font-size:14px} .dok #wname{display:inline;font-size:12px;margin:0 6px 0 0}
+  .dok #money{left:calc(var(--sol) + 110px);bottom:auto;top:calc(var(--ust) + 10px);font-size:17px}
+  .dok #hint{display:none} .dok #chat{left:var(--sol);bottom:auto;top:calc(var(--ust) + 54px);width:36vw} .dok #chat div{font-size:11.5px} .dok #chat div:nth-last-child(n+4){display:none}
+  .dok #center{font-size:23px;top:22%} .dok #sub{font-size:14px;top:calc(22% + 32px);max-width:60vw}
+  .dok #hud:has(#spec:not(.hide)) #hpBox{display:none} .dok #spec{bottom:var(--alt);font-size:13px;padding:5px 14px}
+  .dok .panel{backdrop-filter:none}
+  .dok #board{max-height:94vh;overflow:auto;padding:10px 14px;gap:26px;z-index:4} .dok #board td{padding:2px 5px;font-size:12.5px} .dok #board .foot{display:none}
+  .dok #buy{z-index:4} .dok .bi{padding:13px 10px}
+  .dok #menu{padding:max(8px,env(safe-area-inset-top)) var(--sag) max(8px,env(safe-area-inset-bottom)) var(--sol);touch-action:manipulation}
+  .dok #menu .panel{width:min(720px,100%);max-height:100%;padding:12px 18px;overscroll-behavior:contain;touch-action:pan-y}
+  .dok #menu h1{font-size:21px;display:inline-block;margin-left:14px} .dok #menu .tag{font-size:12.5px;margin:4px 0} .dok #menu a.back{display:inline-block;padding:8px 0;font-size:14px}
+  .dok #menu .bt{padding:11px 10px;font-size:16px} .dok #menu label{margin-top:7px} .dok #menu button{min-height:44px} .dok select{min-height:42px} .dok input[type=range]{height:38px}
+  .dok .keys{columns:2;font-size:13px}
+  @media (orientation:portrait){
+    .dok #cevir{display:flex;position:fixed;inset:0;z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0b1420;color:var(--text);font-size:17px;line-height:1.45}
+    .dok #cevir b{font-size:22px} .dok #cevir i{font-style:normal;font-size:60px;animation:cevir 2.4s ease-in-out infinite} .dok #cevir a{color:#9cc6ff;padding:10px}
+  }
+  @keyframes cevir{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  @media (prefers-reduced-motion:reduce){ .dok #cevir i{animation:none} }
 </style>
 </head>
 <body>
@@ -102,6 +147,18 @@
   <div id="hpBox"><div class="num"><small>✚</small><span id="hp">100</span></div><div class="num"><small>⛨</small><span id="ar">0</span></div></div>
   <div id="ammo" class="num"><div id="wname"></div><span id="mag">0</span> <small>/ <span id="res">0</span></small></div>
 </div>
+<div id="dok">
+  <div id="dCubuk" class="bos"><i></i></div>
+  <button class="dk" id="dMenu" aria-label="Menü">☰</button><button class="dk" id="dSkor" aria-label="Skor tablosu">▤</button>
+  <button class="dk" id="dSil" aria-label="Silah değiştir">⇄<small>silah</small></button>
+  <button class="dk" id="dZip" aria-label="Zıpla">⤒<small>zıpla</small></button>
+  <button class="dk" id="dCom" aria-label="Çömel">⤓<small>çömel</small></button>
+  <button class="dk" id="dNis" aria-label="Nişan al">◎<small>nişan</small></button>
+  <button class="dk" id="dSar" aria-label="Şarjör değiştir">⟳<small>şarjör</small></button>
+  <button class="dk" id="dAtes" aria-label="Ateş">✹</button>
+  <button class="dk hide" id="dAl"></button><button class="dk hide" id="dYelek">🦺 Çelik yelek al</button><button class="dk hide" id="dBitir">Bütün botları öldür</button>
+</div>
+<div id="cevir"><i>📱</i><b>Telefonunu yan çevir</b><span>Bu oyun yatay ekranda oynanır. Çevirene kadar oyun bekler.</span><button id="bYatay">⛶ Tam ekran, yatay aç</button><a href="../">← Oyunlar</a></div>
 <div id="buy" class="panel hide"></div>
 <div id="board" class="panel hide"></div>
 
@@ -109,7 +166,7 @@
   <div class="panel">
     <a class="back" href="../">← Oyunlar</a>
     <h1>Takım Savaşı</h1>
-    <div class="tag">Harita: <b>Ayaz Meydanı</b> · Teröristler ve Anti-Teröristler · Kafaya isabet 4 kat hasar<br>Silahlar yerde: üstünden geç ya da <b>E</b> ile al. Para yalnızca çelik yelek için.</div>
+    <div class="tag">Harita: <b>Ayaz Meydanı</b> · Teröristler ve Anti-Teröristler · Kafaya isabet 4 kat hasar<br>Silahlar yerde: üstünden geç<span class="fareli"> ya da <b>E</b> ile al</span>. Para yalnızca çelik yelek için.</div>
     <label for="nm">Oyuncu adı</label>
     <input type="text" id="nm" maxlength="16" placeholder="Adın">
     <label>Takımını seç</label>
@@ -121,14 +178,22 @@
     <label>Ayarlar</label>
     <div class="set" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
       <div class="cokOy"><label style="margin:0 0 3px">Botlar</label><div id="botInfo" style="font-size:14px;padding:7px 0">–</div></div>
-      <div><label style="margin:0 0 3px">Fare hassasiyeti <span id="sensV"></span></label><input type="range" id="sens" min="0.3" max="4" step="0.05"></div>
+      <div><label style="margin:0 0 3px"><span class="fareli">Fare hassasiyeti</span><span class="dokuz">Bakış hassasiyeti</span> <span id="sensV"></span></label><input type="range" id="sens" min="0.3" max="4" step="0.05"></div>
     </div>
     <div class="set tekSet hide">
       <div><label for="tsSec" style="margin:0 0 3px">Takım boyutu</label><select id="tsSec"></select></div>
       <div><label for="diffSec" style="margin:0 0 3px">Bot zorluğu</label><select id="diffSec"><option value="0">Kolay</option><option value="1">Normal</option><option value="2">Zor</option></select></div>
       <div><label style="margin:0 0 3px">Skoru sıfırla</label><button id="bYeni" style="width:100%">Yeni oyun</button></div>
     </div>
-    <div class="keys">
+    <div class="keys dokuz">
+      <div><b>Sol yarı</b> parmağını sürükle: yürü (az itersen sessiz yürür)</div>
+      <div><b>Sağ yarı</b> parmağını sürükle: etrafa bak</div>
+      <div><b>✹</b> ateş; basılı tutup sürükleyerek de nişan al</div>
+      <div><b>◎</b> nişan al / dürbün · <b>⟳</b> şarjör · <b>⇄</b> silah</div>
+      <div><b>⤒</b> zıpla · <b>⤓</b> çömel · <b>▤</b> skor</div>
+      <div>Silah alma ve çelik yelek düğmeleri yeri gelince ortada çıkar</div>
+    </div>
+    <div class="keys fareli">
       <div><b>WASD</b> yürü · <b>Boşluk</b> zıpla</div>
       <div><b>Ctrl</b> çömel · <b>Shift</b> sessiz yürü</div>
       <div><b>Sol tık</b> ateş · <b>Sağ tık (basılı)</b> nişan al — Uzungöz'de dürbün, bıçakta saplama</div>
@@ -176,11 +241,15 @@ CFG.ts = CFG.ts || 5; CFG.diff = CFG.diff ?? 1; // yalnızca tek kişilik sürü
 function saveCfg(){ try{ localStorage.setItem('takimSavasi.ayar', JSON.stringify(CFG)); }catch(e){} }
 
 // ============================================================ render
-const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+// asıl giriş parmaksa (telefon, tablet) dokunmatik kontroller ve hafif görüntü
+let dok = matchMedia('(pointer:coarse)').matches;
+const HAFIF = dok;
+const renderer = new THREE.WebGLRenderer({antialias:!HAFIF, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = HAFIF ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = !HAFIF; // telefonda gölge her karede değil, üç karede bir çizilir
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
@@ -347,7 +416,7 @@ function freeGeo(o){ o.traverse(m => { if(m.isMesh) m.geometry.dispose(); }); }
 scene.add(new THREE.HemisphereLight(0xd6e9ff, 0x5d7590, 0.3));
 const sun = new THREE.DirectionalLight(0xfff0d8, 1.55);
 sun.position.copy(SUN_DIR).multiplyScalar(60); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(HAFIF ? 1024 : 2048, HAFIF ? 1024 : 2048);
 Object.assign(sun.shadow.camera, {left:-30, right:30, top:30, bottom:-30, near:10, far:140});
 sun.shadow.normalBias = 0.02;
 sun.shadow.bias = -0.0006;
@@ -1304,6 +1373,7 @@ const me = {
 const game = {phase:'wait', tl:0, tlAt:0, sc:{T:0, CT:0}, buyTime:false, ts:5, diff:1, shop:[], connected:false};
 const remotes = new Map();
 const keys = {};
+const yuru = {x:0, y:0, yavas:false}; // dokunmatik yürüme çubuğu
 let mouseDown = false, locked = false, chatOpen = false, buyOpen = false, specIdx = 0;
 
 function ammoFor(w){ if(!me.ammo[w] && W[w].mag) me.ammo[w] = {mag:W[w].mag, res:W[w].res}; return me.ammo[w]; }
@@ -1312,7 +1382,7 @@ function refill(w){ if(w && W[w].mag) me.ammo[w] = {mag:W[w].mag, res:W[w].res};
 // ============================================================ ağ
 let ws = null, pingT = 0, myPing = 0;
 // tek kişilik oyunda menü açıkken, sekme arkadayken ya da fare oyundan çıkınca oyun bekler
-const durakladi = () => TEK && (!inGame() || document.hidden || (!locked && !freeAim && !chatOpen));
+const durakladi = () => TEK && (!inGame() || document.hidden || (dok ? dikey() : !locked && !freeAim && !chatOpen));
 function connect(){
   if(TEK){
     ws = {readyState:1, send:s => MOTOR.onMessage(JSON.parse(s))}; game.connected = true;
@@ -1429,7 +1499,7 @@ function onSpawn(m){
   $('spec').classList.add('hide');
 }
 function die(){
-  me.alive = false; me.zoom = 0; me.ads = 0; adsHeld = false; mouseDown = false;
+  me.alive = false; me.zoom = 0; me.ads = 0; adsHeld = false; mouseDown = false; keys.KeyC = false;
   closeBuy();
 }
 
@@ -1503,6 +1573,7 @@ function physics(dt){
   let fx_ = 0, fz = 0;
   if(!frozen){
     if(keys.KeyW) fz -= 1; if(keys.KeyS) fz += 1; if(keys.KeyA) fx_ -= 1; if(keys.KeyD) fx_ += 1;
+    if(dok && (yuru.x || yuru.y)){ fx_ = yuru.x; fz = yuru.y; }
   }
   // çömelme
   const wantC = !frozen && (keys.ControlLeft || keys.ControlRight || keys.KeyC);
@@ -1513,7 +1584,7 @@ function physics(dt){
   const sy = Math.sin(me.yaw), cy = Math.cos(me.yaw);
   let wx = fx_ * cy + fz * sy, wz = -fx_ * sy + fz * cy;
   const len = Math.hypot(wx, wz); if(len > 0){ wx /= len; wz /= len; }
-  const walk = keys.ShiftLeft || keys.ShiftRight;
+  const walk = keys.ShiftLeft || keys.ShiftRight || (dok && yuru.yavas);
   let maxs = W[me.cur].speed * (me.zoom ? 0.75 : 1) * (1 - 0.3 * me.ads);
   if(walk) maxs *= 0.52; if(me.crouch > 0.5) maxs *= 0.36;
   if(me.onGround){
@@ -1538,7 +1609,7 @@ function physics(dt){
 function switchTo(w, instant){
   if(!w || (w !== 'knife' && w !== me.prim && w !== me.sec)) return;
   if(w !== me.cur) me.last = me.cur;
-  me.cur = w; me.reloadT = 0; me.zoom = 0; me.shots = 0;
+  me.cur = w; me.reloadT = 0; me.zoom = 0; me.shots = 0; if(dok) adsHeld = false;
   me.switchT = now() + (instant ? 0.2 : 0.55);
   if(w !== 'knife') ammoFor(w);
   setVM(w);
@@ -1649,15 +1720,15 @@ const canvas = renderer.domElement;
 let lastTeam = null;
 let freeAim = false, mouseX = innerWidth / 2, mouseY = innerHeight / 2, mouseIn = false;
 const inGame = () => $('menu').classList.contains('hide');
-const aiming = () => locked || (freeAim && inGame());
+const aiming = () => dok ? inGame() : locked || (freeAim && inGame());
 function useFreeAim(){
-  if(freeAim || locked) return;
+  if(freeAim || locked || dok) return;
   freeAim = true; canvas.style.cursor = 'none';
   centerMsg('', 'Fare kilidi yok: fareyi oynatarak nişan al, ekran kenarında döner · F: tam ekran', 5);
   lockHint();
 }
 function lock(){
-  if(locked || !canvas.requestPointerLock) return;
+  if(dok || locked || !canvas.requestPointerLock) return; // telefonda fare kilidi istenmez
   try{ const p = canvas.requestPointerLock(); if(p && p.catch) p.catch(useFreeAim); }catch(e){ useFreeAim(); }
   setTimeout(() => { if(!locked && inGame()) useFreeAim(); }, 500);
 }
@@ -1671,7 +1742,7 @@ document.addEventListener('pointerlockerror', useFreeAim);
 function toggleFull(){
   try{
     if(document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().then(() => { if(inGame()) lock(); }).catch(() => centerMsg('', 'Tam ekran bu pencerede açılamadı (F11 deneyebilirsin)', 2.5));
+    else document.documentElement.requestFullscreen().then(() => { if(dok && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); if(inGame()) lock(); }).catch(() => centerMsg('', 'Tam ekran bu pencerede açılamadı (F11 deneyebilirsin)', 2.5));
   }catch(e){}
 }
 function lockHint(){
@@ -1679,7 +1750,7 @@ function lockHint(){
   if(!h){ h = document.createElement('div'); h.id = 'lockHint';
     h.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:4;padding:10px 18px;border-radius:10px;background:rgba(5,10,16,.8);border:1px solid rgba(255,255,255,.2);color:#fff;font:600 15px system-ui,sans-serif;pointer-events:none';
     h.textContent = 'Devam etmek için oyun ekranına tıkla · M: menü'; document.body.appendChild(h); }
-  h.style.display = (!locked && !freeAim && $('menu').classList.contains('hide') && !chatOpen && !buyOpen) ? '' : 'none';
+  h.style.display = (!dok && !locked && !freeAim && $('menu').classList.contains('hide') && !chatOpen && !buyOpen) ? '' : 'none';
 }
 canvas.addEventListener('mousedown', e => {
   audio();
@@ -1692,10 +1763,11 @@ canvas.addEventListener('mousedown', e => {
     else if(W[me.cur].scope && me.reloadT <= 0 && now() >= me.switchT){ me.zoom = (me.zoom + 1) % 3; me.rezoomAt = 0; sClick(); }
   }
 });
-addEventListener('mouseup', e => { if(e.button === 0) mouseDown = false; if(e.button === 2) adsHeld = false; });
+addEventListener('mouseup', e => { if(dok) return; if(e.button === 0) mouseDown = false; if(e.button === 2) adsHeld = false; });
 let adsHeld = false;
 addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('mousemove', e => {
+  if(dok) return;
   mouseX = e.clientX; mouseY = e.clientY; mouseIn = true;
   if(!aiming()) return;
   const z = me.zoom === 1 ? 0.45 : me.zoom === 2 ? 0.2 : 1 - (1 - (W[me.cur].ads || 74) / 74) * me.ads;
@@ -1768,7 +1840,7 @@ function closeBuy(){ buyOpen = false; $('buy').classList.add('hide'); }
 function renderBuy(){
   if(!buyOpen) return;
   const cats = {glock:'Tabancalar', mp5:'Hafif makineli', ak47:'Tüfekler', vest:'Donanım'};
-  let html = `<h3>Çelik yelek <span style="float:right;color:var(--green)">$ ${me.money.toLocaleString('tr')}</span></h3><p>Numara tuşuna bas · B ya da 0 kapatır</p>`;
+  let html = `<h3>Çelik yelek <span style="float:right;color:var(--green)">$ ${me.money.toLocaleString('tr')}</span></h3><p>${dok ? 'Almak için dokun · dışarı dokununca kapanır' : 'Numara tuşuna bas · B ya da 0 kapatır'}</p>`;
   game.shop.forEach((it, i) => {
     if(cats[it.id]) html += `<div class="bi cat">${cats[it.id]}</div>`;
     const wrong = it.t && it.t !== me.team;
@@ -1862,17 +1934,20 @@ function updateHud(dt){
   else if(me.alive && game.buyTime && me.money >= 650 && me.ar < 100) hint = '<b>B</b> ile çelik yelek alabilirsin';
   else if(!me.alive && me.team !== 'S') hint = me.waiting ? 'Bir sonraki turda doğacaksın' : '';
   $('hint').innerHTML = hint;
+  if(dok) dokHud(near);
   const specEl = $('spec');
   if(!me.alive && game.connected){
     const r = remotes.get(specTarget);
     specEl.classList.remove('hide');
     specEl.innerHTML = r && r.alive ? `İzleniyor: <b class="c${r.team}">${esc(r.name)}</b> · ✚ ${r.hp} <br><small>Sol tık: sıradaki oyuncu · <b>K</b>: bütün botları öldür · M: takım değiştir</small>` : 'Serbest kamera · <small>Sol tık: oyuncu izle · K: bütün botları öldür</small>';
+    if(dok) specEl.innerHTML = r && r.alive ? `İzleniyor: <b class="c${r.team}">${esc(r.name)}</b> · ✚ ${r.hp} · <small>dokun: sıradaki oyuncu</small>` : 'Serbest kamera';
   } else specEl.classList.add('hide');
 }
 
 // ============================================================ menü
 function showMenu(v){
   $('menu').classList.toggle('hide', !v);
+  document.body.classList.toggle('oyunda', !v); if(v) dokBirak();
   $('hud').classList.toggle('hide', v && !me.alive && me.team === 'S');
   $('bResume').classList.toggle('hide', me.team === 'S' && !me.alive);
   if(typeof lockHint === 'function') lockHint();
@@ -1999,11 +2074,23 @@ function sendState(){
   if(!me.alive) return;
   const hs = Math.hypot(me.vel.x, me.vel.z);
   send({k:'st', p:[+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], y:+me.yaw.toFixed(3), pi:+me.pitch.toFixed(3),
-        c:me.crouch > 0.5 ? 1 : 0, w:me.cur, mv:(me.onGround && hs > 2.6 && !(keys.ShiftLeft || keys.ShiftRight) && me.crouch < 0.5) ? 1 : 0});
+        c:me.crouch > 0.5 ? 1 : 0, w:me.cur, mv:(me.onGround && hs > 2.6 && !(keys.ShiftLeft || keys.ShiftRight || (dok && yuru.yavas)) && me.crouch < 0.5) ? 1 : 0});
 }
 // ekran kartı yetişemiyorsa (kareler birkaç saniye boyunca 21 ms'yi aşıyorsa) keskinlik bir kez, sayfanın kendi çözünürlüğüne iner
 let yavas = 0;
+// telefonda kademeli: önce keskinlik düşer, o da yetmezse gölge kapanır
+const KADEME = [1.25, 1, 0.8];
+let olcum = 0;
+function hizKoruDok(sure){
+  if(sure > 0.25 || !inGame()) return;
+  olcum++; yavas = Math.max(0, yavas + (sure > 0.024 ? 1 : -1));
+  if(yavas <= 60 || olcum < 90) return; // arka arkaya iki kademe arasında yeniden ölç
+  yavas = 0; olcum = 0;
+  const k = KADEME.find(x => x < renderer.getPixelRatio() - 0.01);
+  if(k) renderer.setPixelRatio(k); else if(sun.castShadow) sun.castShadow = false;
+}
 function hizKoru(sure){
+  if(HAFIF) return hizKoruDok(sure);
   if(sure > 0.25 || !inGame() || renderer.getPixelRatio() <= 1) return; // arkadaki sekme ve menü sayılmaz
   yavas = Math.max(0, yavas + (sure > 0.021 ? 1 : -1));
   if(yavas > 120) renderer.setPixelRatio(1);
@@ -2030,10 +2117,106 @@ function frame(){
   updateHud(dt);
   sendT -= dt; if(sendT <= 0){ sendT = 0.05; sendState(); }
   pingT -= dt; if(pingT <= 0){ pingT = 2; send({k:'ping', t:performance.now()}); }
+  if(HAFIF && kare++ % 3 === 0) renderer.shadowMap.needsUpdate = true;
   renderer.clear();
   renderer.render(scene, camera);
   if(me.alive && !me.zoom && me.ads < 0.5){ renderer.clearDepth(); renderer.render(vmScene, vmCam); }
 }
+// ============================================================ dokunmatik kontroller
+// Sol yarı: parmağın indiği yerde yürüme çubuğu. Sağ yarı: sürükleyerek bakma. Her parmak ayrı izlenir.
+const dikey = () => matchMedia('(orientation:portrait)').matches;
+const parmak = new Map();
+function dokAc(v){
+  dok = v; document.body.classList.toggle('dok', v);
+  if(v){ freeAim = false; canvas.style.cursor = ''; if(locked && document.exitPointerLock) document.exitPointerLock(); } else dokBirak();
+  lockHint();
+}
+function cubukYer(x, y, ax, ay, bos){ const c = $('dCubuk'); c.classList.toggle('bos', bos);
+  if(bos){ c.style.left = 'calc(var(--sol) + 92px)'; c.style.top = 'auto'; c.style.bottom = 'calc(var(--alt) + 22px)'; } else { c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.bottom = 'auto'; }
+  c.firstChild.style.transform = `translate(${ax}px,${ay}px)`; }
+function dokBirak(){
+  parmak.clear(); yuru.x = yuru.y = 0; yuru.yavas = false; mouseDown = false; adsHeld = false; keys.Space = keys.KeyC = false;
+  document.querySelectorAll('.dk.bas').forEach(b => b.classList.remove('bas')); $('board').classList.add('hide'); cubukYer(0, 0, 0, 0, true);
+}
+// nişan rakibin üstünden geçerken bakış yavaşlar: parmakla ince ayar yapılabilsin (isabeti ve hasarı değiştirmez)
+function bakYavas(){
+  const e = eyePos();
+  for(const r of remotes.values()){
+    if(!r.alive || r.team === me.team || !r.model.visible) continue;
+    const p = r.model.position, dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz); if(d > 45 || d < 0.5) continue;
+    const ya = Math.atan2(-dx, -dz) - me.yaw, yf = Math.abs(Math.atan2(Math.sin(ya), Math.cos(ya))), pf = me.pitch - Math.atan2(p.y + 1.1 - e.y, d);
+    if(yf < 0.035 + 0.45 / d && Math.abs(pf) < 0.04 + 1 / d && MOTOR.los([e.x, e.y, e.z], [p.x, p.y + 1.4, p.z])) return 0.55;
+  }
+  return 1;
+}
+function bak(dx, dy){
+  const z = me.zoom === 1 ? 0.45 : me.zoom === 2 ? 0.2 : 1 - (1 - (W[me.cur].ads || 74) / 74) * me.ads;
+  const s = 0.0055 * CFG.sens * z * (me.alive ? bakYavas() : 1);
+  me.yaw -= dx * s; me.pitch = clamp(me.pitch - dy * s, -1.55, 1.55);
+}
+const DUGME = { // basınca, bırakınca
+  dAtes:[() => { if(!me.alive) return; mouseDown = true; if(!W[me.cur].auto) fire(false); }, () => { mouseDown = false; }],
+  dZip:[() => { keys.Space = true; }, () => { keys.Space = false; }],
+  dCom:[() => { keys.KeyC = !keys.KeyC; }],
+  dNis:[() => { if(!me.alive) return;
+    if(me.cur === 'knife') fire(true);
+    else if(W[me.cur].scope){ if(me.reloadT <= 0 && now() >= me.switchT){ me.zoom = (me.zoom + 1) % 3; me.rezoomAt = 0; sClick(); } }
+    else adsHeld = !adsHeld; }],
+  dSar:[() => { if(me.alive) startReload(); }],
+  dSil:[() => { if(!me.alive) return; const o = [me.prim, me.sec, 'knife'].filter(Boolean); switchTo(o[(o.indexOf(me.cur) + 1) % o.length]); }],
+  dSkor:[() => { renderBoard(); $('board').classList.toggle('hide'); }],
+  dMenu:[null, () => { closeBuy(); showMenu(true); }],
+  dAl:[() => send({k:'use'})],
+  dYelek:[null, () => { if(me.alive && game.buyTime) openBuy(); }],
+  dBitir:[() => send({k:'killbots'})],
+};
+const DKAT = $('dok');
+DKAT.addEventListener('touchstart', e => e.preventDefault(), {passive:false}); // ardından sahte fare olayı gelmesin
+DKAT.addEventListener('pointerdown', e => {
+  e.preventDefault(); const b = e.target.closest('.dk');
+  if(!b || b.id !== 'dSkor') $('board').classList.add('hide');
+  if(buyOpen && (!b || b.id !== 'dYelek')) closeBuy();
+  const p = {x:e.clientX, y:e.clientY, b:null, tur:'bak'};
+  if(b){ p.b = b.id; b.classList.add('bas'); const f = DUGME[b.id][0]; if(f) f(); p.tur = b.id === 'dAtes' ? 'bak' : 'dugme'; }
+  else if(!me.alive){ cycleSpec(1); p.tur = 'bos'; }
+  else if(e.clientX < innerWidth * 0.42 && ![...parmak.values()].some(q => q.tur === 'yuru')){ p.tur = 'yuru'; p.ox = p.x; p.oy = p.y; cubukYer(p.ox, p.oy, 0, 0, false); }
+  parmak.set(e.pointerId, p);
+});
+addEventListener('pointermove', e => {
+  if(dok && e.pointerType === 'mouse' && matchMedia('(any-pointer:fine)').matches && !parmak.size && (e.movementX || e.movementY)){ dokAc(false); return; } // fare takılı cihaz
+  const p = parmak.get(e.pointerId); if(!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if(p.tur === 'bak'){ if(me.alive) bak(dx, dy); return; }
+  if(p.tur !== 'yuru') return;
+  let ax = p.x - p.ox, ay = p.y - p.oy; const R = 48, d = Math.hypot(ax, ay);
+  if(d > R){ p.ox += ax * (1 - R / d); p.oy += ay * (1 - R / d); ax *= R / d; ay *= R / d; }
+  const g = Math.min(1, d / R); yuru.x = g < 0.18 ? 0 : ax; yuru.y = g < 0.18 ? 0 : ay; yuru.yavas = g >= 0.18 && g < 0.6;
+  cubukYer(p.ox, p.oy, ax, ay, false);
+});
+for(const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
+  const p = parmak.get(e.pointerId); if(!p) return; parmak.delete(e.pointerId);
+  if(p.b){ $(p.b).classList.remove('bas'); const f = DUGME[p.b][1]; if(f && (t === 'pointerup' || p.b === 'dAtes' || p.b === 'dZip')) f(); }
+  if(p.tur === 'yuru'){ yuru.x = yuru.y = 0; yuru.yavas = false; cubukYer(0, 0, 0, 0, true); }
+});
+function dokHud(near){
+  const ac = (id, v) => $(id).classList.toggle('hide', !v);
+  for(const id of ['dSil', 'dZip', 'dCom', 'dNis', 'dSar', 'dAtes', 'dCubuk']) ac(id, me.alive);
+  ac('dAl', near); if(near){ const m = `${W[near.w].n} al` + ((W[near.w].slot === 1 ? me.prim : me.sec) ? ' (değiştir)' : ''); if($('dAl').textContent !== m) $('dAl').textContent = m; }
+  ac('dYelek', me.alive && game.buyTime && me.money >= 650 && me.ar < 100 && !buyOpen);
+  ac('dBitir', !me.alive && me.team !== 'S' && game.phase === 'live');
+  $('dCom').classList.toggle('acik', !!keys.KeyC); $('dNis').classList.toggle('acik', adsHeld || me.zoom > 0);
+}
+// parmakla ilk dokunuşta dokunmatik kontroller açılır (dokunmatik ekranlı bilgisayar)
+addEventListener('pointerdown', e => { if(e.pointerType === 'touch' && !dok) dokAc(true); }, true);
+// telefonlar sesi ancak dokunuşun içinde açar; arkadan dönünce de yeniden açılması gerekir
+for(const t of ['pointerup', 'touchend']) addEventListener(t, () => { if(dok) audio(); });
+document.addEventListener('visibilitychange', () => { if(dok && document.hidden && inGame()) showMenu(true); });
+addEventListener('gesturestart', e => e.preventDefault());
+$('bYatay').onclick = async () => { try{ await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); }catch(e){} };
+if(!document.documentElement.requestFullscreen) for(const id of ['bFull', 'bFull2', 'bYatay']) $(id).style.display = 'none'; // iPhone'da tam ekran yok
+let kare = 0;
+dokAc(dok);
+
 setVM('knife');
 connect();
 frame();

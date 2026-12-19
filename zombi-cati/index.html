@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Çatıda Son Direniş</title>
 <style>
   :root{ color-scheme:dark;
@@ -11,8 +11,9 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  #wrap{position:fixed;inset:0;touch-action:none;display:flex;align-items:center;justify-content:center}
   canvas{display:block;touch-action:none;cursor:crosshair}
 
   #hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
@@ -87,6 +88,30 @@
   .node.combo .ds{font-size:10.5px}
   .node.combo.afford{border-color:var(--combo);box-shadow:0 0 14px rgba(197,139,255,.45)}
   .node.combo.max{border-color:var(--combo);box-shadow:0 0 10px rgba(197,139,255,.3)}
+
+  /* çentik payı */
+  #hud{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+  #overlay{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  /* dokunmatik: parmakla basılır düğmeler, okunur geliştirme ağacı */
+  @media (pointer:coarse){
+    button,button.small{min-height:44px} button.small{font-size:13px;padding:6px 12px}
+    #bPause{min-width:48px}
+    #tree{zoom:1.25}
+    #treescroll{touch-action:pan-x pan-y;overscroll-behavior:contain}
+    .panel{overscroll-behavior:contain}
+    #menu .row{position:sticky;bottom:-18px;margin:10px -18px -18px;padding:10px 18px 14px;background:var(--panel)}
+  }
+  /* yatay telefon: göstergeler yolu örtmesin diye alanın iki yanındaki boşluğa iner */
+  @media (max-height:500px) and (min-aspect-ratio:3/2){
+    #hud{right:auto;width:calc((100vw - 100vh)/2);flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding-right:6px;gap:6px}
+    .chip{padding:5px 8px;font-size:13px}
+    .barchip{flex:none;max-width:none;gap:6px;flex-wrap:wrap} .barchip .bar{flex:1 1 60px}
+    #hud button{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));margin:0}
+    #hud #bSpeed{top:calc(max(8px,env(safe-area-inset-top)) + 54px)}
+    .panel{padding:12px 16px} .panel h1{font-size:21px} .panel p{font-size:13px;margin:4px 0} #menu{max-width:640px} #menu ul{font-size:13px;line-height:1.4;margin:6px 0}
+    #menu .row{bottom:-12px;margin:6px -16px -12px;padding:8px 16px 10px}
+    #shop{width:100%;height:100%} #shop h2{font-size:17px} #shopfoot p{display:none} #treescroll{margin:6px 0;min-height:120px}
+  }
 </style>
 </head>
 <body>
@@ -1256,12 +1281,14 @@ addEventListener('keydown', e => {
   else if(k === '1' || k === '2' || k === '3'){ S.speed = +k; $('bSpeed').textContent = 'Hız x' + S.speed; }
 });
 function aimAt(e){
+  if(e.pointerType === 'touch' && e.target.closest && e.target.closest('button,.panel')) return; // düğmeye basan parmak nişanı bozmasın
   const r = cv.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
   S.aim = Math.atan2(y - CY, x - CX);
 }
 addEventListener('pointermove', aimAt);
 addEventListener('pointerdown', aimAt);
+addEventListener('gesturestart', e => e.preventDefault()); // iPhone'da iki parmakla yakınlaşmasın
 document.addEventListener('visibilitychange', () => { if(document.hidden && S.phase === 'play') setPhase('pause'); });
 
 /* ================== DÖNGÜ ================== */
