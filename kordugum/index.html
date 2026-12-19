@@ -36,7 +36,7 @@
   #toast b{display:block;font-size:34px} #toast span{font-size:17px;color:#dbe6ee}
   .veil{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,9,15,.62);z-index:5;padding:14px}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:100%;overflow:auto}
-  #menu .panel{width:min(520px,100%);padding:26px 28px}
+  #menu .panel,#oda .panel{width:min(520px,100%);padding:26px 28px}
   h1{margin:0;font-size:34px;letter-spacing:.3px} h2{margin:0;font-size:24px}
   p{line-height:1.5;margin:8px 0 0;color:#c6d3de;font-size:15px}
   button{font:inherit;color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:700}
@@ -66,6 +66,11 @@
   #show .yz{position:absolute;left:0;right:0;bottom:9vh} #shA{font-size:clamp(26px,4vw,46px);font-weight:800} #shB{font-size:clamp(16px,1.8vw,21px);margin-top:6px;color:#e3edf5}
   #shG{position:absolute;right:20px;top:18px;pointer-events:auto;background:rgba(8,13,20,.75)}
   #son{position:absolute;left:50%;top:13vh;transform:translateX(-50%);width:min(680px,92vw);background:rgba(8,13,20,.84);border-radius:14px;padding:20px 26px} #son h2{font-size:30px}
+  .row{flex-wrap:wrap} .kod{font-size:30px;font-weight:800;letter-spacing:5px;font-variant-numeric:tabular-nums} .hata{color:#ff9a8f} .al{display:block;margin:12px 0;color:var(--muted)}
+  #oda input:not([type=checkbox]){font:inherit;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:9px 12px;margin:4px 0;max-width:190px} .al input{display:block}
+  .uye{list-style:none;margin:10px 0;padding:0} .uye li{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)} .uye i,#takimH i{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block} .uye span{color:#ffd97a;font-size:14px} .uye em{margin-left:auto;font-style:normal;color:var(--muted);font-size:14px} .uye li.yok{opacity:.55} .uye button{padding:5px 11px;font-size:14px}
+  #takimH{position:absolute;left:16px;top:14px;background:rgba(8,13,20,.55);border-radius:8px;padding:7px 12px;font-size:14px;line-height:1.65} #takimH:empty{display:none} #takimH em{font-style:normal;color:#ffd97a;font-size:13px} #takimH .kop{color:#ff9a8f} #takimH i{margin-right:7px} #takimH kbd{font:inherit;background:rgba(255,255,255,.18);border-radius:4px;padding:0 6px}
+  #tAt{font-size:14px;color:var(--muted)} .up .on{color:#ffd97a;font-size:13px} .up .on:empty{display:none} .yerl #wallet,.yerl #keys,.yerl #sayac,.yerl #bolgeler,.yerl .ctl{display:none}
 </style>
 </head>
 <body>
@@ -77,16 +82,20 @@
   <div id="wallet"><b></b><span></span><div id="warn"></div></div>
   <div id="rhythm"><span></span><i></i></div>
   <div id="held"></div>
+  <div id="takimH"></div>
   <div id="keys"></div>
   <div id="toast"><b></b><span></span></div>
 </div>
 
 <div id="show" class="hide"><button id="shG">Geç</button><div id="son" class="hide"><h2>Şehir yeniden birbirine bağlı</h2><p id="sonT"></p></div><div class="yz"><div id="shA"></div><div id="shB"></div></div></div>
 
+<div id="oda" class="veil hide"><div class="panel"><h1>Takım oyunu</h1><div id="odaG"></div></div></div>
+
 <div id="menu" class="veil"><div class="panel">
   <h1 id="mT">Kördüğüm</h1>
   <p id="mStory">Fırtına gecesi ana santralin 720.000 kablosu yerinden söküldü ve tek bir dağa dönüştü. Şehrin sekiz semti karanlıkta. Nöbetçi teknisyen sensin: kabloları çek, iki ucunu da yerine tak, ışıkları geri getir.</p>
   <p id="away" class="hide"></p>
+  <div id="takimP"></div>
   <div class="ctl">
     <b>W A S D</b><span>yürü, fare ile bak</span>
     <b>Sol tık</b><span>kabloyu çek, tak; düğüm, onarım ve düzenlemede basılı tut</span>
@@ -99,19 +108,19 @@
     <label for="rVol">Ses</label><input type="range" id="rVol" min="0" max="1" step="0.05">
     <label for="rSens">Fare hassasiyeti</label><input type="range" id="rSens" min="0.3" max="2.5" step="0.1">
   </div>
-  <div class="row"><button class="primary" id="bPlay">Başla</button><button id="bSehir" class="hide">Şehre bak</button><a href="../">← Oyun listesi</a></div>
+  <div class="row"><button class="primary" id="bPlay">Başla</button><button id="bSehir" class="hide">Şehre bak</button><a class="dug" id="bTakim" href="?takim">Takımla oyna</a><a href="../">← Oyun listesi</a></div>
 </div></div>
 
 <div id="devre" class="veil hide"><div class="panel"><h2 id="dT"></h2><p>Parçalara tıklayıp döndür, akım soldan sağa ulaşsın.</p><svg id="dS" viewBox="0 0 480 240"></svg><button id="dX">Vazgeç (Esc)</button></div></div>
 
 <div id="shop" class="veil hide"><div class="panel">
-  <header><h2>Atölye</h2><div id="sMoney"></div><div class="sp"></div><button id="bShopX">Kapat (Tab)</button></header>
+  <header><h2>Atölye</h2><div id="sMoney"></div><div id="tAt"></div><div class="sp"></div><button id="bShopX">Kapat (Tab)</button></header>
   <div class="cols" id="cols"></div>
 </div></div>
 
 <script src="../hesap.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="sehir.js?v=3"></script>
-<script src="oyun.js?v=3"></script>
+<script src="sehir.js?v=4"></script>
+<script src="oda.js?v=4"></script>
 </body>
 </html>
