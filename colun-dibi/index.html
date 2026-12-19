@@ -1066,7 +1066,10 @@ function ayarYaz(){ $('aSes').value = AYAR.ses; $('aHas').value = AYAR.has; $('a
 $('aSes').oninput = e => { AYAR.ses = +e.target.value; sesAyar(); }; $('aHas').oninput = e => { AYAR.has = +e.target.value; }; $('aGol').onchange = e => { AYAR.golge = e.target.checked; };
 $('aGra').onchange = e => { try{ localStorage.setItem(GK, e.target.value); }catch(x){} if(basladi) kaydet(); location.reload(); }; // çizici baştan kurulur, ilerleme kayıttan gelir
 $('bCek').onclick = () => { oy.bin = -1; Object.assign(oy, {x:0, y:0, z:52.5, a:0, e:-.12, vy:0}); araclar.forEach(a => { if(a){ a.x = YER[a.i][0]; a.z = YER[a.i][1]; a.a = 0; a.v = 0; a.y = yuzey(a.x, a.z); } }); $('mAlt').textContent = 'Sen ve araçların kampa çekildiniz.'; if(basladi) kaydet(); };
-$('bSifir').onclick = () => { if(!confirm('Bütün ilerlemen silinecek ve çöl yeniden kumla dolacak. Bu geri alınamaz.\n\nYine de baştan başlansın mı?')) return; kayitKapali = true; basladi = false; localStorage.removeItem(anahtar()); location.reload(); };
+$('bSifir').onclick = async () => { if(!confirm('Bütün ilerlemen silinecek ve çöl yeniden kumla dolacak. Bu geri alınamaz.\n\nYine de baştan başlansın mı?')) return; basladi = false; $('bSifir').disabled = true; $('bSifir').textContent = 'Sıfırlanıyor…';
+  der.set(der0); D = YENI(); D.ayar = AYAR; D.arazi = araziYaz(); kayitKapali = true; // boş kayıt yazılır; silinseydi hesaptaki eski kayıt geri gelirdi
+  try{ localStorage.setItem(anahtar(), JSON.stringify(D)); const z = JSON.parse(localStorage.getItem('oyunlar-zaman')) || {}; z.colunDibi = Math.max(Date.now(), (+z.colunDibi || 0) + 1); localStorage.setItem('oyunlar-zaman', JSON.stringify(z)); }catch(e){ localStorage.removeItem(anahtar()); }
+  try{ await Promise.race([HESAP.esitle(), new Promise(r => setTimeout(r, 4000))]); }catch(e){} location.reload(); };
 function dongu(z){ requestAnimationFrame(dongu); const g = Math.min(.1, (z - son) / 1000 || 0); son = z;
   if(oyunda && !dik){ if(bitisT >= 0){ bitisT += g; D.sure += 0; vahaKur(kis(bitisT / 9, 0, 1)); if(bitisT > 13) bitisKarti(); } else{ let k = g; while(k > 0){ const d = Math.min(k, 1 / 30); adim(d); k -= d; } if((kayT += g) > 15){ kayT = 0; kaydet(); } hudYaz(g); if(dukkanda && (kareN & 15) === 0){ const p = say(D.para) + ' altın'; if($('dPara').textContent !== p) dukkanCiz(); } }
     // çözünürlüğü kare hızına göre ayarla
