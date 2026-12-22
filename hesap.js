@@ -14,7 +14,7 @@ const HESAP = (() => {
   const KOK = new URL('./', document.currentScript.src).pathname;
   const AD = 'Misafir', K = 'misafir';
   const OYUN = {zombiCati: 'zombiCati.save.', kuleSavunma: 'kuleSavunma.save.', sonHat: 'sonHat.save.', kordugum: 'kordugum.save.',
-    colunDibi: 'colunDibi.save.', fenerFilosu: 'fenerFilosu.save.', ayTozu: 'ayTozu.save.', cukurAgzi: 'cukurAgzi.save.'};
+    colunDibi: 'colunDibi.save.', fenerFilosu: 'fenerFilosu.save.', ayTozu: 'ayTozu.save.', cukurAgzi: 'cukurAgzi.save.', karaKoy: 'karaKoy.save.'};
   const KUSAT = 'kusat-best', TUR = 'oyunlar-kayit';
   const ZAMAN = 'oyunlar-zaman', YEDEK = 'oyunlar-yedek', BAGLI = 'oyunlar-bulut';
   const ukey = n => String(n || '').trim().toLocaleLowerCase('tr');
@@ -64,7 +64,7 @@ const HESAP = (() => {
   const anahtar = o => EK[o] || OYUN[o] + K;
   const ham = o => o === 'kusat' ? (+oku_(KUSAT) ? String(+oku_(KUSAT)) : null) : oku_(anahtar(o));
   const ADLAR = [...Object.keys(OYUN), ...Object.keys(EK)];
-  const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu', ayTozu:'Ay Tozu', cukurAgzi:'Çukur Ağzı'};
+  const GORUNEN = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', kusat:'Kuşat', takimSavasi:'Takım Savaşı ayarları', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu', ayTozu:'Ay Tozu', cukurAgzi:'Çukur Ağzı', karaKoy:'Kara Köy'};
   // yönetici ödülü verilebilen para birimleri: oyun -> [kayıttaki alan, görünen ad]
   const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın'], fenerFilosu:['kredi','kredi'], ayTozu:['para','dolar'], cukurAgzi:['muhur','mühür']};
   // aynı oyunun ikinci para birimi. Ödülde oyun değeri olarak yazılır; eski hesap.js bu değeri tanımaz, ödül kredi sanılmadan bekler

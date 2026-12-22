@@ -80,6 +80,11 @@ const GAMES = [
     desc:'Ortadaki çukurdan dalga dalga yaratık çıkıyor. Kuleleri kur ve geliştir, suru koru; mühürlerle atölyede kalıcı güçlendirme al, 50. dalgayı geç. Telefonda da oynanır.',
     bg:'linear-gradient(135deg,#241a12,#7a5b3d 55%,#c8452c)',
     progress:u => { const d = read('cukurAgzi.save.' + u); return d ? `En iyi: ${Math.max(+d.gecilenEn || 0, +(d.ara && d.ara.gecilen) || 0)}. dalga · ${Math.floor(+d.muhur || 0).toLocaleString('tr')} mühür` : 'Henüz oynanmadı'; } },
+  { url:'kara-koy/', icon:'🛖', name:'Kara Köy',
+    desc:'Yıl 1600\'ler. Gündüz odun, taş ve yiyecek topla, köyünü kur; gece kenarlardan gelen yaratıklara karşı altmış gün dayan. Telefonda da oynanır.',
+    bg:'linear-gradient(135deg,#3b4a2a,#6e2c1d 55%,#1d2350)',
+    progress:u => { const d = read('karaKoy.save.' + u); if(!d) return 'Henüz oynanmadı';
+      const n = (d.koy || []).length; return d.bitti === 2 ? `Altmış gün dayandı · ${n} kişi` : d.bitti === 1 ? `Köy ${Math.min(60, Math.floor(+d.gun || 0) + 1)}. günde düştü` : `${Math.min(60, Math.floor(+d.gun || 0) + 1)}. gün · ${n} kişi`; } },
   { url:'fener-filosu/', icon:'🚀', name:'Fener Filosu',
     desc:'Altı uzay haritasında yaratık avla, gemini donat, filonla korsan baskınlarına katıl. Telefonda da oynanır.',
     bg:'linear-gradient(135deg,#081527,#1f6a72 55%,#ffb84d)',
@@ -131,7 +136,7 @@ function render(){
 }
 function mesaj(t, hata){ $('msg').textContent = t; $('msg').classList.toggle('hata', !!hata); }
 
-const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu', ayTozu:'Ay Tozu', cukurAgzi:'Çukur Ağzı'};
+const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu', ayTozu:'Ay Tozu', cukurAgzi:'Çukur Ağzı', karaKoy:'Kara Köy'};
 $('bExp').onclick = () => {
   const d = HESAP.disaAktar();
   if(!Object.keys(d.saves).length && !d.kusat) return mesaj('Henüz kaydedilmiş ilerleme yok.', true);

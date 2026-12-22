@@ -16,6 +16,7 @@ Tarayıcıda oynanan Türkçe oyunlar. Kurulum ve üyelik gerekmez. Aşağıda k
 | Fener Filosu | Altı haritada yaratık avla, gemini donat, korsan baskınlarına katıl; telefonda da oynanır |
 | Ay Tozu | Diş fırçasıyla başla, araçlar ve robotlarla Ay'ın tamamını temizle; telefonda da oynanır |
 | Çukur Ağzı | Çukurdan çıkan yaratıklara karşı kule kur, suru koru, mühürle kalıcı güçlen, 50. dalgayı geç; telefonda da oynanır. Grafikler kodla çizilir |
+| Kara Köy | 1600'lerde köy kur, gece gelen yaratıklara karşı 60 gün dayan; telefonda da oynanır. Grafikler kodla çizilir |
 
 ## İlerleme
 
