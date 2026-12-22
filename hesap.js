@@ -68,7 +68,7 @@ const HESAP = (() => {
   // yönetici ödülü verilebilen para birimleri: oyun -> [kayıttaki alan, görünen ad]
   const PARA = {zombiCati:['money','para'], kuleSavunma:['meta.stars','yıldız'], sonHat:['stars','yıldız'], kordugum:['sinyal','sinyal'], colunDibi:['para','altın'], fenerFilosu:['kredi','kredi'], ayTozu:['para','dolar'], cukurAgzi:['muhur','mühür']};
   // aynı oyunun ikinci para birimi. Ödülde oyun değeri olarak yazılır; eski hesap.js bu değeri tanımaz, ödül kredi sanılmadan bekler
-  const EKPARA = {'fenerFilosu.kehribar': ['fenerFilosu', 'kehribar', 'kehribar']};
+  const EKPARA = {'fenerFilosu.kehribar': ['fenerFilosu', 'kehribar', 'kehribar'], 'fenerFilosu.muhur': ['fenerFilosu', 'muhur', 'mühür']};
   const para = id => EKPARA[id] || (PARA[id] && [id, ...PARA[id]]);   // ödüldeki oyun değeri -> [oyun, kayıttaki alan, görünen ad]
   // kalıcı parası olmayan oyunlar: ödül burada birikir, oyun yeni başlarken HESAP.hakAl(oyun) ile bir kez kullanır
   const HAK = {kusat:'ek can', takimSavasi:'başlangıç parası'}, HAKLAR = 'oyunlar-hak';
