@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c1712">
+<title>Kara Köy</title>
+<style>
+  :root{ --kagit:#f4ead3; --murek:#2a2118; --koyu:#1c1712; --altin:#e0a93a; --kan:#b8402e; --ot:#4f7a35; --soluk:#8a7b62; --cizgi:#d8c7a0;
+    --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px); --su:env(safe-area-inset-top,0px); --sa:env(safe-area-inset-bottom,0px); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--koyu);color:var(--murek);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+  body{position:fixed;inset:0}
+  /* tuval CSS ile ekranı doldurur; çizim çözünürlüğü kodda ayrıca ayarlanır (yüksek çözünürlüklü ekranda iki kat büyümesin) */
+  #tuval{position:absolute;inset:0;display:block;width:100%;height:100%}
+  .hide{display:none!important}
+  button{font:inherit;font-weight:700;color:var(--murek);background:#eadcb8;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;min-height:40px}
+  button:hover{background:#e2cf9f} button:disabled{opacity:.45;cursor:default} button:focus-visible{outline:3px solid var(--altin);outline-offset:2px}
+  .kart{background:var(--kagit);border-radius:12px;box-shadow:0 3px 0 var(--cizgi),0 10px 26px rgba(0,0,0,.35)}
+
+  #ust{position:fixed;left:calc(8px + var(--sl));right:calc(8px + var(--sr));top:calc(8px + var(--su));display:flex;gap:6px;align-items:stretch;pointer-events:none;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  #ust>*{pointer-events:auto}
+  .cip{background:rgba(28,23,18,.82);color:#f4ead3;border-radius:10px;padding:5px 10px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;white-space:nowrap;border:1px solid rgba(255,255,255,.08)}
+  .cip small{font-weight:600;color:#c9b993;font-size:12px}
+  #gunC{flex-direction:column;align-items:flex-start;gap:2px;min-width:132px}
+  #gunC b{font-size:15px} #saat{height:4px;width:100%;border-radius:3px;background:linear-gradient(90deg,#1d2350 0 25%,#e0a93a 30% 76%,#1d2350 80%);position:relative}
+  #saat i{position:absolute;top:-3px;width:3px;height:10px;background:#fff;border-radius:2px;left:0}
+  .az{color:#ff8a70} .uyari{animation:yanip 1s infinite} @keyframes yanip{50%{opacity:.45}}
+  #hizlar{display:flex;gap:4px;margin-left:auto} #hizlar button{min-width:44px;padding:6px 8px;min-height:38px;background:rgba(28,23,18,.82);color:#f4ead3;border:1px solid rgba(255,255,255,.1)}
+  #hizlar button.on{background:var(--altin);color:var(--koyu)}
+  #uyarilar{position:fixed;left:calc(8px + var(--sl));top:calc(var(--ustH,56px) + 6px);display:flex;flex-direction:column;gap:5px;pointer-events:none;max-width:min(360px,70vw)}
+  #uyarilar div{background:rgba(184,64,46,.92);color:#fff;border-radius:9px;padding:6px 10px;font-weight:700;font-size:13.5px}
+  #haber{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--ustH,56px) + 8px);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(520px,92vw)}
+  #haber div{background:rgba(244,234,211,.95);color:var(--murek);border-radius:10px;padding:7px 14px;font-weight:700;font-size:14.5px;transition:opacity .5s;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+
+  #alt{position:fixed;left:0;right:0;bottom:0;padding:6px calc(8px + var(--sr)) calc(6px + var(--sa)) calc(8px + var(--sl));display:flex;gap:6px;overflow-x:auto;background:linear-gradient(transparent,rgba(20,16,12,.7) 30%);scrollbar-width:none;touch-action:pan-x}
+  #alt::-webkit-scrollbar{display:none}
+  .yb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;padding:6px 6px 5px;background:rgba(244,234,211,.95);border-radius:10px;font-size:12.5px;line-height:1.15}
+  .yb .s{font-size:21px;line-height:1} .yb .f{font-size:11px;color:#6d5c40;font-weight:600}
+  .yb.on{background:var(--altin);box-shadow:0 0 0 3px #fff4} .yb.yok .f{color:var(--kan)}
+
+  #panel{position:fixed;right:calc(8px + var(--sr));bottom:calc(84px + var(--sa));width:min(320px,calc(100vw - 16px));padding:12px 14px;font-size:14px;line-height:1.4}
+  #panel h3{margin:0 0 2px;font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  #panel h3 button{min-height:32px;padding:2px 10px;font-size:16px}
+  #panel p{margin:6px 0;color:#5a4a32}
+  #pIsci{display:flex;align-items:center;gap:8px;margin:8px 0} #pIsci b{min-width:56px;text-align:center}
+  #pIsci button{min-width:44px;font-size:18px}
+  #pTus{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px} #pTus button{flex:1}
+  .kirmizi{background:#e9b8a8} .kirmizi:hover{background:#e3a28e}
+  #ipucu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + var(--sa));background:rgba(28,23,18,.88);color:#f4ead3;padding:7px 12px;border-radius:9px;font-weight:600;font-size:13.5px;pointer-events:none;max-width:92vw;text-align:center}
+
+  #perde{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--su)) 12px calc(12px + var(--sa));background:rgba(10,8,6,.62);z-index:5}
+  #menu{width:min(520px,100%);max-height:100%;overflow:auto;padding:22px 24px;touch-action:pan-y}
+  h1{margin:0;font-size:38px;letter-spacing:-1px;line-height:1.05;color:#3a1f14} .alt{margin:8px 0 14px;color:#5a4a32;font-size:15px;line-height:1.5}
+  .ana{background:#6e2c1d;color:#fff;font-size:18px;padding:12px 20px;width:100%} .ana:hover{background:#5a2316}
+  .sira{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .sira button{flex:1;font-size:14px}
+  details{margin-top:12px;font-size:14px;color:#4a3c28;line-height:1.5} summary{font-weight:700;cursor:pointer;padding:6px 0} details ul{margin:4px 0;padding-left:20px}
+  #gunluk{max-height:180px;overflow:auto;font-size:13.5px;margin:4px 0 0;padding:0;list-style:none} #gunluk li{padding:3px 0;border-bottom:1px solid #e3d5b4}
+  #gunluk b{color:#8a5a2b;margin-right:6px}
+  .geri{display:inline-block;margin-top:14px;color:#6e2c1d;font-size:15px;font-weight:700;text-decoration:none;padding:8px 0}
+  table.ist{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} table.ist td{padding:3px 0;border-bottom:1px solid #e3d5b4} table.ist td+td{text-align:right;font-weight:700}
+
+  @media (max-width:640px){
+    .cip{font-size:13.5px;padding:4px 7px} #gunC{min-width:0;flex:1 1 100%} #hizlar{margin-left:auto} #hizlar button{min-width:38px;padding:4px 6px;min-height:34px}
+    #haber{top:calc(var(--ustH,56px) + 40px)}
+    #panel{left:calc(8px + var(--sl));right:calc(8px + var(--sr));width:auto;bottom:calc(80px + var(--sa))}
+  }
+  @media (max-height:500px) and (orientation:landscape){
+    .yb{min-width:64px;padding:4px 5px} .yb .s{font-size:17px} #panel{bottom:calc(66px + var(--sa));max-height:calc(100vh - 140px);overflow:auto}
+    #ipucu{bottom:calc(68px + var(--sa))} h1{font-size:30px}
+  }
+</style>
+</head>
+<body>
+<canvas id="tuval" aria-label="Köy haritası"></canvas>
+
+<div id="ust">
+  <div class="cip" id="gunC"><b id="gun">1. gün</b><div id="saat"><i></i></div></div>
+  <div class="cip" title="Odun">🪵 <span id="rOdun">0</span></div>
+  <div class="cip" title="Taş">🪨 <span id="rTas">0</span></div>
+  <div class="cip" title="Yemek">🌾 <span id="rYemek">0</span></div>
+  <div class="cip" title="Nüfus: sağlam / hasta · yatak">👥 <span id="rNufus">0</span></div>
+  <div id="hizlar"><button id="h0" aria-label="Duraklat">⏸</button><button id="h1">1×</button><button id="h2">2×</button><button id="h4">4×</button><button id="bMenu" aria-label="Menü">☰</button></div>
+</div>
+<div id="uyarilar"></div>
+<div id="haber" role="status"></div>
+<div id="ipucu" class="hide"></div>
+
+<div id="panel" class="kart hide">
+  <h3><span id="pAd"></span><button id="pKapat" aria-label="Kapat">✕</button></h3>
+  <div id="pCan" style="font-size:13px;color:#6d5c40"></div>
+  <p id="pBilgi"></p>
+  <div id="pIsci"><span>İşçi</span><button id="pEksi" aria-label="Bir işçi azalt">−</button><b id="pSay"></b><button id="pArti" aria-label="Bir işçi ekle">+</button></div>
+  <div id="pTus"><button id="pGuc"></button><button id="pYik" class="kirmizi">Yık</button></div>
+</div>
+
+<div id="alt" aria-label="Yapılar"></div>
+
+<div id="perde">
+  <div id="menu" class="kart">
+    <h1 id="mBas">Kara Köy</h1>
+    <p class="alt" id="mAlt">Yıl 1600'ler. Sekiz kişi ormanın ortasındaki bir açıklığa yerleşti. Gündüz odun, taş ve yiyecek toplayın; gece kenarlardan yaratıklar gelir. Altmış gün dayanın.</p>
+    <table class="ist hide" id="mIst"></table>
+    <button class="ana" id="bBasla">Yükleniyor…</button>
+    <div class="sira"><button id="bYeni">Yeni köy</button><button id="bOrta">Haritayı ortala</button></div>
+    <details><summary>Nasıl oynanır</summary><ul>
+      <li>Alttan bir yapı seç, haritada yerine dokun. Telefonda ilk dokunuş yeri gösterir, aynı yere ikinci dokunuş kurar.</li>
+      <li>Haritayı sürükleyerek kaydır; iki parmakla ya da fare tekerleğiyle yakınlaş.</li>
+      <li>Bir yapıya dokununca işçi sayısını değiştirebilir, evi taşla güçlendirebilir ya da yıkabilirsin.</li>
+      <li>Her köylü günde bir yemek yer. Sonbahar ve kış gecelerinde evler odun yakar; kışın ekin çıkmaz.</li>
+      <li>Oduncu kestiği yere fidan diker; ilkbaharda kütükler filizlenir, orman yayılır. Taş ev yarı yarıya az odun yakar.</li>
+      <li>Gece yaratıklar en yakın evlere yürür. Gözcü kuleleri ok atar, çitler yolu keser. Şafakta dağılırlar.</li>
+      <li>Kalabalık salgını artırır: kuyu salgını azaltır, şifahane hastaları kurtarır. Isırılan köylünün ateşi iki gün sürer; şifahane bakmazsa ormana kaçar ve gece köyün içinden yaratık olarak döner.</li>
+      <li>Her onuncu gece büyük akın olur: iki kat yaratık gelir.</li>
+      <li>Boşta kalan köylüler biraz çalı çırpı toplar. Tuşlar: boşluk duraklatır, 1-2-3 hız, Esc seçimi bırakır.</li>
+    </ul></details>
+    <details id="dGunluk"><summary>Köyün günlüğü</summary><ul id="gunluk"></ul></details>
+    <a class="geri" href="../">← Oyun listesi</a>
+  </div>
+</div>
+
+<script src="../hesap.js"></script>
+<script src="motor.js?v=1"></script>
+<script src="grafik.js?v=1"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i);
+const anahtar = () => 'karaKoy.save.' + HESAP.ukey(HESAP.current());
+const SN_GUN = 60;                          // 1× hızda bir gün kaç saniye
+let O = null, kayitKapali = false, oyunda = false, hiz = 1, secTur = null, kayT = 0, son = 0;
+const sayi = v => Math.floor(v).toLocaleString('tr');
+
+/* ---------- kayıt ---------- */
+function kaydet(){
+  if(kayitKapali || !O) return;
+  try{ localStorage.setItem(anahtar(), JSON.stringify(MOTOR.disa(O.S))); }
+  catch(e){ haber('Kayıt yazılamadı: tarayıcı depolamaya izin vermiyor.'); }
+}
+function yukle(){
+  let s = null; try{ s = localStorage.getItem(anahtar()); }catch(e){}
+  if(s){ const S = (() => { try{ return MOTOR.ic(JSON.parse(s)); }catch(e){ return null; } })();
+    if(S) return MOTOR.ac(S);
+    kayitKapali = true;            // okunamayan kaydın üstüne asla yazma
+    haber('Kayıt okunamadı; üzerine yazılmayacak. Bu oturumda yeni bir köy açıldı.'); }
+  return MOTOR.ac(MOTOR.yeni());
+}
+
+/* ---------- arayüz ---------- */
+const SIMGE = {ev:'🏠', oduncu:'🪓', toplayici:'🫐', tarla:'🌾', avci:'🦌', tasci:'⛏️', kule:'🛡️', cit:'🚧', kuyu:'🪣', sifahane:'🌿'};
+function altKur(){
+  $('alt').innerHTML = MOTOR.KURULAN.map(t => { const d = MOTOR.YAPI[t];
+    return `<button class="yb" data-t="${t}" aria-label="${d.ad}"><span class="s">${SIMGE[t]}</span>${d.ad.replace('Gözcü kulesi', 'Kule')}<span class="f">${[d.odun ? d.odun + '🪵' : '', d.tas ? d.tas + '🪨' : ''].filter(Boolean).join(' ')}</span></button>`; }).join('');
+  for(const b of $('alt').children) b.onclick = () => turSec(secTur === b.dataset.t ? null : b.dataset.t);
+}
+function turSec(t){
+  secTur = t; GRAFIK.hayalet.t = t; dokunBekle = null; GRAFIK.secili = null; panelYaz();
+  for(const b of $('alt').children) b.classList.toggle('on', b.dataset.t === t);
+  if(t){ const d = MOTOR.YAPI[t]; ipucu(`${d.ad}: ${d.bilgi}`); } else ipucu('');
+}
+function ipucu(t){ $('ipucu').textContent = t; $('ipucu').classList.toggle('hide', !t); }
+function haber(m){ const e = document.createElement('div'); e.textContent = m; $('haber').prepend(e);
+  while($('haber').children.length > 3) $('haber').lastChild.remove();
+  setTimeout(() => { e.style.opacity = 0; setTimeout(() => e.remove(), 600); }, 4200); }
+
+function panelYaz(){
+  const b = GRAFIK.secili && O.yapiId(GRAFIK.secili);
+  $('panel').classList.toggle('hide', !b); if(!b) return;
+  const d = MOTOR.YAPI[b.t];
+  $('pAd').textContent = (b.t === 'ev' && b.tas ? 'Taş ev' : d.ad);
+  $('pCan').textContent = `Sağlamlık ${Math.ceil(b.can)} / ${O.canMax(b)}`;
+  let bilgi = d.bilgi;
+  if(d.menzil && b.t !== 'kule'){ const n = O.menzilSay(b.t, b.x, b.y); bilgi += ` Menzilde ${n} ${b.t === 'oduncu' ? 'ağaç' : b.t === 'toplayici' ? 'çalı' : b.t === 'tasci' ? 'kaya' : 'ev'}.`; }
+  if(b.t === 'ev'){ const i = O.S.yapi.filter(x => x.t === 'ev').indexOf(b); bilgi += ` İçinde ${Math.max(0, Math.min(4, O.S.koy.length - i * 4))} kişi.`; }
+  if(b.t === 'avci') bilgi += ` Ormanda yaklaşık ${Math.round(O.S.geyik)} geyik.`;
+  $('pBilgi').textContent = bilgi;
+  $('pIsci').classList.toggle('hide', !d.isci);
+  if(d.isci){ $('pSay').textContent = `${b.cal} / ${b.ist}`; $('pEksi').disabled = b.ist <= 0; $('pArti').disabled = b.ist >= d.isci; }
+  $('pGuc').classList.toggle('hide', !(b.t === 'ev' && !b.tas)); $('pGuc').textContent = `Taşla güçlendir (${MOTOR.TAS_EV}🪨)`; $('pGuc').disabled = O.S.tas < MOTOR.TAS_EV;
+  $('pYik').classList.toggle('hide', !!d.yapilamaz);
+}
+$('pKapat').onclick = () => { GRAFIK.secili = null; panelYaz(); };
+$('pEksi').onclick = () => { const b = O.yapiId(GRAFIK.secili); if(b){ O.isciAyarla(b.id, b.ist - 1); panelYaz(); } };
+$('pArti').onclick = () => { const b = O.yapiId(GRAFIK.secili); if(b){ O.isciAyarla(b.id, b.ist + 1); panelYaz(); } };
+$('pGuc').onclick = () => { if(O.guclendir(GRAFIK.secili)){ haber('Ev taşla güçlendirildi: daha sağlam, yarı yarıya az odun yakar.'); panelYaz(); kaydet(); } };
+$('pYik').onclick = () => { const b = O.yapiId(GRAFIK.secili); if(!b) return; if(!confirm(`${MOTOR.YAPI[b.t].ad} yıkılsın mı? Malzemenin yarısı geri gelir.`)) return; O.yik(b.id); GRAFIK.secili = null; panelYaz(); kaydet(); };
+
+function hudYaz(){
+  const ub = Math.round($('ust').getBoundingClientRect().bottom); if(ub !== hudYaz.ub){ hudYaz.ub = ub; document.documentElement.style.setProperty('--ustH', ub + 'px'); }
+  const S = O.S, m = O.mevsim(), f = O.saat();
+  $('gun').textContent = `${O.gunNo()}. gün · ${MOTOR.MEVSIM[m]}${O.gece() ? ' · gece' : ''}`;
+  $('saat').firstElementChild.style.left = `calc(${f * 100}% - 1px)`;
+  $('rOdun').textContent = sayi(S.odun); $('rTas').textContent = sayi(S.tas); $('rYemek').textContent = sayi(S.yemek);
+  const isirik = S.koy.filter(k => k > MOTOR.ISIRIK).length, hasta = S.koy.length - O.saglam() - isirik;
+  $('rNufus').innerHTML = `${S.koy.length}${hasta || isirik ? ` <small>(${[hasta ? hasta + ' hasta' : '', isirik ? isirik + ' ısırık' : ''].filter(Boolean).join(', ')})</small>` : ''} <small>/ ${O.yatak()} yatak</small>`;
+  $('rYemek').className = S.yemek < S.koy.length * 2 ? 'az' : '';
+  // uyarılar
+  const u = [], gunKalan = 5 - (Math.floor(S.gun) % 5), ihtiyac = (() => { let k = S.koy.length, n = 0; for(const b of S.yapi) if(b.t === 'ev' && k > 0){ k -= 4; n += b.tas ? .5 : 1; } return n * 2.6; })();
+  if(m === 2 && S.odun < ihtiyac * (gunKalan + 5)) u.push(`Kış ${gunKalan} gün sonra: kış boyunca ~${sayi(ihtiyac * 5)} odun gerekir.`);
+  if(m === 3 && S.odun < O.ihtiyac()) u.push('Odun bitiyor: evler soğuk kalacak.');
+  if(S.yemek < S.koy.length * 2) u.push(S.yemek <= 0 ? 'Ambar boş: köylüler açlıktan ölüyor!' : 'Yemek azalıyor.');
+  if(isirik && !S.yapi.some(b => b.t === 'sifahane' && b.cal)) u.push(`${isirik} ısırılmış köylü var: şifahane kurulmazsa yaratığa dönecekler.`);
+  if(S.koy.length > O.yatak()) u.push(`${S.koy.length - O.yatak()} köylü evsiz.`);
+  if(O.bosta > 0 && O.saglam() > 0) u.push(`${O.bosta} köylü boşta (çalı çırpı topluyor).`);
+  const metin = u.map(x => `<div>${x}</div>`).join(''); if($('uyarilar').innerHTML !== metin) $('uyarilar').innerHTML = metin;
+  for(const b of $('alt').children){ const d = MOTOR.YAPI[b.dataset.t]; b.classList.toggle('yok', S.odun < d.odun || S.tas < d.tas); }
+}
+
+/* ---------- hız ve menü ---------- */
+function hizAyarla(h){ hiz = h; O.hiz = h; for(const k of [0, 1, 2, 4]) $('h' + k).classList.toggle('on', k === h); }
+for(const k of [0, 1, 2, 4]) $('h' + k).onclick = () => { hizAyarla(k); if(k === 0) kaydet(); };
+function menuAc(){ oyunda = false; kaydet(); menuYaz(); $('perde').classList.remove('hide'); }
+function menuYaz(){
+  const S = O.S;
+  $('gunluk').innerHTML = S.gunluk.slice().reverse().map(g => `<li><b>${g.g}. gün</b>${g.m.replace(/[<>&]/g, '')}</li>`).join('');
+  const ist = S.ist || {};
+  const satir = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  if(S.bitti){
+    $('mBas').textContent = S.bitti === 2 ? 'Kara Köy ayakta!' : 'Köy düştü';
+    $('mAlt').textContent = S.bitti === 2 ? `Altmış gün geçti. ${S.koy.length} kişi yeni yılı görecek.` : `Kara Köy ${Math.min(60, Math.floor(S.gun) + 1)}. günde düştü. Yeni bir köyle yeniden dene.`;
+    $('mIst').innerHTML = satir('Yaşayan', S.koy.length) + satir('Doğan / gelen göçmen', `${ist.dogum || 0} / ${ist.goc || 0}`) + satir('Ölen', ist.olum || 0) + satir('Öldürülen yaratık', ist.yaratik || 0) + satir('Kurulan yapı', S.sonId - 3);
+    $('mIst').classList.remove('hide'); $('bBasla').textContent = 'Köye bak';
+  } else {
+    $('mIst').classList.add('hide'); $('mBas').textContent = 'Kara Köy';
+    if(S.gun > .35){ $('bBasla').textContent = 'Devam et'; $('mAlt').textContent = `${O.gunNo()}. gün, ${MOTOR.MEVSIM[O.mevsim()].toLocaleLowerCase('tr')}. ${S.koy.length} kişi yaşıyor. Kaldığın yerden sürüyor.`; }
+    else $('bBasla').textContent = 'Başla';
+  }
+  if(kayitKapali && !$('bYeni').disabled) $('mAlt').textContent += ' Uyarı: önceki kayıt okunamadı. Silinmedi ve üzerine yazılmıyor; bu köy kaydedilmeyecek.';
+}
+$('bMenu').onclick = menuAc;
+$('bBasla').onclick = () => { $('perde').classList.add('hide'); oyunda = true; if(hiz === 0 && !O.S.bitti) hizAyarla(1); };
+$('bOrta').onclick = () => GRAFIK.sigdir();
+$('bYeni').onclick = async () => {
+  if(!confirm('Bu köy silinecek ve yeni bir haritada baştan başlanacak. Bu geri alınamaz.\n\nYine de yeni köy kurulsun mu?')) return;
+  $('bYeni').disabled = true; kayitKapali = true;
+  // boş kayıt yazılır; silinseydi hesaptaki eski kayıt geri gelirdi
+  try{ localStorage.setItem(anahtar(), JSON.stringify(MOTOR.disa(MOTOR.yeni()))); const z = JSON.parse(localStorage.getItem('oyunlar-zaman')) || {}; z.karaKoy = Math.max(Date.now(), (+z.karaKoy || 0) + 1); localStorage.setItem('oyunlar-zaman', JSON.stringify(z)); }catch(e){}
+  try{ await Promise.race([HESAP.esitle(), new Promise(r => setTimeout(r, 4000))]); }catch(e){}
+  location.reload();
+};
+
+/* ---------- dokunma, fare, klavye ---------- */
+const cv = $('tuval'), parmak = new Map();
+let surukle = null, sikistir = null, dokunBekle = null;
+function yerAl(px, py){ const d = MOTOR.YAPI[secTur], [tx, ty] = GRAFIK.kare(px, py); return [tx - ((d.w - 1) >> 1), ty - ((d.h - 1) >> 1)]; }
+function hayaletYaz(px, py){ if(!secTur) return; const [x, y] = yerAl(px, py), r = O.kurulabilir(secTur, x, y);
+  Object.assign(GRAFIK.hayalet, {x, y, ok: !r}); const d = MOTOR.YAPI[secTur], n = O.menzilSay(secTur, x, y);
+  ipucu(r ? `${d.ad}: ${r}` : n === null ? `${d.ad}: kurmak için dokun` : `${d.ad}: menzilde ${n} ${secTur === 'oduncu' ? 'ağaç' : secTur === 'toplayici' ? 'çalı' : secTur === 'tasci' ? 'kaya' : 'ev'}`); }
+function dokun(px, py, dokunmatik){
+  if(O.S.bitti) return;
+  if(secTur){
+    const [x, y] = yerAl(px, py);
+    if(dokunmatik && !(dokunBekle && dokunBekle[0] === x && dokunBekle[1] === y)){ dokunBekle = [x, y]; hayaletYaz(px, py); return; }
+    dokunBekle = null; const r = O.kurulabilir(secTur, x, y);
+    if(r){ haber(r); hayaletYaz(px, py); return; }
+    O.kur(secTur, x, y); hayaletYaz(px, py); hudYaz(); kaydet();
+    if(MOTOR.YAPI[secTur].odun > O.S.odun || MOTOR.YAPI[secTur].tas > O.S.tas) turSec(null);
+    return;
+  }
+  const [tx, ty] = GRAFIK.kare(px, py), b = tx >= 0 && ty >= 0 && tx < MOTOR.W && ty < MOTOR.H ? O.yapiAt(ty * MOTOR.W + tx) : null;
+  GRAFIK.secili = b ? b.id : null; panelYaz();
+}
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); parmak.set(e.pointerId, {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY});
+  if(parmak.size === 2){ const [a, b] = [...parmak.values()]; sikistir = Math.hypot(a.x - b.x, a.y - b.y); surukle = null; }
+  else if(parmak.size === 1) surukle = {x: e.clientX, y: e.clientY, oynadi: false, tip: e.pointerType};
+});
+cv.addEventListener('pointermove', e => {
+  const p = parmak.get(e.pointerId);
+  if(!p){ if(e.pointerType === 'mouse') hayaletYaz(e.clientX, e.clientY); return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if(parmak.size === 2 && sikistir){ const [a, b] = [...parmak.values()], u = Math.hypot(a.x - b.x, a.y - b.y); GRAFIK.yakinlas(u / sikistir, (a.x + b.x) / 2, (a.y + b.y) / 2); sikistir = u; return; }
+  if(surukle){ if(!surukle.oynadi && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 8) surukle.oynadi = true; if(surukle.oynadi) GRAFIK.kaydir(dx, dy); }
+  if(e.pointerType === 'mouse') hayaletYaz(e.clientX, e.clientY);
+});
+function birak(e){
+  const p = parmak.get(e.pointerId); parmak.delete(e.pointerId);
+  if(parmak.size < 2) sikistir = null;
+  if(p && surukle && !surukle.oynadi && parmak.size === 0 && e.type === 'pointerup') dokun(e.clientX, e.clientY, surukle.tip !== 'mouse');
+  if(parmak.size === 0) surukle = null;
+}
+cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
+cv.addEventListener('wheel', e => { e.preventDefault(); GRAFIK.yakinlas(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, {passive: false});
+cv.addEventListener('contextmenu', e => { e.preventDefault(); turSec(null); });
+addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'Escape'){ if(secTur || GRAFIK.secili){ turSec(null); GRAFIK.secili = null; panelYaz(); } else if(oyunda) menuAc(); }
+  else if(!oyunda) return;
+  else if(e.key === ' '){ e.preventDefault(); hizAyarla(hiz ? 0 : 1); }
+  else if(e.key === '1') hizAyarla(1); else if(e.key === '2') hizAyarla(2); else if(e.key === '3') hizAyarla(4);
+});
+addEventListener('resize', () => GRAFIK.boyut());
+addEventListener('visibilitychange', () => { if(document.hidden) kaydet(); });
+addEventListener('pagehide', kaydet);
+
+/* ---------- döngü ---------- */
+function dongu(z){
+  requestAnimationFrame(dongu);
+  const g = Math.min(.1, (z - son) / 1000 || 0); son = z;
+  if(oyunda && hiz && !O.S.bitti){
+    O.adim(g * hiz / SN_GUN);
+    if((kayT += g) > 6){ kayT = 0; kaydet(); }
+  }
+  if(O.S.bitti && !dongu.bitti){ dongu.bitti = 1; kaydet(); setTimeout(menuAc, 1200); }
+  for(const m of O.olay) haber(m); O.olay.length = 0;
+  GRAFIK.ciz(oyunda && hiz ? g : g * .3);
+  if((hudYaz.t = (hudYaz.t || 0) + g) > .2){ hudYaz.t = 0; hudYaz(); if(GRAFIK.secili) panelYaz(); else if(!$('panel').classList.contains('hide')) panelYaz(); }
+}
+
+HESAP.ready.then(() => {
+  O = yukle(); O.olay.length = 0; dongu.bitti = O.S.bitti;
+  altKur(); GRAFIK.kur(cv, O); hizAyarla(1); hudYaz(); menuYaz();
+  if(!kayitKapali) kaydet();
+  requestAnimationFrame(dongu);
+});
+</script>
+</body>
+</html>
