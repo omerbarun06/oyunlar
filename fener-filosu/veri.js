@@ -55,9 +55,9 @@ let S = ILK(); const anahtar = () => 'fenerFilosu.save.' + HESAP.ukey(HESAP.curr
 let sonKayit = '';
 function yukle(){ try{ sonKayit = localStorage.getItem(anahtar()) || ''; const d = JSON.parse(sonKayit || 'null'), i = ILK(); if(d && d.v === 2) S = {...i, ...d, cep: {...i.cep, ...d.cep}, kargo: {...i.kargo, ...d.kargo}, ist: {...i.ist, ...d.ist}, yt: {...i.yt, ...d.yt}, ayar: {...i.ayar, ...d.ayar}}; else if(d && d.v === 1){ S.kredi += Math.max(0, Math.round(+d.isik || 0)) * 3 + Math.max(0, +d.kredi || 0); S.kehribar += Math.max(0, +d.kehribar || 0); }   // eski kayda eklenmiş ödül de taşınır
   }catch(e){} if(!S.pad) S.pad = 'Pilot' + (1000 + Math.random() * 9000 | 0); }
-// Oyun açıkken kayda dışarıdan para eklenebilir (ödül, ödül kodu, başka sekme). Üstüne yazmadan önce aradaki fark alınır.
+// Oyun açıkken kayda dışarıdan para eklenebilir (kredi, kehribar ya da mühür ödülü, ödül kodu, başka sekme). Üstüne yazmadan önce aradaki fark alınır.
 function kaydet(){ try{
-  const y = localStorage.getItem(anahtar()); if(sonKayit && y && y !== sonKayit){ const a = JSON.parse(sonKayit), b = JSON.parse(y); for(const k of ['kredi', 'kehribar']){ const f = (+b[k] || 0) - (+a[k] || 0); if(f) S[k] = Math.max(0, S[k] + f); } }
+  const y = localStorage.getItem(anahtar()); if(sonKayit && y && y !== sonKayit){ const a = JSON.parse(sonKayit), b = JSON.parse(y); for(const k of ['kredi', 'kehribar', 'muhur']){ const f = (+b[k] || 0) - (+a[k] || 0); if(f) S[k] = Math.max(0, S[k] + f); } }
   sonKayit = JSON.stringify(S); localStorage.setItem(anahtar(), sonKayit); }catch(e){} }
 
 /* ---------- yetenek ve rütbe ---------- */
