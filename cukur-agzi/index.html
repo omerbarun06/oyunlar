@@ -193,7 +193,7 @@
 </div>
 
 <script src="../hesap.js"></script>
-<script src="kural.js?v=2"></script>
+<script src="kural.js?v=3"></script>
 <script src="grafik.js?v=2"></script>
 <script>
 'use strict';
@@ -204,13 +204,16 @@ const say = v => { v = Math.floor(+v || 0); return v >= 1e6 ? (v / 1e6).toLocale
 /* ================== KAYIT ================== */
 const anahtar = () => 'cukurAgzi.save.' + HESAP.ukey(HESAP.current());
 const YENI = () => ({v: 2, muhur: 0, agac: {}, acik: 1, secili: 1, yer: {}, savas: 0, olu: 0, sure: 0, hiz: 1, kazandi: false});
-let D = YENI(), kayitKapali = false;
+let D = YENI(), kayitKapali = false, gecisNotu = '';
 function yukle(){
   let m = null; try{ m = localStorage.getItem(anahtar()); }catch(e){}
   if(!m) return;
   try{
     const d = JSON.parse(m); if(!d || !(+d.muhur >= 0)) throw Error('kayıt');
-    if(d.v === 1){ D = YENI(); D.muhur = +d.muhur || 0; return; }   // ilk sürümün kaydı: mühür korunur
+    if(d.v === 1){   // ilk sürümün kaydı: mühür korunur, atölyeye harcanan ve yarım turun mührü iade edilir; v:2 yazılınca bir daha çalışmaz
+      const i = K.v1Iade(d); D = YENI(); D.muhur = Math.floor(+d.muhur || 0) + i.toplam; D.sure = +d.sure || 0;
+      gecisNotu = 'Oyun yenilendi' + (i.atolye ? `: atölyedeki ${say(i.atolye)} mühür iade edildi` : '') + (i.tur ? `${i.atolye ? ',' : ':'} yarım kalan turun ${say(i.tur)} mührü eklendi` : '') + '.';
+      kaydet(); return; }
     if(d.v !== 2) throw Error('sürüm');
     D = Object.assign(YENI(), d); D.agac = Object.assign({}, d.agac); D.yer = Object.assign({}, d.yer);
     for(const id in D.agac) if(!K.AGAC[id]) delete D.agac[id]; else D.agac[id] = K.sv(D.agac, id);
@@ -565,6 +568,7 @@ function dongu(z){
 HESAP.ready.then(() => {
   yukle(); hiz = D.hiz === 2 ? 2 : 1; $('bHiz').textContent = hiz + '×';
   cukurSec(D.secili); menuAc();
+  if(gecisNotu) haber(gecisNotu, 1);
   requestAnimationFrame(dongu);
 });
 </script>

@@ -301,8 +301,20 @@ function adim(s, dt){
   else if(!s.kuyruk.length && !s.yaratik.length){ s.bitti = true; s.kazandi = true; s.bonus = s.kazanc * .25; s.kazanc += s.bonus; s.olay.push({t: 'bitti'}); }
 }
 
+// İlk sürümden (v1) geçiş: atölyeye harcanan mühür ve yarım kalan turun mührü iade edilir.
+// Fiyatlar ve mühür hesabı v1'deki gibidir; değiştirilmemeli.
+const V1_ATOLYE = {sur: [8, 25], onarim: [12, 10], hasar: [10, 30], hiz: [12, 15], ganimet: [10, 25], hazine: [6, 25], muhur: [15, 20]};
+function v1Iade(d){
+  const at = (d && d.atolye) || {}; let atolye = 0; const sv = {};
+  for(const k in V1_ATOLYE){ const [f, en] = V1_ATOLYE[k]; sv[k] = Math.max(0, Math.min(en, at[k] | 0));
+    for(let i = 0; i < sv[k]; i++) atolye += Math.round(f * Math.pow(1.6, i)); }
+  let tur = 0; const g = d && d.ara && d.ara.gecilen | 0;
+  if(g > 0){ let t = 0; for(let i = 1; i <= g; i++) t += 1 + i * .15; tur = Math.floor(t * (1 + .1 * sv.muhur)); }
+  return {atolye, tur, toplam: atolye + tur};
+}
+
 const API = {HARITA, SON, DUSMAN, DUSMANLAR, KULE, KULELER, AGAC, YETENEK, KURMA_EN, KURMA_UZAK, ARA,
   icerde, adada, kenarUzak, sinirlar, kurulabilir, otoYerlestir, bolumListe, toplamSayi, dugumFiyat, sv, acilabilir, kuleSayi, canEn,
-  kuleDeger, tokmak, yetenekBekle, gokdasiHasar, yeniSavas, adim, tokmakBas, tokVur, kalabalik, yetenek};
+  kuleDeger, tokmak, yetenekBekle, gokdasiHasar, yeniSavas, adim, tokmakBas, tokVur, kalabalik, yetenek, v1Iade};
 if(typeof module !== 'undefined' && module.exports) module.exports = API; else kok.KURAL = API;
 })(this);
