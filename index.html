@@ -36,11 +36,13 @@
   .game:hover .play{border-color:var(--green)}
   #msg{margin:0 0 14px;color:var(--green);font-size:14px} #msg:empty{display:none} #msg.hata{color:var(--red)}
   .hide{display:none!important}
+  .kart{position:relative;display:flex} .kart>.game{flex:1;min-width:0}
+  .sifir{position:absolute;right:14px;bottom:16px;background:none;border-color:transparent;color:var(--muted);font-size:13px;font-weight:500;padding:8px 10px} .sifir:hover{color:var(--text)}
   #bulut{font-size:14px;color:var(--muted)} #bulut b{color:var(--text)} #bulut .ok{color:var(--green)} #bulut .hata{color:var(--red)}
   /* telefon: çentik payı, parmakla basılır düğmeler, dikeyde kısa yatay kartlar */
   .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:max(28px,env(safe-area-inset-top));padding-bottom:max(40px,env(safe-area-inset-bottom))}
   body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  @media (pointer:coarse){ .who button{min-height:44px} }
+  @media (pointer:coarse){ .who button,.sifir{min-height:44px} .sifir{bottom:10px} }
   @media (max-width:560px){
     .wrap{padding-top:max(14px,env(safe-area-inset-top))}
     header{margin-bottom:14px;gap:8px} header h1{font-size:25px} .who{flex-wrap:wrap;gap:8px} .who button{font-size:13px;padding:8px 11px}
@@ -128,13 +130,27 @@ const GAMES = [
 
 function render(){
   const k = HESAP.ukey(HESAP.current());
-  $('games').innerHTML = GAMES.map(g => `
-    <a class="game" href="${g.url}">
+  $('games').innerHTML = GAMES.map(g => { const o = kimlik(g), d = HESAP.kayitVar(o) ? ['sifirla', 'Sıfırla'] : HESAP.geriAlinir(o) ? ['geri', 'Sıfırlamayı geri al'] : null; return `
+    <div class="kart"><a class="game" href="${g.url}">
       <div class="art" style="background:${g.bg}"><span>${g.icon}</span></div>
       <div class="body"><h2>${g.name}</h2><p>${g.desc}</p>
         <div class="prog">${g.progress(k)}</div><span class="play">▶ Oyna</span></div>
-    </a>`).join('');
+    </a>${d ? `<button class="sifir" data-is="${d[0]}" data-oyun="${o}" aria-label="${g.name}: ${d[1]}">${d[1]}</button>` : ''}</div>`; }).join('');
 }
+const kimlik = g => g.url.replace('/', '').replace(/-(.)/g, (_, c) => c.toUpperCase());
+async function sifirla(o){
+  const g = GAMES.find(x => kimlik(x) === o); if(!g) return;
+  if(!HESAP.kayitVar(o)) return mesaj(`${g.name}: sıfırlanacak kayıt yok.`);
+  const ne = o === 'takimSavasi' ? 'Oyunun ayarları' : 'Bu oyundaki bütün ilerlemen';
+  if(!confirm(`${g.name} sıfırlansın mı?\n\n${ne} silinir, oyun baştan başlar.` + (HESAP.bulut.durum().uid ? ' Hesabındaki kayıt ve öbür cihazların da sıfırlanır.' : '') +
+    ' Yeniden oynamaya başlamadan önce buradan geri alabilirsin.')) return mesaj('Vazgeçildi. Hiçbir şey değişmedi.');
+  mesaj('Sıfırlanıyor…'); const h = await HESAP.sifirla(o); render(); mesaj(h || `${g.name} sıfırlandı.`, !!h);
+}
+$('games').addEventListener('click', async e => {
+  const d = e.target.closest('.sifir'); if(!d) return;
+  if(d.dataset.is === 'sifirla') return sifirla(d.dataset.oyun);
+  const h = await HESAP.sifirGeri(d.dataset.oyun); render(); mesaj(h || 'Kayıt geri getirildi.', !!h);
+});
 function mesaj(t, hata){ $('msg').textContent = t; $('msg').classList.toggle('hata', !!hata); }
 
 const ADLAR = {zombiCati:'Çatıda Son Direniş', kuleSavunma:'Kule Savunma', sonHat:'Son Hat', kordugum:'Kördüğüm', colunDibi:'Çölün Dibi', fenerFilosu:'Fener Filosu', ayTozu:'Ay Tozu', cukurAgzi:'Çukur Ağzı', karaKoy:'Kara Köy'};
@@ -178,6 +194,8 @@ $('bCikis').onclick = async () => { if(!confirm('Hesaptan çıkılsın mı? Bu c
 addEventListener('pageshow', render);       // oyundan geri dönünce ilerlemeyi tazele
 addEventListener('storage', render);
 render();
+{ const o = new URLSearchParams(location.search).get('sifirla');   // oyunların menüsündeki "Sıfırla" buraya getirir
+  if(o){ history.replaceState(null, '', location.pathname); HESAP.ready.then(() => setTimeout(sifirla, 100, o)); } }
 </script>
 </body>
 </html>
